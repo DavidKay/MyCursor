@@ -37,6 +37,25 @@ The protocol must support the following:
 
 ---
 
+## 2.1 Protocol Modes (runtime scaling)
+
+To prevent unnecessary procedural weight, AVA supports three protocol modes selected by review tier (`AVA Review Tiers.md`):
+
+### Protocol-Lite (Tier 1 default)
+- Required: candidate finding schema, one structured response per Medium+ finding (Support or Challenge), and a basic merge/withdraw pass.
+- Optional: full contested-finding handling.
+- Escalation trigger: High/Critical severity or meaningful unresolved disagreement.
+
+### Standard Protocol (Tier 2 default)
+- Required: candidate schema, structured cross-agent responses, merge/withdraw discipline, contested handling for meaningful Medium+ disagreements.
+
+### Full Protocol (Tier 3 default)
+- Required: full lifecycle handling, traceability, contested findings, and rigorous merge/withdraw governance for broad or high-risk reviews.
+
+No mode allows free-form or unstructured specialist debate.
+
+---
+
 ## 3. Core Principles
 
 ### 3.1 Findings are first-class objects
@@ -634,6 +653,9 @@ A runtime is compliant with this protocol only if:
 - merges and withdrawals are traceable
 - contested findings preserve meaningful disagreement
 - human-facing output is derived from, but not identical to, the internal protocol data
+- selected protocol mode (Lite/Standard/Full) is declared and matches review tier
+- Protocol-Lite runs still include structured responses for all Medium+ findings
+- surviving near-duplicate final findings are explicitly justified (normally zero)
 
 If any of these are absent, AVA review quality is degraded and the result should be treated as lower-confidence.
 

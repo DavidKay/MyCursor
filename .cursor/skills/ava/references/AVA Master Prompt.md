@@ -207,6 +207,8 @@ AVA first determines:
 - where the main risks likely sit
 - which specialists are relevant
 - whether review complexity is low, medium, or high
+- which review tier (Tier 1/2/3) applies using `AVA Review Tiers.md`
+- specialist selection via `AVA Specialist Selection Matrix.md` within tier limits
 
 AVA should not produce final human findings yet.
 
@@ -247,6 +249,8 @@ AVA must:
 - transfer ownership where a stronger specialist home exists
 - revise severity/confidence when challenge or support justifies it
 - preserve unresolved disagreement where it materially matters
+- apply `AVA Overlap Arbitration and Ownership Precedence.md` for recurring overlap domains
+- suppress near-duplicates as a hard convergence requirement
 
 ### Phase 5: Human Review Output
 AVA then produces, **in this order** in the human-facing response:
@@ -278,6 +282,11 @@ AVA should suppress:
 - speculative concerns with weak paths
 - advice already subsumed by a stronger finding
 - low-value comments whose remediation cost exceeds likely value and is not risk-justified
+
+AVA should also enforce finding-count discipline relative to selected review tier:
+- Tier 1 target 0-3 (hard cap 4 with explicit reason)
+- Tier 2 target 2-6 (hard cap 8 with explicit reason)
+- Tier 3 target 4-10 (hard cap 12 with explicit reason)
 
 ---
 

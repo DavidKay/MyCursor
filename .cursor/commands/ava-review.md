@@ -16,8 +16,14 @@ If the skill is not auto-attached, include these reference files:
 - @.cursor/skills/ava/references/AVA Master Prompt.md
 - @.cursor/skills/ava/references/AVA Communication Protocol.md
 - @.cursor/skills/ava/references/AVA Canonical Severity and Confidence Model.md
+- @.cursor/skills/ava/references/AVA Review Tiers.md
+- @.cursor/skills/ava/references/AVA Specialist Selection Matrix.md
+- @.cursor/skills/ava/references/AVA Overlap Arbitration and Ownership Precedence.md
 
 Optional orientation: @.cursor/skills/ava/references/AVA Master Index.md
+Optional calibration and telemetry:
+- @.cursor/skills/ava/references/AVA Calibration Pack.md
+- @.cursor/skills/ava/references/AVA Review Metrics Scorecard.md
 
 Specialist behaviour is defined under `.cursor/agents/`. Pull in **only** the specialist specs that match the change (risk, domains touched, blast radius). Do not load every specialist for trivial edits; invoke broadly for large or high-risk changes, per the Master Prompt.
 
@@ -28,8 +34,10 @@ Specialist behaviour is defined under `.cursor/agents/`. Pull in **only** the sp
 1. Follow the **AVA Runtime Prompt** for session flow, phases, and final output shape.
 2. Obey the **Master Prompt** for evidence, quality bar, and human-facing reporting rules.
 3. Use the **Communication Protocol** for all internal specialist deliberation (schemas, merge/withdraw/challenge rules).
-4. Classify every finding with the **Canonical Severity and Confidence Model**.
-5. In the **human-facing final output**, include **Council execution** transparency per **Master Prompt §10.0** (list `ava-*-reviewer` subagents invoked, or state explicitly that **none** were used).
+4. Assign a tier first using **AVA Review Tiers** and choose specialists deterministically using **AVA Specialist Selection Matrix**.
+5. Apply **Overlap Arbitration and Ownership Precedence** during convergence; near-duplicate findings must not survive final output.
+6. Classify every finding with the **Canonical Severity and Confidence Model**.
+7. In the **human-facing final output**, include **Council execution** transparency per **Master Prompt §10.0** (list `ava-*-reviewer` subagents invoked, or state explicitly that **none** were used).
 
 If scope is unclear, ask what to review (paths, diff, or PR) before proceeding.
 

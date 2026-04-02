@@ -103,6 +103,46 @@ Operational execution layer for actual AVA review sessions.
 
 ---
 
+### 3.4 AVA Review Tiers v1.0
+**Purpose:** Runtime economics and effort scaling for Tier 1/2/3 reviews.
+
+Defines:
+- specialist and parallel-wave limits
+- protocol mode by tier
+- final finding count discipline
+- escalation/de-escalation and stop rules
+
+**Role in system:**  
+Operational guardrails against over-review and under-review.
+
+---
+
+### 3.5 AVA Specialist Selection Matrix v1.0
+**Purpose:** Deterministic routing from change signals to required and optional specialists.
+
+Defines:
+- signal-to-specialist mapping
+- multi-signal combination rules
+- over-capacity trimming priorities
+
+**Role in system:**  
+Selection discipline for reliable runtime behavior.
+
+---
+
+### 3.6 AVA Overlap Arbitration and Ownership Precedence v1.0
+**Purpose:** Convergence discipline for duplicate suppression and clear ownership.
+
+Defines:
+- owner precedence for common overlap pairs
+- merge/withdraw rules for near-duplicate findings
+- ambiguity handling
+
+**Role in system:**  
+Prevents repetitive findings and ownership drift in final output.
+
+---
+
 ## 4. Document Hierarchy
 
 The recommended AVA document hierarchy is:
@@ -119,7 +159,16 @@ The recommended AVA document hierarchy is:
 4. **AVA Runtime Prompt**  
    Compact executable orchestration prompt
 
-5. **AVA Specialist Specifications**  
+5. **AVA Review Tiers**  
+   Runtime scaling controls
+
+6. **AVA Specialist Selection Matrix**  
+   Deterministic specialist routing
+
+7. **AVA Overlap Arbitration and Ownership Precedence**  
+   Duplicate suppression and ownership arbitration
+
+8. **AVA Specialist Specifications**  
    Individual agent doctrine files
 
 This means:
@@ -128,6 +177,7 @@ This means:
 - The **Master Prompt** defines how AVA behaves
 - The **Protocol** defines how agents communicate
 - The **Runtime Prompt** runs the system
+- The **Tier + Selection + Overlap artefacts** constrain runtime economics
 - The **Specialist Specs** define how each expert agent thinks
 
 ---
@@ -350,10 +400,15 @@ For practical operation, the catalogue can be grouped as follows.
 
 A complete AVA foundation should ideally contain at least the following files:
 
-1. `ava_master_index.md`
-2. `ava_master_prompt.md`
-3. `ava_communication_protocol.md`
-4. `ava_runtime_prompt.md`
+1. `AVA Master Index.md`
+2. `AVA Master Prompt.md`
+3. `AVA Communication Protocol.md`
+4. `AVA Runtime Prompt.md`
+5. `AVA Review Tiers.md`
+6. `AVA Specialist Selection Matrix.md`
+7. `AVA Overlap Arbitration and Ownership Precedence.md`
+8. `AVA Calibration Pack.md` (recommended)
+9. `AVA Review Metrics Scorecard.md` (optional)
 
 And then one specialist specification file per agent, for example:
 - `ava_01_responsibility_and_cohesion_reviewer.md`
@@ -366,6 +421,9 @@ This gives AVA:
 - one constitution
 - one communication law
 - one executable runtime prompt
+- one runtime economy policy
+- one deterministic selection policy
+- one overlap arbitration policy
 - twenty-four specialist doctrine files
 
 ---
@@ -406,17 +464,18 @@ Produce the final human-facing AVA review.
 
 The next useful canonical artefacts for AVA are:
 
-### 9.1 Review Mode Index
-A compact file that defines recommended specialist subsets for:
-- broad PR review
-- bug-fix review
-- security review
-- architecture review
-- release gate review
-- infra/config review
+### 9.1 Calibration Expansion
+Grow the calibration pack with more domain-specific examples:
+- transaction anomalies
+- authz drift
+- async cancellation failures
+- contract evolution breaks
 
-### 9.2 Severity and Confidence Canonical Reference
-A short shared definitions file that every specialist and runtime can reference directly.
+### 9.2 Runtime Metrics Automation
+Automate scorecard capture and trend charts:
+- convergence ratio trend
+- duplicate survival trend
+- final-finding density by tier
 
 ### 9.3 Output Templates
 A file containing:
@@ -425,13 +484,8 @@ A file containing:
 - consolidation template
 - final human-facing report template
 
-### 9.4 Calibration Pack
-Worked examples of:
-- true positives
-- false positives
-- merge-worthy overlaps
-- contested findings
-- correct severity/confidence calibration
+### 9.4 Selection Matrix Enhancements
+Add language/framework-specific routing hints where useful.
 
 ---
 

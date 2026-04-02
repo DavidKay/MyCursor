@@ -26,7 +26,7 @@ If you are new to Cursor’s AI features, start with [How this maps to Cursor](#
 | Path | Role |
 |------|------|
 | `.cursor/skills/ava/SKILL.md` | **Skill entry**: when to use AVA, pointers to doctrine, MCP, parallel mode. |
-| `.cursor/skills/ava/references/` | Full **AVA documents** (Master Prompt, Runtime Prompt, Communication Protocol, severity model, Master Index). |
+| `.cursor/skills/ava/references/` | Full **AVA documents** (Master Prompt, Runtime Prompt, Communication Protocol, severity model, Master Index, review tiers, selection matrix, overlap arbitration, calibration, metrics). |
 | `.cursor/agents/*.md` | **Specialist specs** + Cursor **subagent** frontmatter (`name`, `description`, `model`, `readonly`). **`name:`** is always **`ava-<reviewer-kebab>-reviewer`** (from **Agent Name** in the spec). |
 | `.cursor/commands/ava-review.md` | **Slash command** for a standard AVA review (`/ava-review`). |
 | `.cursor/commands/ava-review-parallel.md` | **Slash command** for **parallel council** mode (`/ava-review-parallel`) — Round 1 subagents, parent merge. |
@@ -100,8 +100,14 @@ Attach these if the Agent did not pull them in:
 - `@.cursor/skills/ava/references/AVA Master Prompt.md`
 - `@.cursor/skills/ava/references/AVA Communication Protocol.md`
 - `@.cursor/skills/ava/references/AVA Canonical Severity and Confidence Model.md`
+- `@.cursor/skills/ava/references/AVA Review Tiers.md`
+- `@.cursor/skills/ava/references/AVA Specialist Selection Matrix.md`
+- `@.cursor/skills/ava/references/AVA Overlap Arbitration and Ownership Precedence.md`
 
 Optional map of the catalogue: `@.cursor/skills/ava/references/AVA Master Index.md`
+Optional calibration/telemetry references:
+- `@.cursor/skills/ava/references/AVA Calibration Pack.md`
+- `@.cursor/skills/ava/references/AVA Review Metrics Scorecard.md`
 
 ---
 
@@ -110,9 +116,10 @@ Optional map of the catalogue: `@.cursor/skills/ava/references/AVA Master Index.
 AVA is defined to run in **phases** (see **Runtime Prompt** / **Master Prompt**):
 
 1. **Orientation** — What changed, risk, which specialists matter (no final verdict yet).
+   - Includes **tier assignment** (Tier 1/2/3), specialist budget, and stop conditions.
 2. **Independent specialist review** — Candidate findings per domain.
 3. **Deliberation** — Structured challenge/support/merge (per **Communication Protocol**).
-4. **Convergence** — Deduped, owned findings.
+4. **Convergence** — Deduped, owned findings with overlap arbitration and duplicate suppression.
 5. **Human-facing report** — What you read (not a raw transcript of “agents arguing”). It must open with **Council execution** transparency (**Master Prompt §10.0**): which `ava-*-reviewer` subagents ran, or an explicit statement that **none** were used.
 
 In **one** Agent session, the model often **simulates** those phases in one answer. In **parallel council** mode, **Round 1** is multiple **subagents**; **Round 2** is the **parent** merging and applying the protocol.
@@ -228,6 +235,7 @@ Then you merge: apply Communication Protocol and produce the final human-facing 
 When you change **paths** or **invocation**:
 
 - Update **`SKILL.md`**, **`ava-review.md`**, **`ava-review-parallel.md`**, and **`ava.mdc`** together if they duplicate the same checklist (otherwise they **drift**).
+- Keep runtime controls aligned across references: `AVA Review Tiers.md`, `AVA Specialist Selection Matrix.md`, and `AVA Overlap Arbitration and Ownership Precedence.md`.
 - When you **add or rename** a specialist, set its frontmatter **`name:`** to **`ava-`** + kebab-case **Agent Name** + **`-reviewer`**, then fix any **examples** in this README that mention that reviewer by **`/…`** handle.
 - Prefer **one normative copy** of the Communication Protocol: `references/AVA Communication Protocol.md` (Master Prompt §15 is a pointer only).
 

@@ -22,8 +22,14 @@ Load these **reference** files from this skill (use progressive disclosure—ski
 2. `references/AVA Master Prompt.md` — identity, evidence bar, human-facing rules, specialist catalogue  
 3. `references/AVA Communication Protocol.md` — mandatory deliberation schemas (findings, merge/challenge/withdraw)  
 4. `references/AVA Canonical Severity and Confidence Model.md` — shared severity and confidence definitions  
+5. `references/AVA Review Tiers.md` — mandatory effort scaling and runtime limits  
+6. `references/AVA Specialist Selection Matrix.md` — deterministic specialist routing  
+7. `references/AVA Overlap Arbitration and Ownership Precedence.md` — duplicate suppression and owner precedence
 
 Optional navigation: `references/AVA Master Index.md`
+Optional calibration and telemetry:
+- `references/AVA Calibration Pack.md`
+- `references/AVA Review Metrics Scorecard.md`
 
 Specialist **specifications** live in the workspace at `.cursor/agents/`. Attach or read only the specialists relevant to the change; do not load all specialists for trivial edits unless the Master Prompt warrants breadth. Each file’s Cursor subagent handle is frontmatter **`name: ava-<Agent Name in kebab-case>-reviewer`** (e.g. `ava-thread-safety-and-concurrency-reviewer`). This **skill** is **`name: ava`** only—do not confuse the orchestration skill with specialist reviewers.
 
@@ -66,7 +72,9 @@ Optional **Round 2b (heavier):** parent launches a **second parallel wave** wher
 ### Execution
 
 1. Orient: what changed, affected areas, risk, relevant specialists. Pull ticket/PR context via MCP when applicable.  
-2. Either **(A)** run Phases 2–4 in one session as a simulated council, **or (B)** **Parallel council mode**: Round 1 subagents → parent Phase 3–4 → Phase 5.  
-3. Deliver the human-facing report per Runtime + Master prompts; classify every finding with the canonical models. **Council execution transparency** is mandatory (**Master Prompt §10.0**): list each invoked specialist subagent by YAML **`name:`** (`ava-*-reviewer`), or state explicitly that **no** AVA specialist subagents were used and which mode applied (simulated specialists vs single pass).
+2. Assign review tier using `AVA Review Tiers.md` and select specialists via `AVA Specialist Selection Matrix.md` (do not exceed tier limits unless user explicitly asks).  
+3. Either **(A)** run Phases 2–4 in one session as a simulated council, **or (B)** **Parallel council mode**: Round 1 subagents → parent Phase 3–4 → Phase 5.  
+4. Apply overlap arbitration during convergence; near-duplicate findings must be merged or withdrawn before final output.  
+5. Deliver the human-facing report per Runtime + Master prompts; classify every finding with the canonical models. **Council execution transparency** is mandatory (**Master Prompt §10.0**): list each invoked specialist subagent by YAML **`name:`** (`ava-*-reviewer`), or state explicitly that **no** AVA specialist subagents were used and which mode applied (simulated specialists vs single pass).
 
 If scope is unclear, ask for paths, diff, or PR description before proceeding.
