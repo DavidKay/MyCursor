@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "github": {
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${env:GITHUB_PAT}"
+      }
+    },
+    "azure-devops": {
+      "command": "npx",
+      "args": ["-y", "@mcp-apps/azure-devops-mcp-server"]
+    }
+  }
+}

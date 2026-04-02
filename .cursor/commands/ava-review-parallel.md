@@ -1,0 +1,46 @@
+---
+name: ava-review-parallel
+description: >-
+  Run AVA in parallel council mode — Round 1 specialist subagents in parallel,
+  then parent merge and human-facing report. Use for broad or high-risk
+  reviews when wall-clock speed matters.
+---
+
+# AVA — parallel council review
+
+Run **AVA (AI Verification Army)** using **parallel council mode**: the **parent** Agent delegates **Round 1** to multiple **readonly specialist subagents**, then performs **Phase 3–5** (deliberation, convergence, human report) in the parent—not a single long simulated council in one reply.
+
+Full detail lives in **`.cursor/skills/ava/SKILL.md`** → **Parallel council mode**. Follow that section for batching, provisional IDs, and optional Round 2b.
+
+## Preferred invocation
+
+Attach the **`ava`** skill or ensure doctrine is in context, same as `/ava-review`.
+
+**MCP:** With `.cursor/mcp.json` enabled, use **azure-devops** and **github** when the user references tickets or PRs.
+
+## Required context
+
+If the skill is not auto-attached, include:
+
+- @.cursor/skills/ava/references/AVA Runtime Prompt.md
+- @.cursor/skills/ava/references/AVA Master Prompt.md
+- @.cursor/skills/ava/references/AVA Communication Protocol.md
+- @.cursor/skills/ava/references/AVA Canonical Severity and Confidence Model.md
+
+Optional: @.cursor/skills/ava/references/AVA Master Index.md
+
+**Subagent `name:`:** Each specialist is **`ava-<reviewer-kebab>-reviewer`** in YAML frontmatter under `.cursor/agents/` (not catalogue codes like `AVA-CL-007`). The orchestration skill is separately **`name: ava`**.
+
+### How many subagents? Who picks them?
+
+There is **no fixed number** (not “always five”). **`N`** is chosen in **Phase 1** by the **parent Agent** using the **AVA Master Prompt** / **Runtime Prompt**: which domains the change touches, how large or risky it is, and whether to start broad and narrow later. The **user** can also say explicitly (e.g. “include security + correctness + tests only”).
+
+**Illustrative examples** in `README.md` may show **four** specialists in one prompt; a **demo council** in chat might use **five** for coverage—that is **not** a configured list in this repo. If **`N`** is large, run **waves** (~3–4 concurrent subagents per wave) because Cursor and cost limits make “all 24 at once” impractical.
+
+## Execution (mandatory)
+
+1. **Phase 1 — Orientation:** What changed, risk, blast radius, which **N** specialists are relevant. Do **not** spawn all 24 by default; scale **N** with size and risk per the Master Prompt.
+2. **Round 1 — Parallel:** In the **same parent turn**, issue multiple **subagent / Task** delegations (waves of ~**3–4** if **N** is large). Give each subagent the **identical** scope (paths, diff, links) plus its spec and a pointer to the canonical severity/confidence reference. Require **candidate findings only**, with **provisional IDs** per specialist per **`AVA Communication Protocol.md` §5.1** (e.g. `CL-C-001`, `ST-C-001` for Security / AVA-ST-013, …).
+3. **Round 2 — Parent:** Merge Round 1 outputs; run **Phase 3–4** per the **Communication Protocol**; then **Phase 5** human-facing output per Runtime + Master prompts. Apply the **Canonical Severity and Confidence Model** to every surfaced finding. **Phase 5** must include **Council execution** transparency (**Master Prompt §10.0**): list all Round 1 `ava-*-reviewer` subagents that ran (and note if any planned specialists did not return output).
+
+If scope is unclear, ask what to review before delegating subagents.

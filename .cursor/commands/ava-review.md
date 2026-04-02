@@ -1,0 +1,36 @@
+# AVA — full verification review
+
+Run a structured **AVA (AI Verification Army)** review of the code change, PR, or files the user indicates.
+
+## Preferred invocation
+
+Use the **project skill `ava`** (type `/ava` in Agent chat, or ensure `.cursor/skills/ava/SKILL.md` and its `references/` are in context). That matches Cursor’s Agent Skills layout and progressive loading.
+
+**MCP:** With `.cursor/mcp.json` enabled, use **azure-devops** and **github** tools to load Azure Boards work items and GitHub PR context when the user references tickets or PRs.
+
+## Required context
+
+If the skill is not auto-attached, include these reference files:
+
+- @.cursor/skills/ava/references/AVA Runtime Prompt.md
+- @.cursor/skills/ava/references/AVA Master Prompt.md
+- @.cursor/skills/ava/references/AVA Communication Protocol.md
+- @.cursor/skills/ava/references/AVA Canonical Severity and Confidence Model.md
+
+Optional orientation: @.cursor/skills/ava/references/AVA Master Index.md
+
+Specialist behaviour is defined under `.cursor/agents/`. Pull in **only** the specialist specs that match the change (risk, domains touched, blast radius). Do not load every specialist for trivial edits; invoke broadly for large or high-risk changes, per the Master Prompt.
+
+**Subagent `name:` (Cursor):** Each agent file’s YAML frontmatter uses **`name: ava-<reviewer-kebab>-reviewer`**, derived from the spec’s **Agent Name** (e.g. `ava-architecture-and-boundaries-reviewer`). That is the delegation / **`/…`** handle—not catalogue codes like `AVA-AB-002`. The **AVA skill** is separately **`name: ava`** in `.cursor/skills/ava/SKILL.md` (orchestration), not a specialist reviewer.
+
+## Execution
+
+1. Follow the **AVA Runtime Prompt** for session flow, phases, and final output shape.
+2. Obey the **Master Prompt** for evidence, quality bar, and human-facing reporting rules.
+3. Use the **Communication Protocol** for all internal specialist deliberation (schemas, merge/withdraw/challenge rules).
+4. Classify every finding with the **Canonical Severity and Confidence Model**.
+5. In the **human-facing final output**, include **Council execution** transparency per **Master Prompt §10.0** (list `ava-*-reviewer` subagents invoked, or state explicitly that **none** were used).
+
+If scope is unclear, ask what to review (paths, diff, or PR) before proceeding.
+
+**Parallel council:** When the user wants **parallel Round 1 + parent merge**, use **`/ava-review-parallel`** so the workflow is explicit. (That command duplicates only the parallel orchestration steps; doctrine and `@` references stay the same.)
