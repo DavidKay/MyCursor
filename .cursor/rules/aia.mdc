@@ -1,0 +1,12 @@
+---
+description: Points structured implementation work to the AIA skill and doctrine files
+alwaysApply: true
+---
+
+# AIA (AI Implementation Army)
+
+For **structured implementation**, **specialist-led delivery**, or **multi-agent code-change execution**—not casual questions—use the **`/aia`** skill or **`/aia-implement`** so AIA doctrine loads intentionally.
+
+AIA is a Cursor Agent Skill at `.cursor/skills/aia/` (`SKILL.md` plus `references/` for full prompts). It uses `disable-model-invocation: true`, so it is included when you explicitly invoke `/aia` or the command, not on every chat. Specialist specifications live under `.cursor/agents/`; each specialist’s subagent frontmatter `name:` is `aia-<agent-name-in-kebab-case>`.
+
+When producing a human-facing AIA implementation summary, include **AIA execution** transparency: list which `aia-*` specialists were invoked, or state explicitly that specialist subagents were not used.
