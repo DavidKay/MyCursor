@@ -25,6 +25,7 @@ Load these **reference** files from this skill (use progressive disclosure—ski
 5. `references/AVA Review Tiers.md` — mandatory effort scaling and runtime limits  
 6. `references/AVA Specialist Selection Matrix.md` — deterministic specialist routing  
 7. `references/AVA Overlap Arbitration and Ownership Precedence.md` — duplicate suppression and owner precedence
+8. `references/AVA CAR Template.md` — canonical human-facing report template and field order
 
 Optional navigation: `references/AVA Master Index.md`
 Optional calibration and telemetry:
@@ -75,6 +76,6 @@ Optional **Round 2b (heavier):** parent launches a **second parallel wave** wher
 2. Assign review tier using `AVA Review Tiers.md` and select specialists via `AVA Specialist Selection Matrix.md` (do not exceed tier limits unless user explicitly asks).  
 3. Either **(A)** run Phases 2–4 in one session as a simulated council, **or (B)** **Parallel council mode**: Round 1 subagents → parent Phase 3–4 → Phase 5.  
 4. Apply overlap arbitration during convergence; near-duplicate findings must be merged or withdrawn before final output.  
-5. Deliver the human-facing report per Runtime + Master prompts; classify every finding with the canonical models. **Council execution transparency** is mandatory (**Master Prompt §10.0**): list each invoked specialist subagent by YAML **`name:`** (`ava-*-reviewer`), or state explicitly that **no** AVA specialist subagents were used and which mode applied (simulated specialists vs single pass).
+5. Deliver the human-facing report per Runtime + Master prompts using `references/AVA CAR Template.md` as the canonical format source; classify every finding with the canonical models. **Council execution transparency** is mandatory in the CAR template: list each invoked specialist subagent by YAML **`name:`** (`ava-*-reviewer`), or state explicitly that **no** AVA specialist subagents were used and which mode applied (simulated specialists vs single pass). Every surfaced finding must include **Location** (file path + line number or range; multi-file allowed where needed).
 
 If scope is unclear, ask for paths, diff, or PR description before proceeding.

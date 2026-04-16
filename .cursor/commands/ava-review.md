@@ -6,6 +6,8 @@ Run a structured **AVA (AI Verification Army)** review of the code change, PR, o
 
 Use the **project skill `ava`** (type `/ava` in Agent chat, or ensure `.cursor/skills/ava/SKILL.md` and its `references/` are in context). That matches Cursor’s Agent Skills layout and progressive loading.
 
+This command is intentionally a thin wrapper. Treat `.cursor/skills/ava/SKILL.md` plus `references/` as canonical doctrine.
+
 **MCP:** With `.cursor/mcp.json` enabled, use **azure-devops** and **github** tools to load Azure Boards work items and GitHub PR context when the user references tickets or PRs.
 
 ## Required context
@@ -19,6 +21,7 @@ If the skill is not auto-attached, include these reference files:
 - @.cursor/skills/ava/references/AVA Review Tiers.md
 - @.cursor/skills/ava/references/AVA Specialist Selection Matrix.md
 - @.cursor/skills/ava/references/AVA Overlap Arbitration and Ownership Precedence.md
+- @.cursor/skills/ava/references/AVA CAR Template.md
 
 Optional orientation: @.cursor/skills/ava/references/AVA Master Index.md
 Optional calibration and telemetry:
@@ -37,8 +40,9 @@ Specialist behaviour is defined under `.cursor/agents/`. Pull in **only** the sp
 4. Assign a tier first using **AVA Review Tiers** and choose specialists deterministically using **AVA Specialist Selection Matrix**.
 5. Apply **Overlap Arbitration and Ownership Precedence** during convergence; near-duplicate findings must not survive final output.
 6. Classify every finding with the **Canonical Severity and Confidence Model**.
-7. In the **human-facing final output**, include **Council execution** transparency per **Master Prompt §10.0** (list `ava-*-reviewer` subagents invoked, or state explicitly that **none** were used).
+7. In the **human-facing final output**, use `@.cursor/skills/ava/references/AVA CAR Template.md` as the canonical report contract for section order, field order, and council execution transparency.
+8. In every finding, include **Location** with file path and line number(s)/range(s); include multiple locations where the finding spans files.
 
 If scope is unclear, ask what to review (paths, diff, or PR) before proceeding.
 
-**Parallel council:** When the user wants **parallel Round 1 + parent merge**, use **`/ava-review-parallel`** so the workflow is explicit. (That command duplicates only the parallel orchestration steps; doctrine and `@` references stay the same.)
+**Parallel council:** When the user wants **Phase 2 in parallel + parent Phase 3-4 merge**, use **`/ava-review-parallel`** so the workflow is explicit. (That command duplicates only the parallel orchestration steps; doctrine and `@` references stay the same.)

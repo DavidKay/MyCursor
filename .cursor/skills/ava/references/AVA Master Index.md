@@ -69,7 +69,7 @@ Internal deliberation language of the AVA council.
 
 ---
 
-### 3.2 AVA Master Prompt v1.1
+### 3.2 AVA Master Prompt v1.3
 **Purpose:** Full canonical operating doctrine for AVA.
 
 Defines:
@@ -103,7 +103,21 @@ Operational execution layer for actual AVA review sessions.
 
 ---
 
-### 3.4 AVA Review Tiers v1.0
+### 3.4 AVA CAR Template v1.0
+**Purpose:** Canonical human-facing AVA report template and field contract.
+
+Defines:
+- fixed top-level output structure
+- fixed per-finding field order
+- council execution transparency shape
+- location field contract for PR annotation automation
+
+**Role in system:**  
+Single source of truth for AVA review output formatting.
+
+---
+
+### 3.5 AVA Review Tiers v1.0
 **Purpose:** Runtime economics and effort scaling for Tier 1/2/3 reviews.
 
 Defines:
@@ -117,7 +131,7 @@ Operational guardrails against over-review and under-review.
 
 ---
 
-### 3.5 AVA Specialist Selection Matrix v1.0
+### 3.6 AVA Specialist Selection Matrix v1.0
 **Purpose:** Deterministic routing from change signals to required and optional specialists.
 
 Defines:
@@ -130,7 +144,7 @@ Selection discipline for reliable runtime behavior.
 
 ---
 
-### 3.6 AVA Overlap Arbitration and Ownership Precedence v1.0
+### 3.7 AVA Overlap Arbitration and Ownership Precedence v1.0
 **Purpose:** Convergence discipline for duplicate suppression and clear ownership.
 
 Defines:
@@ -159,16 +173,19 @@ The recommended AVA document hierarchy is:
 4. **AVA Runtime Prompt**  
    Compact executable orchestration prompt
 
-5. **AVA Review Tiers**  
+5. **AVA CAR Template**  
+   Canonical human-facing output contract
+
+6. **AVA Review Tiers**  
    Runtime scaling controls
 
-6. **AVA Specialist Selection Matrix**  
+7. **AVA Specialist Selection Matrix**  
    Deterministic specialist routing
 
-7. **AVA Overlap Arbitration and Ownership Precedence**  
+8. **AVA Overlap Arbitration and Ownership Precedence**  
    Duplicate suppression and ownership arbitration
 
-8. **AVA Specialist Specifications**  
+9. **AVA Specialist Specifications**  
    Individual agent doctrine files
 
 This means:
@@ -176,6 +193,7 @@ This means:
 - The **Index** tells you where everything is
 - The **Master Prompt** defines how AVA behaves
 - The **Protocol** defines how agents communicate
+- The **CAR Template** defines final human-facing output shape
 - The **Runtime Prompt** runs the system
 - The **Tier + Selection + Overlap artefacts** constrain runtime economics
 - The **Specialist Specs** define how each expert agent thinks
@@ -407,20 +425,26 @@ A complete AVA foundation should ideally contain at least the following files:
 5. `AVA Review Tiers.md`
 6. `AVA Specialist Selection Matrix.md`
 7. `AVA Overlap Arbitration and Ownership Precedence.md`
-8. `AVA Calibration Pack.md` (recommended)
-9. `AVA Review Metrics Scorecard.md` (optional)
+8. `AVA CAR Template.md`
+9. `AVA Calibration Pack.md` (recommended)
+10. `AVA Review Metrics Scorecard.md` (optional)
 
-And then one specialist specification file per agent, for example:
-- `ava_01_responsibility_and_cohesion_reviewer.md`
-- `ava_02_architecture_and_boundaries_reviewer.md`
+And then one specialist specification file per agent.
+
+In this repository, specialist specification filenames under `.cursor/agents/` use human-readable Title Case, for example:
+- `Responsibility and Cohesion Reviewer.md`
+- `Architecture and Boundaries Reviewer.md`
 - ...
-- `ava_24_cross_platform_and_environment_assumptions_reviewer.md`
+- `Cross-Platform and Environment Assumptions Reviewer.md`
+
+The runtime/delegation handle comes from YAML frontmatter `name:` inside each file (for AVA: `ava-<reviewer-kebab>-reviewer`), not from the filename itself.
 
 This gives AVA:
 - one index
 - one constitution
 - one communication law
 - one executable runtime prompt
+- one canonical output template
 - one runtime economy policy
 - one deterministic selection policy
 - one overlap arbitration policy
@@ -437,6 +461,7 @@ Load:
 - AVA Master Prompt
 - AVA Communication Protocol
 - AVA Runtime Prompt
+- AVA CAR Template
 
 ### Step 2
 Select relevant specialists from the catalogue based on:
@@ -477,12 +502,11 @@ Automate scorecard capture and trend charts:
 - duplicate survival trend
 - final-finding density by tier
 
-### 9.3 Output Templates
-A file containing:
-- candidate finding template
-- response template
-- consolidation template
-- final human-facing report template
+### 9.3 Output Template Extensions
+Extend `AVA CAR Template.md` with optional machine-readable variants:
+- JSON mapping for finding fields
+- strict markdown validation hints
+- platform-specific adapters for PR comment placement
 
 ### 9.4 Selection Matrix Enhancements
 Add language/framework-specific routing hints where useful.

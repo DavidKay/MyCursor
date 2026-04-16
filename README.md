@@ -12,7 +12,7 @@ If you are new to Cursor’s AI features, start with [How this maps to Cursor](#
 
 - A **council-style** review: multiple **domains** (security, correctness, APIs, tests, …) with shared **severity** and **confidence** vocabulary.
 - **Evidence-led**: findings should cite what was seen in code, diffs, tests, or linked tickets/PRs—not vague “best practice” noise.
-- **Configurable depth**: you can run a **single** Agent session that *simulates* specialists in order, or use **parallel subagents** for Round 1 and merge in the parent (see [Parallel council](#parallel-council-optional)).
+- **Configurable depth**: you can run a **single** Agent session that *simulates* specialists in order, or use **parallel subagents** for **Phase 2** (often called Round 1) and merge in the parent for **Phase 3-4** (see [Parallel council](#parallel-council-optional)).
 
 **AVA is not:**
 
@@ -27,9 +27,9 @@ If you are new to Cursor’s AI features, start with [How this maps to Cursor](#
 |------|------|
 | `.cursor/skills/ava/SKILL.md` | **Skill entry**: when to use AVA, pointers to doctrine, MCP, parallel mode. |
 | `.cursor/skills/ava/references/` | Full **AVA documents** (Master Prompt, Runtime Prompt, Communication Protocol, severity model, Master Index, review tiers, selection matrix, overlap arbitration, calibration, metrics). |
-| `.cursor/agents/*.md` | **Specialist specs** + Cursor **subagent** frontmatter (`name`, `description`, `model`, `readonly`). **`name:`** is always **`ava-<reviewer-kebab>-reviewer`** (from **Agent Name** in the spec). |
+| `.cursor/agents/*.md` | Shared **specialist specs** + Cursor **subagent** frontmatter (`name`, `description`, `model`, `readonly`) for multiple families. AVA reviewers use **`ava-<reviewer-kebab>-reviewer`**; AIA implementers use **`aia-<role-kebab>-engineer`** (or role-specific `aia-*` variants). |
 | `.cursor/commands/ava-review.md` | **Slash command** for a standard AVA review (`/ava-review`). |
-| `.cursor/commands/ava-review-parallel.md` | **Slash command** for **parallel council** mode (`/ava-review-parallel`) — Round 1 subagents, parent merge. |
+| `.cursor/commands/ava-review-parallel.md` | **Slash command** for **parallel council** mode (`/ava-review-parallel`) — Phase 2 parallel subagents, then parent Phase 3-4 merge. |
 | `.cursor/rules/ava.mdc` | **Always-on rule** that nudges formal reviews toward `/ava`, `/ava-review`, or parallel mode. |
 | `.cursor/mcp.json` | Optional **MCP servers** (GitHub + Azure DevOps). |
 
@@ -53,12 +53,12 @@ If you are new to Cursor’s AI features, start with [How this maps to Cursor](#
 ### Slash commands (`.cursor/commands/*.md`)
 
 - **What they are:** Markdown snippets inserted when you type **`/`** and pick a command.
-- **In this repo:** **`/ava-review`** runs a standard AVA session; **`/ava-review-parallel`** instructs **parallel Round 1 subagents** plus parent merge. Both can **`@`-mention** the core reference files when needed.
+- **In this repo:** **`/ava-review`** runs a standard AVA session; **`/ava-review-parallel`** instructs **Phase 2 parallel subagents** plus parent Phase 3-4 merge. Both can **`@`-mention** the core reference files when needed.
 
 ### Subagents (`.cursor/agents/*.md`)
 
 - **What they are:** Separate Agent tasks with their **own context window**. The **parent** Agent delegates work; subagents **do not** chat to each other directly—only the parent sees their outputs. See [Cursor Subagents](https://cursor.com/docs/subagents).
-- **In this repo:** Each file is both an **AVA specialist specification** and a **subagent** (YAML frontmatter at the top). The subagent **`name:`** is **`ava-`** plus the **reviewer title in kebab-case** (e.g. **`/ava-correctness-and-logic-reviewer`**, **`/ava-security-and-trust-boundaries-reviewer`**). That is what you type for **`/…`** invocation when your Cursor build exposes custom agents that way, or what the parent targets when delegating.
+- **In this repo:** `.cursor/agents/` currently contains both **AVA reviewer** specs and **AIA implementation** specs, each with YAML subagent frontmatter. AVA reviewer handles follow **`ava-<reviewer-kebab>-reviewer`** (e.g. **`/ava-correctness-and-logic-reviewer`**). AIA implementation handles follow **`aia-<role-kebab>-engineer`** or another explicit `aia-*` role suffix defined in that file's frontmatter.
 
 ### MCP (`.cursor/mcp.json`)
 
@@ -103,6 +103,7 @@ Attach these if the Agent did not pull them in:
 - `@.cursor/skills/ava/references/AVA Review Tiers.md`
 - `@.cursor/skills/ava/references/AVA Specialist Selection Matrix.md`
 - `@.cursor/skills/ava/references/AVA Overlap Arbitration and Ownership Precedence.md`
+- `@.cursor/skills/ava/references/AVA CAR Template.md`
 
 Optional map of the catalogue: `@.cursor/skills/ava/references/AVA Master Index.md`
 Optional calibration/telemetry references:
@@ -120,9 +121,9 @@ AVA is defined to run in **phases** (see **Runtime Prompt** / **Master Prompt**)
 2. **Independent specialist review** — Candidate findings per domain.
 3. **Deliberation** — Structured challenge/support/merge (per **Communication Protocol**).
 4. **Convergence** — Deduped, owned findings with overlap arbitration and duplicate suppression.
-5. **Human-facing report** — What you read (not a raw transcript of “agents arguing”). It must open with **Council execution** transparency (**Master Prompt §10.0**): which `ava-*-reviewer` subagents ran, or an explicit statement that **none** were used.
+5. **Human-facing report** — What you read (not a raw transcript of “agents arguing”). It must follow `@.cursor/skills/ava/references/AVA CAR Template.md`, including **Council execution** transparency: which `ava-*-reviewer` subagents ran, or an explicit statement that **none** were used.
 
-In **one** Agent session, the model often **simulates** those phases in one answer. In **parallel council** mode, **Round 1** is multiple **subagents**; **Round 2** is the **parent** merging and applying the protocol.
+In **one** Agent session, the model often **simulates** those phases in one answer. In **parallel council** mode, use phase naming consistently: **Phase 2 (parallel Round 1)** is multiple **subagents**, then **Phase 3-4 (parent merge, sometimes called Round 2)** applies deliberation/convergence before **Phase 5** output.
 
 ---
 
@@ -158,19 +159,19 @@ Use when you want **faster wall-clock** for broad reviews and are okay with **hi
 **Easiest:** run **`/ava-review-parallel`** in Agent chat, then attach scope (`@` files, diff, or PR links).
 
 1. Or ask explicitly, e.g.  
-   `Run parallel AVA council Round 1 on @path1 @path2, then merge in parent.`
-2. The **parent** should spawn several **reviewer subagents** (e.g. `/ava-correctness-and-logic-reviewer`, `/ava-security-and-trust-boundaries-reviewer`, `/ava-api-and-contract-design-reviewer`, `/ava-test-quality-and-coverage-reviewer`) with the **same** scope and ask each for **candidate findings** with **provisional IDs** (`CL-C-001`, `ST-C-001`, …).
-3. **Parent** then runs **deliberation / merge** and produces the **final** human report with stable **`AVA-F-<PR_OR_REVIEW_ID>-<NNN>`** IDs per **`AVA Communication Protocol.md` §5** (Round 1 provisional IDs are normalized in Phase 3–4 per **§5.1**).
+   `Run parallel AVA council for Phase 2 (Round 1) on @path1 @path2, then merge in parent for Phase 3-4 and output Phase 5.`
+2. The **parent** should spawn several **reviewer subagents** for **Phase 2 (parallel Round 1)** (e.g. `/ava-correctness-and-logic-reviewer`, `/ava-security-and-trust-boundaries-reviewer`, `/ava-api-and-contract-design-reviewer`, `/ava-test-quality-and-coverage-reviewer`) with the **same** scope and ask each for **candidate findings** with **provisional IDs** (`CL-C-001`, `ST-C-001`, ...).
+3. **Parent** then runs **Phase 3-4** deliberation/merge (often called Round 2) and produces the **Phase 5** human report with stable **`AVA-F-<PR_OR_REVIEW_ID>-<NNN>`** IDs per **`AVA Communication Protocol.md` §5** (Phase 2 provisional IDs are normalized in Phase 3-4 per **§5.1**).
 
 **Limits:** Cursor runs **multiple** subagents in parallel, but **practical concurrency** is often a **few** at a time—batch in waves if you invoke many specialists.
 
 **Example (conceptual prompt to the parent Agent):**
 
 ```text
-Parallel AVA Round 1 only: invoke /ava-correctness-and-logic-reviewer, /ava-security-and-trust-boundaries-reviewer,
+Parallel AVA Phase 2 (Round 1) only: invoke /ava-correctness-and-logic-reviewer, /ava-security-and-trust-boundaries-reviewer,
 /ava-api-and-contract-design-reviewer, /ava-test-quality-and-coverage-reviewer
 on the same diff (attached). Each returns candidate findings with provisional IDs only.
-Then you merge: apply Communication Protocol and produce the final human-facing report.
+Then you merge in Phase 3-4: apply Communication Protocol and produce the Phase 5 human-facing report.
 ```
 
 ---
@@ -199,7 +200,7 @@ Then you merge: apply Communication Protocol and produce the final human-facing 
 ```
 
 ```text
-/ava-review-parallel Review @src/ @tests/. High-risk auth change; pick relevant specialists and run parallel Round 1.
+/ava-review-parallel Review @src/ @tests/. High-risk auth change; pick relevant specialists and run Phase 2 in parallel, then merge in Phase 3-4.
 ```
 
 ```text
@@ -215,7 +216,7 @@ Then you merge: apply Communication Protocol and produce the final human-facing 
 | MCP tools missing | **Settings → MCP**; restart Cursor; `GITHUB_PAT` set for GitHub server. |
 | `/ava` does nothing | Skill uses **`disable-model-invocation: true`** — you must **invoke `/ava`** or attach the skill explicitly. |
 | Agent ignores AVA | Use **`/ava-review`** or **`/ava-review-parallel`** (if you want parallel subagents), or attach Runtime + Master + Protocol + Severity refs. |
-| Subagent not listed | Frontmatter **`name:`** must be valid (pattern **`ava-…-reviewer`**); file under `.cursor/agents/`. |
+| Subagent not listed | Frontmatter **`name:`** must be valid for its family (`ava-...-reviewer` for AVA, `aia-*` role naming for AIA), and the file must be under `.cursor/agents/`. |
 | Token / auth errors | GitHub uses **Copilot MCP** URL + Bearer PAT; token type/scopes must match that integration. |
 | ADO server fails | Node 18+; allow **npx**; complete browser sign-in on first use. |
 
@@ -234,7 +235,12 @@ Then you merge: apply Communication Protocol and produce the final human-facing 
 
 When you change **paths** or **invocation**:
 
-- Update **`SKILL.md`**, **`ava-review.md`**, **`ava-review-parallel.md`**, and **`ava.mdc`** together if they duplicate the same checklist (otherwise they **drift**).
+- Keep one canonical source per concern, then reference it from other docs:
+  - runtime orchestration doctrine: `.cursor/skills/ava/SKILL.md`
+  - report format contract: `references/AVA CAR Template.md`
+  - internal deliberation protocol: `references/AVA Communication Protocol.md`
+  - command wrappers: `.cursor/commands/*.md` should stay thin and point to canonical doctrine
+- If you change canonical doctrine, update command wrappers and README pointers in the same PR.
 - Keep runtime controls aligned across references: `AVA Review Tiers.md`, `AVA Specialist Selection Matrix.md`, and `AVA Overlap Arbitration and Ownership Precedence.md`.
 - When you **add or rename** a specialist, set its frontmatter **`name:`** to **`ava-`** + kebab-case **Agent Name** + **`-reviewer`**, then fix any **examples** in this README that mention that reviewer by **`/…`** handle.
 - Prefer **one normative copy** of the Communication Protocol: `references/AVA Communication Protocol.md` (Master Prompt §15 is a pointer only).
