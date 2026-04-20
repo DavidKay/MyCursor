@@ -42,6 +42,7 @@ Specialist behaviour is defined under `.cursor/agents/`. Pull in **only** the sp
 6. Classify every finding with the **Canonical Severity and Confidence Model**.
 7. In the **human-facing final output**, use `@.cursor/skills/ava/references/AVA CAR Template.md` as the canonical report contract for section order, field order, and council execution transparency.
 8. In every finding, include **Location** with file path and line number(s)/range(s); include multiple locations where the finding spans files.
+9. After the investigation is concluded, archive a persistent record in `docs/ava-investigations/` using `docs/ava-investigations/ava-investigation-record-template.md` and filename format `YYYY-MM-DD-short-topic.md`, then add it to `docs/ava-investigations/README.md` index.
 
 If scope is unclear, ask what to review (paths, diff, or PR) before proceeding.
 
