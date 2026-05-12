@@ -55,6 +55,6 @@ Apply tier caps from `AVA Review Tiers.md` by default:
 4. **Phase 3-4 (parent merge; often Round 2):** Merge Phase 2 outputs; run convergence per the **Communication Protocol** and apply **AVA Overlap Arbitration and Ownership Precedence** so near-duplicates are merged or withdrawn.
 5. **Convergence pressure:** stop adding waves when a full wave adds no new non-duplicate Medium+ finding.
 6. **Phase 5 (final report):** produce output per Runtime + Master prompts using `@.cursor/skills/ava/references/AVA CAR Template.md` as the canonical report contract; classify with Canonical Severity/Confidence; list all Phase 2 `ava-*-reviewer` subagents that ran (and note if any planned specialists did not return output); and require **Location** in every finding (file path + line(s)/range(s), multi-file allowed).
-7. **Archive (mandatory):** after conclusion, write a persistent record to `docs/ava-investigations/` using `docs/ava-investigations/ava-investigation-record-template.md`, name the file `YYYY-MM-DD-short-topic.md`, and add it to the index in `docs/ava-investigations/README.md`.
+7. AJA memory check: if AJA is installed, verify whether the reviewed change requires project memory under `/docs/memory/`. Use `/aja-verify-memory` or the AJA verification workflow. AVA should not create a separate investigation archive.
 
 If scope is unclear, ask what to review before delegating subagents.
