@@ -1,10 +1,11 @@
-# AVA + AIA + AJA for Cursor
+# AVA + AIA + AJA + AOA for Cursor
 
-This repository packages three complementary AI-assisted engineering workflows for [Cursor](https://cursor.com):
+This repository packages four complementary AI-assisted engineering workflows for [Cursor](https://cursor.com):
 
 - **AIA — AI Implementation Army**: structured, specialist-led implementation for delivering code changes
 - **AVA — AI Verification Army**: structured, specialist-led verification and review for code changes
 - **AJA — AI Journalling Army**: lightweight project memory for recording what changed, where, why, and what future agents need to know
+- **AOA — AI Onboarding Army**: guided onboarding for creating and validating new A*A platform tools
 
 Together, they support a practical AI-assisted delivery loop:
 
@@ -12,6 +13,7 @@ Together, they support a practical AI-assisted delivery loop:
 2. **AJA journals**
 3. **AVA verifies**
 4. **AJA confirms or updates memory after review feedback**
+5. **AOA extends the platform when new tools are needed**
 
 If you are new to Cursor’s AI features, start with [How this maps to Cursor](#how-this-maps-to-cursor), then [Quick start](#quick-start).
 
@@ -90,6 +92,28 @@ Use AJA when the question is:
 - will a future agent understand this change?
 - what context should not be lost after this session?
 
+### AOA — AI Onboarding Army
+
+**AOA is:**
+
+- a guided workflow for adding new A*A platform tools
+- a way to turn an executive tool statement into a canonical tool contract
+- useful for creating platform-conforming skills, references, commands, rules, documentation, and optional specialists
+- useful for validating whether a proposed or existing tool follows AVA/AIA/AJA conventions
+- intentionally interview-led before it creates artifacts
+
+**AOA is not:**
+
+- a replacement for AIA implementation, AVA verification, or AJA memory updates
+- a blind generator that creates a new tool from one vague sentence
+- a guarantee that future scaffold scripts or CI validation already exist
+
+Use AOA when the question is:
+
+- how do we add a new tool to this platform?
+- what contract should this tool satisfy?
+- does this tool conform to A*A conventions?
+
 ---
 
 ## Repository layout
@@ -102,8 +126,10 @@ Use AJA when the question is:
 | `.cursor/skills/ava/references/` | AVA doctrine, communication protocol, severity model, review tiers, selection matrix, and reporting templates |
 | `.cursor/skills/aja/SKILL.md` | AJA skill entry: project-memory and implementation journalling workflow |
 | `.cursor/skills/aja/references/` | AJA runtime, memory quality, templates, and integration references |
-| `.cursor/agents/*.md` | Cursor subagent specifications for AIA, AVA, and AJA |
-| `.cursor/commands/` | Slash commands for implementation, verification, and memory workflows |
+| `.cursor/skills/aoa/SKILL.md` | AOA skill entry: guided new-tool onboarding workflow |
+| `.cursor/skills/aoa/references/` | AOA runtime, tool contract, interview guide, conformance checklist, and artifact templates |
+| `.cursor/agents/*.md` | Cursor subagent specifications for AIA, AVA, AJA, and future tools |
+| `.cursor/commands/` | Slash commands for implementation, verification, memory, and onboarding workflows |
 | `.cursor/rules/` | Lightweight always-on nudges toward the intended workflows |
 | `.cursor/mcp.json` | Optional MCP servers, including GitHub and Azure DevOps |
 | `docs/memory/` | Repo-local implementation memory maintained by AJA |
@@ -121,6 +147,7 @@ In this repo:
 - `.cursor/rules/aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
 - `.cursor/rules/ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
 - `.cursor/rules/aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
+- `.cursor/rules/aoa.mdc` nudges new-tool onboarding and conformance validation toward `/aoa`, `/aoa-create-tool`, or `/aoa-validate-tool`
 
 The rules are intentionally lightweight. They should steer the agent without dumping full doctrine into every chat.
 
@@ -133,8 +160,9 @@ In this repo:
 - `aia` is the orchestration skill for implementation
 - `ava` is the orchestration skill for verification
 - `aja` is the orchestration skill for project memory and implementation journalling
+- `aoa` is the orchestration skill for onboarding and validating new A*A platform tools
 
-All three use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with `/aia`, `/ava`, or `/aja`, or use the related command.
+All four use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with `/aia`, `/ava`, `/aja`, or `/aoa`, or use the related command.
 
 Doctrine lives in each skill’s `references/` folder so it can be loaded progressively.
 
@@ -150,6 +178,8 @@ In this repo:
 - `/ava-review-parallel` — AVA parallel council mode
 - `/aja-update-memory` — update project memory after meaningful implementation work
 - `/aja-verify-memory` — verify whether project memory is adequate for a change
+- `/aoa-create-tool` — guide creation of a new A*A platform tool
+- `/aoa-validate-tool` — validate a tool against A*A platform conventions
 
 ### Subagents
 
@@ -162,6 +192,7 @@ In this repo:
 - AIA implementation specialists use `aia-*` handles
 - AVA verification specialists use `ava-*-reviewer` handles
 - AJA memory specialists use `aja-*` handles
+- Future AOA-created tools should define their specialist naming convention in the tool contract
 
 Each subagent file lives under `.cursor/agents/` and includes YAML frontmatter.
 
@@ -234,6 +265,24 @@ AJA memory is usually not required for trivial formatting, typo fixes, cosmetic 
 
 ---
 
+## Create a new platform tool with AOA
+
+Use AOA when you want to add a new A*A tool or validate a proposed one.
+
+Example:
+
+`/aoa-create-tool I want a new tool that helps us assess release readiness from implementation, review, test, and deployment evidence.`
+
+AOA should interview you, draft a canonical tool contract, ask for approval, then create the agreed skill, reference, command, rule, documentation, optional specialist, and AJA memory artifacts.
+
+Use conformance validation for existing or drafted tools:
+
+`/aoa-validate-tool Check whether @.cursor/skills/example-tool follows A*A conventions.`
+
+The first version of AOA is guided and manual. It does not yet provide a scaffold script or CI validation gate.
+
+---
+
 ## Run your first review with AVA
 
 Use AVA when you want structured review of a code change.
@@ -258,7 +307,7 @@ If AJA is installed and the change is meaningful, AVA should also check whether 
 
 ## Suggested delivery flow
 
-For significant work, use all three workflows:
+For significant implementation work, use the delivery workflows:
 
 1. Use **AIA** to shape and implement the change.
 2. Use **AJA** to record what changed, where, why, and what future agents need to know.
@@ -270,7 +319,10 @@ For smaller work, use only what is needed:
 - AIA only for straightforward implementation
 - AVA only for review
 - AJA only for memory updates
+- AOA only for new-tool onboarding or conformance validation
 - AJA standalone when you simply want to journal or verify project memory
+
+For platform-growth work, use **AOA** as the meta-tooling workflow to create or validate additional A*A workflow tools before they become part of the suite.
 
 ---
 
@@ -367,6 +419,7 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 | Agent ignores structured implementation workflow | Use `/aia-implement` or attach `.cursor/skills/aia/SKILL.md`. |
 | Agent ignores structured review workflow | Use `/ava-review` or `/ava-review-parallel`, or attach `.cursor/skills/ava/SKILL.md`. |
 | Agent does not update memory | Use `/aja-update-memory`, or confirm `.cursor/skills/aja/SKILL.md` and `/docs/memory/` exist. |
+| Agent creates inconsistent new tool artifacts | Use `/aoa-create-tool` for guided onboarding or `/aoa-validate-tool` for a conformance pass. |
 | Agent claims memory was updated but no files changed | Treat this as incorrect; AJA memory requires actual `/docs/memory/` changes. |
 | Subagent not listed | Check the file is under `.cursor/agents/` and the frontmatter `name:` matches the family convention. |
 | MCP tools missing | Check Cursor Settings → Tools & Integrations → MCP, restart Cursor, and confirm credentials are available. |
@@ -395,12 +448,14 @@ When changing paths or invocation behaviour:
 - keep heavyweight behaviour in `.cursor/skills/*/references/`
 - keep subagent names consistent with their family convention
 - update `/docs/memory/` when the change is meaningful and AJA is installed
+- use AOA when adding future A*A tools so the contract, artifacts, docs, and memory stay aligned
 
 Preferred ownership:
 
 - AIA implementation doctrine lives under `.cursor/skills/aia/`
 - AVA verification doctrine lives under `.cursor/skills/ava/`
 - AJA memory doctrine lives under `.cursor/skills/aja/`
+- AOA onboarding doctrine lives under `.cursor/skills/aoa/`
 - project memory lives under `/docs/memory/`
 
 Questions or improvements are welcome as pull requests or issues in your team’s process.

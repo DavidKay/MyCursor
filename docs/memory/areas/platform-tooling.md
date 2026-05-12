@@ -1,0 +1,70 @@
+# Platform tooling
+
+## Purpose
+
+This area covers the A*A Cursor platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AVA, AIA, AJA, AOA, and future tools.
+
+Future agents should read this area before changing platform workflows because small changes to Cursor artifacts can alter how agents are invoked, what context is loaded, and how tool behaviour is reported to users.
+
+## Current implementation shape
+
+The platform is organized around opt-in Cursor skills under `.cursor/skills/`, thin slash-command wrappers under `.cursor/commands/`, lightweight always-on rules under `.cursor/rules/`, and optional specialist specifications under `.cursor/agents/`.
+
+Current tool families:
+
+- AIA builds through structured implementation workflows.
+- AVA verifies through structured review workflows.
+- AJA journals durable project memory under `/docs/memory/`.
+- AOA onboards and validates new A*A tools using a guided interview, tool contract, conformance checklist, and artifact templates. Its templates carry platform safeguards by default so future tools include explicit integrations, conformance reporting, documentation updates, and AJA memory expectations.
+
+## Important files and locations
+
+- `.cursor/skills/aia/`
+- `.cursor/skills/ava/`
+- `.cursor/skills/aja/`
+- `.cursor/skills/aoa/`
+- `.cursor/commands/`
+- `.cursor/rules/`
+- `.cursor/agents/`
+- `README.md`
+- `REPO_OVERVIEW.md`
+- `docs/memory/`
+
+## Key conventions
+
+- Skill names use lowercase ids such as `aia`, `ava`, `aja`, and `aoa`.
+- Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
+- Heavy doctrine lives under each skill's `references/` folder.
+- Command wrappers stay thin and point back to skill doctrine and selected references.
+- Always-on rules remain lightweight nudges and must not paste full doctrine into every chat.
+- AIA specialist handles use `aia-*`.
+- AVA specialist handles use `ava-*-reviewer`.
+- AJA memory specialists use `aja-*`.
+- New tools should define their specialist naming convention in an AOA tool contract.
+- Human-facing summaries should disclose which specialist subagents were used, or explicitly state that none were used.
+- Meaningful changes to skills, commands, rules, agents, platform docs, or conventions require AJA memory updates.
+- AOA-created tool templates should include contract summary, integration decisions, conformance result, intentional deviations, documentation expectations, and AJA memory status rather than relying on generic placeholders alone.
+
+## Known constraints
+
+AOA v1 is guided and manual. It interviews the user, drafts a canonical brief, asks for approval, creates artifacts, and runs a conformance pass. It does not yet provide a manifest schema, scaffold script, or CI validation gate.
+
+AOA sits outside the ordinary AIA/AJA/AVA delivery loop as meta-tooling for creating or validating additional workflow tools.
+
+Cursor subagents do not communicate directly with each other. Parent agents remain responsible for orchestration, merging, and final human-facing reporting.
+
+## Known risks
+
+Platform drift is the main risk: new tools can become inconsistent if agents bypass AOA, duplicate doctrine in commands or rules, omit memory updates, or create unclear integrations with AVA, AIA, and AJA.
+
+## Recent significant changes
+
+- `docs/memory/changes/2026-05/2026-05-12-add-aoa-tool-onboarding.md`
+
+## Related decisions
+
+No related decision records.
+
+## Guidance for future agents
+
+Before adding or changing an A*A tool, read `.cursor/skills/aoa/SKILL.md` and the AOA references. Use `/aoa-create-tool` for new tools and `/aoa-validate-tool` for conformance checks. Preserve the split between skills, references, commands, rules, docs, and memory. Use AJA whenever the work changes platform behaviour or future-agent guidance.

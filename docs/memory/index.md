@@ -42,6 +42,7 @@ Area memory files live under `/docs/memory/areas/`.
 Known area files:
 
 - `/docs/memory/areas/README.md`
+- `/docs/memory/areas/platform-tooling.md`
 
 Add new area files as durable system areas emerge.
 
