@@ -1,131 +1,211 @@
-# 2026-05-12 — Adopt AJA project memory
+# AVA + AIA + AJA for Cursor
 
-## Date
+This repository packages three complementary AI-assisted engineering workflows for Cursor:
 
-2026-05-12
+- **AIA — AI Implementation Army**: a structured, specialist-led implementation system for delivering code changes
+- **AVA — AI Verification Army**: a structured, specialist-led verification and review system for code changes
+- **AJA — AI Journalling Army**: a lightweight project-memory system for recording what changed, where it changed, why it changed, and what future agents need to know
 
-## Status
+Together, they form a practical delivery loop:
 
-Accepted
+1. **AIA** helps shape and implement the change
+2. **AJA** records meaningful implementation context in project memory
+3. **AVA** verifies, challenges, and signs off the result
+4. **AJA** may verify or update memory again after review feedback
 
-## Context
+---
 
-The repository already provides Cursor-based agent packs for AVA and AIA.
+## What lives in this repo
 
-AVA supports structured verification.
+### AIA
 
-AIA supports structured implementation.
+AIA is an implementation-focused army.
 
-A recurring limitation with AI-assisted development is that useful implementation context is often lost between conversations, agent sessions, branches, or project hand-offs. Source control records what changed, but it does not reliably preserve the implementation intent, affected system areas, risks, constraints, or follow-up work in a form that future agents can easily consume.
+Use it when you want:
 
-Several heavier AI memory frameworks exist, but this repository needs a lightweight, portable, repo-local approach that can work immediately inside Cursor without requiring a database, vector store, service, or external memory framework.
+- structured code delivery rather than informal coding
+- specialist-led implementation planning and execution
+- better handling of companion work such as contracts, migrations, config, wiring, tests, rollout safety, and docs
+- clearer hand-off from implementation into verification
+- implementation summaries that can feed future review and memory workflows
 
-## Decision
+### AVA
 
-Adopt **AJA (AI Journalling Army)** as a lightweight project-memory workflow.
+AVA is a verification-focused council.
 
-AJA will maintain implementation memory under `/docs/memory/`.
+Use it when you want:
 
-AJA will be packaged as a Cursor-compatible set of:
+- formal PR-style review
+- evidence-led specialist scrutiny
+- severity/confidence-based findings
+- structured deliberation across domains such as correctness, security, APIs, tests, performance, and operability
+- clear review output that can identify defects, risks, and missing follow-up work
 
-- `.cursor/rules/aja.mdc`
-- `.cursor/skills/aja/SKILL.md`
-- `.cursor/skills/aja/references/`
-- `.cursor/commands/aja-update-memory.md`
-- `.cursor/commands/aja-verify-memory.md`
-- `.cursor/agents/aja-memory-journal-agent.md`
-- `/docs/memory/` scaffold and templates
+### AJA
 
-AJA may be used standalone.
+AJA is a lightweight project-memory workflow.
 
-When AIA is installed alongside AJA, AIA should update memory after meaningful implementation work.
+Use it when you want:
 
-When AVA is installed alongside AJA, AVA should verify memory for meaningful implementation changes.
+- implementation journalling after meaningful code changes
+- `/docs/memory/` updates that explain what changed, where, why, and with what intent
+- future agents to understand prior implementation context without relying on chat history
+- memory verification during review
+- a simple markdown-based alternative to heavyweight AI memory frameworks
 
-## Rationale
+AJA is deliberately small. It is not a database, vector store, graph memory, or autonomous memory service.
 
-A markdown-based memory system is sufficient for the current need.
+---
 
-It is:
+## Relationship between them
 
-- simple
-- source-controlled
-- inspectable
-- portable across repositories
-- compatible with Cursor
-- compatible with AVA and AIA
-- easy for agents to read and update
-- easy for humans to correct
-- less risky than hidden or autonomous memory
+These systems are designed to work together, but they are not interchangeable.
 
-The goal is not to build a general-purpose AI memory framework.
+- **AIA builds**
+- **AJA journals**
+- **AVA verifies**
 
-The goal is to preserve enough durable implementation context that future agents can understand what changed, why it changed, and what should not be forgotten.
+AIA may recommend AVA when implementation risk, breadth, or uncertainty justifies structured review.
 
-## Consequences
+AIA should use AJA when meaningful implementation work has changed behaviour, architecture, integration boundaries, configuration, testing strategy, agent behaviour, project conventions, or future implementation guidance.
 
-AJA introduces a small amount of process overhead after meaningful implementation work.
+AVA should use AJA when meaningful implementation work should have corresponding project memory.
 
-In return, future agents should have better continuity and less need to rediscover prior intent.
+AJA can also be used standalone without AIA or AVA.
 
-Projects using this pack should maintain `/docs/memory/` as part of ordinary implementation and verification workflows.
+---
 
-AJA memory should not replace:
+## Repository layout
 
-- source control
-- pull request descriptions
-- ADRs
-- tests
-- formal documentation
-- AVA review
-- human judgement
+| Path | Role |
+|------|------|
+| `.cursor/skills/aia/` | AIA skill entry and doctrine references |
+| `.cursor/skills/ava/` | AVA skill entry and doctrine references |
+| `.cursor/skills/aja/` | AJA skill entry and memory workflow references |
+| `.cursor/agents/*.md` | Specialist subagent specifications for AIA, AVA, and AJA |
+| `.cursor/commands/` | Slash commands for implementation, verification, and memory workflows |
+| `.cursor/rules/` | Always-on nudges toward the intended workflows |
+| `.cursor/mcp.json` | Optional MCP servers |
+| `docs/memory/` | Repo-local implementation memory maintained by AJA |
 
-AJA memory should remain lightweight. If it becomes bloated or vague, it will reduce rather than improve agent effectiveness.
+---
 
-## Alternatives considered
+## How this maps to Cursor
 
-Heavier AI memory frameworks were considered, including database-backed, vector-based, graph-based, and autonomous agent-memory approaches.
+### Rules
 
-These were not adopted for the initial version because they add operational complexity and may create hidden or polluted memory.
+Rules provide lightweight steering so structured implementation, verification, or memory work uses the right workflow instead of dumping full doctrine into every chat.
 
-A custom markdown-based approach was chosen because the immediate need is explicit, auditable implementation journalling rather than autonomous memory retrieval.
+In this repo:
 
-## Affected areas
+- `aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
+- `ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
+- `aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
 
-- `.cursor/rules/aja.mdc`
-- `.cursor/skills/aja/SKILL.md`
-- `.cursor/skills/aja/references/`
-- `.cursor/commands/aja-update-memory.md`
-- `.cursor/commands/aja-verify-memory.md`
-- `.cursor/agents/aja-memory-journal-agent.md`
-- `/docs/memory/`
-- `.cursor/skills/aia/SKILL.md`
-- `.cursor/skills/ava/SKILL.md`
-- `.cursor/rules/aia.mdc`
-- `.cursor/rules/ava.mdc`
+### Skills
 
-## Follow-up work
+Skills are the main entry points.
 
-Create an initial dated change entry for the AJA implementation.
+In this repo:
 
-Create initial area memory files for Cursor rules, Cursor skills, Cursor commands, agents, and project memory.
+- **`aia`** is the orchestration skill for implementation
+- **`ava`** is the orchestration skill for verification
+- **`aja`** is the orchestration skill for project memory and implementation journalling
 
-Update repository-level documentation so users understand that the pack now contains AVA, AIA, and AJA.
+All three use progressive loading through `references/` rather than forcing all doctrine into every chat.
 
-## Related memory
+### Commands
 
-Area memory:
+In this repo:
 
-- `/docs/memory/areas/project-memory.md`
-- `/docs/memory/areas/cursor-rules.md`
-- `/docs/memory/areas/cursor-skills.md`
-- `/docs/memory/areas/cursor-commands.md`
-- `/docs/memory/areas/cursor-agents.md`
+- `/aia-implement` — structured AIA implementation
+- `/aia-implement-staged` — staged AIA implementation for broader or riskier work
+- `/ava-review` — standard AVA review
+- `/ava-review-parallel` — AVA parallel council mode
+- `/aja-update-memory` — update project memory after meaningful implementation work
+- `/aja-verify-memory` — verify whether project memory is adequate for a change
 
-Related change entries:
+### Subagents
 
-- `/docs/memory/changes/2026-05/2026-05-12-add-aja-project-memory.md`
+Each agent file is a Cursor subagent specification with YAML frontmatter.
 
-Related decisions:
+Naming convention:
 
-- None
+- AIA builders use `aia-<agent-name-in-kebab-case>`
+- AVA reviewers use `ava-<reviewer-kebab>-reviewer`
+- AJA memory agents use `aja-<agent-name-in-kebab-case>`
+
+---
+
+## Suggested usage flow
+
+### Use AIA to implement
+
+Use AIA when you want to build or change code.
+
+Example:
+
+`/aia Implement the attached change in @src/orders. Goal: add retry-safe order submission.`
+
+Command options:
+
+- `/aia-implement`
+- `/aia-implement-staged`
+
+Use staged delivery when the work is too broad for one coherent pass.
+
+### Use AJA to record memory
+
+Use AJA after meaningful implementation work.
+
+Example:
+
+`/aja-update-memory Review the current changes and update /docs/memory/ with what changed, where, why, and what future agents need to know.`
+
+Use AJA verification when reviewing whether the memory trail is adequate:
+
+`/aja-verify-memory Check whether the current change has adequate /docs/memory/ coverage.`
+
+### Use AVA to verify
+
+Use AVA when you want structured review of a code change.
+
+Example:
+
+`/ava Review @src/orders and related tests. Focus on retry correctness and rollout risk.`
+
+Command options:
+
+- `/ava-review`
+- `/ava-review-parallel`
+
+---
+
+## Choosing between AIA, AVA, and AJA
+
+Use **AIA** when the question is:
+
+- how should we implement this?
+- what code should change?
+- what companion work is needed?
+- how should we stage or sequence this delivery?
+
+Use **AVA** when the question is:
+
+- is this implementation safe, correct, and complete enough?
+- what risks or defects remain?
+- what specialist concerns should block or challenge this?
+
+Use **AJA** when the question is:
+
+- what changed and why?
+- has `/docs/memory/` been updated?
+- will a future agent understand this change?
+- what context should not be lost after this session?
+
+Use **all three** when the change is significant:
+
+- AIA to shape and implement
+- AJA to journal implementation context
+- AVA to verify and challenge
+- AJA again if review findings change the memory-worthy context
