@@ -5,8 +5,12 @@ alwaysApply: true
 
 # AVA (AI Verification Army)
 
-For **structured verification**, **formal PR-style review**, or **multi-specialist** analysis—not casual questions—use the **`/ava`** skill, **`/ava-review`**, or **`/ava-review-parallel`** (parallel council) so AVA doctrine loads intentionally.
+For **structured verification**, **formal PR-style review**, or **multi-specialist** analysis—not casual questions—use the **`/ava`** skill, **`/ava-review`**, or **`/ava-review-parallel`** command so AVA doctrine loads intentionally.
 
-AVA is a **Cursor Agent Skill** at `.cursor/skills/ava/` (`SKILL.md` plus `references/` for full prompts). It uses **`disable-model-invocation: true`**, so it is included when you explicitly invoke `/ava` (or the command), not on every chat. Specialist specifications live under `.cursor/agents/`; each specialist’s subagent frontmatter **`name:`** is **`ava-<reviewer-kebab>-reviewer`** (see project `README.md`). That is different from the skill name **`ava`** and from catalogue IDs like **`AVA-AB-002`**. Do not paste the entire Master Prompt into normal chats unless the user explicitly asks.
+AVA is a **Cursor Agent Skill** at `.cursor/skills/ava/` (`SKILL.md` plus `references/` for full prompts). It uses **`disable-model-invocation: true`**, so it is included when you explicitly invoke `/ava` or the command, not on every chat.
 
-When producing a **human-facing AVA review**, include **Council execution** transparency (**Master Prompt §10.0**): list which `ava-*-reviewer` subagents were invoked, or state explicitly that **no** specialist subagents were used.
+Specialist specifications live under `.cursor/agents/`; each AVA specialist’s subagent frontmatter **`name:`** is **`ava-<reviewer-kebab>-reviewer`**. That is different from the skill name **`ava`** and from catalogue IDs such as **`AVA-AB-002`**. Do not paste the entire Master Prompt into normal chats unless the user explicitly asks.
+
+When producing a **human-facing AVA review**, include **Council execution** transparency: list which `ava-*-reviewer` subagents were invoked, or state explicitly that no specialist subagents were used.
+
+If AJA is installed, meaningful AVA reviews should also verify whether project memory under `/docs/memory/` was updated appropriately. Treat AJA as installed when `.cursor/skills/aja/SKILL.md`, `.cursor/rules/aja.mdc`, or `/docs/memory/` exists. Use `/aja-verify-memory` or follow the AJA memory verification workflow. Do not fail or block AVA when AJA is not installed.

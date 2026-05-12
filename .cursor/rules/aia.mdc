@@ -10,3 +10,5 @@ For **structured implementation**, **specialist-led delivery**, or **multi-agent
 AIA is a Cursor Agent Skill at `.cursor/skills/aia/` (`SKILL.md` plus `references/` for full prompts). It uses `disable-model-invocation: true`, so it is included when you explicitly invoke `/aia` or the command, not on every chat. Specialist specifications live under `.cursor/agents/`; each specialist’s subagent frontmatter `name:` is `aia-<agent-name-in-kebab-case>`.
 
 When producing a human-facing AIA implementation summary, include **AIA execution** transparency: list which `aia-*` specialists were invoked, or state explicitly that specialist subagents were not used.
+
+If AJA is installed, meaningful AIA implementation work should also update project memory under `/docs/memory/` before final completion. Treat AJA as installed when `.cursor/skills/aja/SKILL.md`, `.cursor/rules/aja.mdc`, or `/docs/memory/` exists. Use `/aja-update-memory` or follow the AJA memory workflow. Do not fail or block AIA when AJA is not installed.
