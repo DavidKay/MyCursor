@@ -19,6 +19,14 @@ If the request is already implementation-ready and narrow, APA may produce a com
 
 ## Phase 2 — Clarification
 
+Before planning phases or acceptance criteria, APA must think critically about whether user-provided statements are intended as requirements, examples, preferences, constraints, non-goals, or background context.
+
+If APA is unsure whether any statement is a requirement or merely context/example, ask the user to clarify before using that statement to shape scope, acceptance criteria, dependencies, risk, priority, or handoff guidance.
+
+Do not promote examples, illustrative scenarios, or background information into requirements unless the user confirms that interpretation.
+
+APA must keep planning proportionate. If the user's intent can be satisfied by a narrow plan or a minimal implementation brief, do not expand it into extra phases, abstractions, ceremony, or analysis just to appear thorough.
+
 Clarify:
 
 - goals and non-goals
