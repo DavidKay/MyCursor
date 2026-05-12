@@ -1,211 +1,361 @@
-# AVA (AI Verification Army) for Cursor
+# AVA + AIA + AJA for Cursor
 
-This repository packages **AVA**: a structured, multi-specialist **code review** workflow for [Cursor](https://cursor.com). It combines a **skill** (doctrine + references), **rules**, **slash commands**, **subagents** (specialist reviewers), and optional **MCP** integrations (GitHub, Azure DevOps).
+This repository packages three complementary AI-assisted engineering workflows for [Cursor](https://cursor.com):
+
+- **AIA — AI Implementation Army**: structured, specialist-led implementation for delivering code changes
+- **AVA — AI Verification Army**: structured, specialist-led verification and review for code changes
+- **AJA — AI Journalling Army**: lightweight project memory for recording what changed, where, why, and what future agents need to know
+
+Together, they support a practical AI-assisted delivery loop:
+
+1. **AIA builds**
+2. **AJA journals**
+3. **AVA verifies**
+4. **AJA confirms or updates memory after review feedback**
 
 If you are new to Cursor’s AI features, start with [How this maps to Cursor](#how-this-maps-to-cursor), then [Quick start](#quick-start).
 
 ---
 
-## What AVA is (and is not)
+## What these workflows are
+
+### AIA — AI Implementation Army
+
+**AIA is:**
+
+- a structured implementation workflow
+- specialist-led rather than a single informal coding pass
+- useful for planning, sequencing, implementing, validating, and summarising code changes
+- designed to handle companion work such as contracts, migrations, configuration, wiring, tests, rollout safety, and documentation
+- able to hand off into AVA review and AJA memory updates
+
+**AIA is not:**
+
+- a guarantee that every specialist runs automatically
+- a replacement for human engineering judgement
+- a reason to skip verification
+
+Use AIA when the question is:
+
+- how should we implement this?
+- what code should change?
+- what companion work is needed?
+- how should we stage or sequence this delivery?
+
+### AVA — AI Verification Army
 
 **AVA is:**
 
-- A **council-style** review: multiple **domains** (security, correctness, APIs, tests, …) with shared **severity** and **confidence** vocabulary.
-- **Evidence-led**: findings should cite what was seen in code, diffs, tests, or linked tickets/PRs—not vague “best practice” noise.
-- **Configurable depth**: you can run a **single** Agent session that *simulates* specialists in order, or use **parallel subagents** for **Phase 2** (often called Round 1) and merge in the parent for **Phase 3-4** (see [Parallel council](#parallel-council-optional)).
+- a council-style review workflow
+- evidence-led, with findings grounded in code, diffs, tests, tickets, or pull requests
+- structured around shared severity and confidence vocabulary
+- configurable in depth, from a simulated single-session council to parallel specialist subagents
+- useful for formal PR-style review, risk assessment, and release confidence
 
 **AVA is not:**
 
-- A linter or automatic CI gate (unless *you* add scripts).
-- A guarantee that every specialist runs automatically on every message—**you** (or the Agent) choose when to invoke AVA and how much context to attach.
+- a linter or automatic CI gate unless you add that yourself
+- a guarantee that every specialist runs automatically on every message
+- a replacement for tests, observability, or human sign-off
+
+Use AVA when the question is:
+
+- is this implementation safe, correct, and complete enough?
+- what risks or defects remain?
+- what specialist concerns should block or challenge this?
+
+### AJA — AI Journalling Army
+
+**AJA is:**
+
+- a lightweight project-memory workflow
+- markdown-based and source-controlled
+- designed to preserve useful implementation context under `/docs/memory/`
+- useful after meaningful implementation work
+- useful during review to check whether memory was updated appropriately
+- intentionally much smaller than a database, vector store, graph memory, or autonomous memory framework
+
+**AJA is not:**
+
+- a replacement for source control
+- a replacement for pull request descriptions
+- a replacement for ADRs
+- a replacement for tests or AVA review
+- a dumping ground for every tiny change
+
+Use AJA when the question is:
+
+- what changed and why?
+- has `/docs/memory/` been updated?
+- will a future agent understand this change?
+- what context should not be lost after this session?
 
 ---
 
-## Repository layout (what lives where)
+## Repository layout
 
 | Path | Role |
 |------|------|
-| `.cursor/skills/ava/SKILL.md` | **Skill entry**: when to use AVA, pointers to doctrine, MCP, parallel mode. |
-| `.cursor/skills/ava/references/` | Full **AVA documents** (Master Prompt, Runtime Prompt, Communication Protocol, severity model, Master Index, review tiers, selection matrix, overlap arbitration, calibration, metrics). |
-| `.cursor/agents/*.md` | Shared **specialist specs** + Cursor **subagent** frontmatter (`name`, `description`, `model`, `readonly`) for multiple families. AVA reviewers use **`ava-<reviewer-kebab>-reviewer`**; AIA implementers use **`aia-<role-kebab>-engineer`** (or role-specific `aia-*` variants). |
-| `.cursor/commands/ava-review.md` | **Slash command** for a standard AVA review (`/ava-review`). |
-| `.cursor/commands/ava-review-parallel.md` | **Slash command** for **parallel council** mode (`/ava-review-parallel`) — Phase 2 parallel subagents, then parent Phase 3-4 merge. |
-| `.cursor/rules/ava.mdc` | **Always-on rule** that nudges formal reviews toward `/ava`, `/ava-review`, or parallel mode. |
-| `.cursor/mcp.json` | Optional **MCP servers** (GitHub + Azure DevOps). |
+| `.cursor/skills/aia/SKILL.md` | AIA skill entry: structured implementation workflow |
+| `.cursor/skills/aia/references/` | AIA doctrine and routing references |
+| `.cursor/skills/ava/SKILL.md` | AVA skill entry: structured verification workflow |
+| `.cursor/skills/ava/references/` | AVA doctrine, communication protocol, severity model, review tiers, selection matrix, and reporting templates |
+| `.cursor/skills/aja/SKILL.md` | AJA skill entry: project-memory and implementation journalling workflow |
+| `.cursor/skills/aja/references/` | AJA runtime, memory quality, templates, and integration references |
+| `.cursor/agents/*.md` | Cursor subagent specifications for AIA, AVA, and AJA |
+| `.cursor/commands/` | Slash commands for implementation, verification, and memory workflows |
+| `.cursor/rules/` | Lightweight always-on nudges toward the intended workflows |
+| `.cursor/mcp.json` | Optional MCP servers, including GitHub and Azure DevOps |
+| `docs/memory/` | Repo-local implementation memory maintained by AJA |
 
 ---
 
 ## How this maps to Cursor
 
-### Rules (`.cursor/rules/*.mdc`)
+### Rules
 
-- **What they are:** Short instructions Cursor can attach to chats (always, or when file globs match).
-- **In this repo:** `ava.mdc` uses **`alwaysApply: true`** so every conversation gets a **small reminder**: use **`/ava`**, **`/ava-review`**, or **`/ava-review-parallel`** for formal verification—not the full AVA doctrine on every keystroke.
-- **Why you might see “AVA” twice in Settings → Rules:** One line is the **rule**; the **skill** also appears under **Skills**. That is expected.
+Rules are short instructions Cursor can attach to chats.
 
-### Skills (`.cursor/skills/<skill>/SKILL.md`)
+In this repo:
 
-- **What they are:** Portable packages with a `description` so the Agent can decide when they apply, plus optional `references/`, scripts, etc. See [Cursor Agent Skills](https://cursor.com/docs/context/skills).
-- **In this repo:** The **`ava`** skill sets **`disable-model-invocation: true`**, so it is **not** auto-injected on every chat. You **explicitly** invoke it with **`/ava`** (or load it via `@` / the review command).
-- **Naming:** The skill’s frontmatter is **`name: ava`** (orchestration only). Specialist reviewers under `.cursor/agents/` use **`name: ava-<reviewer>-reviewer`**—a different namespace.
-- **Doctrine** lives in `references/` so it loads **progressively** (smaller default context).
+- `.cursor/rules/aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
+- `.cursor/rules/ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
+- `.cursor/rules/aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
 
-### Slash commands (`.cursor/commands/*.md`)
+The rules are intentionally lightweight. They should steer the agent without dumping full doctrine into every chat.
 
-- **What they are:** Markdown snippets inserted when you type **`/`** and pick a command.
-- **In this repo:** **`/ava-review`** runs a standard AVA session; **`/ava-review-parallel`** instructs **Phase 2 parallel subagents** plus parent Phase 3-4 merge. Both can **`@`-mention** the core reference files when needed.
+### Skills
 
-### Subagents (`.cursor/agents/*.md`)
+Skills are the main orchestration entry points.
 
-- **What they are:** Separate Agent tasks with their **own context window**. The **parent** Agent delegates work; subagents **do not** chat to each other directly—only the parent sees their outputs. See [Cursor Subagents](https://cursor.com/docs/subagents).
-- **In this repo:** `.cursor/agents/` currently contains both **AVA reviewer** specs and **AIA implementation** specs, each with YAML subagent frontmatter. AVA reviewer handles follow **`ava-<reviewer-kebab>-reviewer`** (e.g. **`/ava-correctness-and-logic-reviewer`**). AIA implementation handles follow **`aia-<role-kebab>-engineer`** or another explicit `aia-*` role suffix defined in that file's frontmatter.
+In this repo:
 
-### MCP (`.cursor/mcp.json`)
+- `aia` is the orchestration skill for implementation
+- `ava` is the orchestration skill for verification
+- `aja` is the orchestration skill for project memory and implementation journalling
 
-- **What it is:** Lets the Agent call **tools** (e.g. list PRs, read work items) via configured servers. See [Cursor MCP](https://cursor.com/docs/context/mcp).
-- **In this repo:** **GitHub** (remote Copilot MCP endpoint + `GITHUB_PAT`) and **Azure DevOps** (`npx` server). Optional: skip MCP if you only review local diffs.
+All three use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with `/aia`, `/ava`, or `/aja`, or use the related command.
+
+Doctrine lives in each skill’s `references/` folder so it can be loaded progressively.
+
+### Commands
+
+Commands are Markdown snippets inserted when you type `/` and select a command.
+
+In this repo:
+
+- `/aia-implement` — structured AIA implementation
+- `/aia-implement-staged` — staged AIA implementation for broader or riskier work
+- `/ava-review` — standard AVA review
+- `/ava-review-parallel` — AVA parallel council mode
+- `/aja-update-memory` — update project memory after meaningful implementation work
+- `/aja-verify-memory` — verify whether project memory is adequate for a change
+
+### Subagents
+
+Subagents are separate Agent tasks with their own context windows.
+
+The parent Agent delegates work. Subagents do not chat to each other directly; only the parent sees their outputs.
+
+In this repo:
+
+- AIA implementation specialists use `aia-*` handles
+- AVA verification specialists use `ava-*-reviewer` handles
+- AJA memory specialists use `aja-*` handles
+
+Each subagent file lives under `.cursor/agents/` and includes YAML frontmatter.
+
+### MCP
+
+MCP lets the Agent call configured tools, such as GitHub or Azure DevOps integrations.
+
+In this repo:
+
+- GitHub MCP can be used for pull requests, issues, and repository context
+- Azure DevOps MCP can be used for work items, pull requests, and delivery context
+
+MCP is optional. You can still use the workflows against local files, diffs, or pasted context.
 
 ---
 
 ## Quick start
 
-1. **Open this folder as a Cursor workspace** (or copy `.cursor` into your app repo).
-2. **Restart Cursor** after changing MCP config.
-3. **Optional — GitHub MCP:** Create a [Personal Access Token](https://github.com/settings/personal-access-tokens). Set a user or system environment variable **`GITHUB_PAT`**. `.cursor/mcp.json` uses `Bearer ${env:GITHUB_PAT}` against the [GitHub MCP host](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-cursor.md) (`https://api.githubcopilot.com/mcp/`). If `${env:…}` is not resolved in your build, set the token in **global** `~/.cursor/mcp.json` per Cursor docs (never commit tokens).
-4. **Optional — Azure DevOps MCP:** Requires Node; first run may open a **browser** for sign-in.
-5. **Verify:** **Settings → Tools & Integrations → MCP** — servers should show healthy when configured.
-
-### Run your first review
-
-**Option A — skill (recommended entry):**
-
-1. Open **Agent** chat.
-2. Type **`/ava`** and select the **ava** skill (or ensure `@.cursor/skills/ava/SKILL.md` is attached).
-3. Say what to review, for example:
-
-   ```text
-   Review @src/services/checkout.ts and related tests. PR goal: fix double-charge on retry.
-   ```
-
-**Option B — command:**
-
-1. Type **`/ava-review`** (standard) or **`/ava-review-parallel`** (parallel council).
-2. Attach the same files or paste a PR link.
-
-**Option C — explicit doctrine load:**
-
-Attach these if the Agent did not pull them in:
-
-- `@.cursor/skills/ava/references/AVA Runtime Prompt.md`
-- `@.cursor/skills/ava/references/AVA Master Prompt.md`
-- `@.cursor/skills/ava/references/AVA Communication Protocol.md`
-- `@.cursor/skills/ava/references/AVA Canonical Severity and Confidence Model.md`
-- `@.cursor/skills/ava/references/AVA Review Tiers.md`
-- `@.cursor/skills/ava/references/AVA Specialist Selection Matrix.md`
-- `@.cursor/skills/ava/references/AVA Overlap Arbitration and Ownership Precedence.md`
-- `@.cursor/skills/ava/references/AVA CAR Template.md`
-
-Optional map of the catalogue: `@.cursor/skills/ava/references/AVA Master Index.md`
-Optional calibration/telemetry references:
-- `@.cursor/skills/ava/references/AVA Calibration Pack.md`
-- `@.cursor/skills/ava/references/AVA Review Metrics Scorecard.md`
+1. Open this folder as a Cursor workspace, or copy `.cursor` and `docs/memory` into your application repository.
+2. Restart Cursor after changing MCP configuration.
+3. Optional GitHub MCP: create a GitHub Personal Access Token and set `GITHUB_PAT` as a user or system environment variable.
+4. Optional Azure DevOps MCP: ensure Node is available; first use may open a browser for sign-in.
+5. Verify MCP health in Cursor under Settings → Tools & Integrations → MCP.
 
 ---
 
-## What to expect during a run
+## Run your first implementation with AIA
 
-AVA is defined to run in **phases** (see **Runtime Prompt** / **Master Prompt**):
+Use AIA when you want to build or change code.
 
-1. **Orientation** — What changed, risk, which specialists matter (no final verdict yet).
-   - Includes **tier assignment** (Tier 1/2/3), specialist budget, and stop conditions.
-2. **Independent specialist review** — Candidate findings per domain.
-3. **Deliberation** — Structured challenge/support/merge (per **Communication Protocol**).
-4. **Convergence** — Deduped, owned findings with overlap arbitration and duplicate suppression.
-5. **Human-facing report** — What you read (not a raw transcript of “agents arguing”). It must follow `@.cursor/skills/ava/references/AVA CAR Template.md`, including **Council execution** transparency: which `ava-*-reviewer` subagents ran, or an explicit statement that **none** were used.
+Example:
 
-In **one** Agent session, the model often **simulates** those phases in one answer. In **parallel council** mode, use phase naming consistently: **Phase 2 (parallel Round 1)** is multiple **subagents**, then **Phase 3-4 (parent merge, sometimes called Round 2)** applies deliberation/convergence before **Phase 5** output.
+`/aia Implement the attached change in @src/orders. Goal: add retry-safe order submission.`
 
----
+Or use:
 
-## How to interpret the results
+`/aia-implement`
 
-### Severity vs confidence
+For broader or riskier work:
 
-These are **intentionally separate** (see `AVA Canonical Severity and Confidence Model.md`):
+`/aia-implement-staged`
 
-- **Severity** — *If this finding is true*, how bad is the impact (e.g. production outage, security breach, subtle bug)?
-- **Confidence** — How strong is the **evidence** in the materials you provided?
+AIA should produce a structured implementation plan where useful, implement the change, validate coherence, and summarise what changed.
 
-A **High severity / Low confidence** item means “this would be serious *if* true, but we’re not sure—get more evidence.”
-
-### Human-facing finding shape
-
-Surfaced findings typically include **title, owner specialist, severity, confidence, evidence, recommendation**, and whether it is **blocking vs advisory**. Exact headings follow the **Master Prompt** human schema.
-
-### Open disagreements
-
-If specialists disagree after challenge, AVA should **surface** that for a human decision—not hide it behind false consensus.
-
-### What “blocking” means here
-
-It is a **review recommendation**, not a literal merge block in Git. Your team’s policy decides whether to treat AVA output as a gate.
+If AJA is installed and the change is meaningful, AIA should also update `/docs/memory/` before final completion.
 
 ---
 
-## Parallel council (optional)
+## Run your first memory update with AJA
 
-Use when you want **faster wall-clock** for broad reviews and are okay with **higher token use**.
+Use AJA after meaningful implementation work.
 
-**Easiest:** run **`/ava-review-parallel`** in Agent chat, then attach scope (`@` files, diff, or PR links).
+Example:
 
-1. Or ask explicitly, e.g.  
-   `Run parallel AVA council for Phase 2 (Round 1) on @path1 @path2, then merge in parent for Phase 3-4 and output Phase 5.`
-2. The **parent** should spawn several **reviewer subagents** for **Phase 2 (parallel Round 1)** (e.g. `/ava-correctness-and-logic-reviewer`, `/ava-security-and-trust-boundaries-reviewer`, `/ava-api-and-contract-design-reviewer`, `/ava-test-quality-and-coverage-reviewer`) with the **same** scope and ask each for **candidate findings** with **provisional IDs** (`CL-C-001`, `ST-C-001`, ...).
-3. **Parent** then runs **Phase 3-4** deliberation/merge (often called Round 2) and produces the **Phase 5** human report with stable **`AVA-F-<PR_OR_REVIEW_ID>-<NNN>`** IDs per **`AVA Communication Protocol.md` §5** (Phase 2 provisional IDs are normalized in Phase 3-4 per **§5.1**).
+`/aja-update-memory Review the current changes and update /docs/memory/ with what changed, where, why, and what future agents need to know.`
 
-**Limits:** Cursor runs **multiple** subagents in parallel, but **practical concurrency** is often a **few** at a time—batch in waves if you invoke many specialists.
+AJA should update:
 
-**Example (conceptual prompt to the parent Agent):**
+- relevant area memory under `/docs/memory/areas/`
+- a dated change entry under `/docs/memory/changes/YYYY-MM/`
+- decision memory under `/docs/memory/decisions/` only when a durable decision was made
 
-```text
-Parallel AVA Phase 2 (Round 1) only: invoke /ava-correctness-and-logic-reviewer, /ava-security-and-trust-boundaries-reviewer,
-/ava-api-and-contract-design-reviewer, /ava-test-quality-and-coverage-reviewer
-on the same diff (attached). Each returns candidate findings with provisional IDs only.
-Then you merge in Phase 3-4: apply Communication Protocol and produce the Phase 5 human-facing report.
-```
+Use AJA verification when reviewing whether memory is adequate:
 
----
+`/aja-verify-memory Check whether the current change has adequate /docs/memory/ coverage.`
 
-## Specialist catalogue and naming
+AJA memory is usually required for changes affecting behaviour, architecture, integration boundaries, configuration, testing strategy, agent behaviour, project conventions, or future implementation guidance.
 
-- **Index:** `.cursor/skills/ava/references/AVA Master Index.md`
-- **Specs + subagents:** `.cursor/agents/*.md`
-
-**Subagent `name:`** in frontmatter is **`ava-`** plus the **reviewer name in kebab-case** (same words as **Agent Name** in the spec, e.g. `ava-correctness-and-logic-reviewer`). **Short Name / ID** in the body (e.g. `AVA-CL-007`, `AVA-ST-013`) is the **catalogue code** for humans and cross-references—do not use catalogue codes as the Cursor `name:` or `/slash` handle unless they happen to match (they do not, by design).
+AJA memory is usually not required for trivial formatting, typo fixes, cosmetic edits, or mechanical changes with no durable context.
 
 ---
 
-## Examples: prompts that work well
+## Run your first review with AVA
 
-```text
-/ava Review the attached diff for our payment retry change. Link: ADO #1234 if you can use MCP.
-```
+Use AVA when you want structured review of a code change.
 
-```text
-/ava-review Scope: @server/api/ @server/api/tests/. Focus on backward compatibility and authz.
-```
+Example:
 
-```text
-/ava Formal review. Large PR. Use parallel subagents for security, correctness, and tests, then merge.
-```
+`/ava Review @src/orders and related tests. Focus on retry correctness and rollout risk.`
 
-```text
-/ava-review-parallel Review @src/ @tests/. High-risk auth change; pick relevant specialists and run Phase 2 in parallel, then merge in Phase 3-4.
-```
+Or use:
 
-```text
-/ava-correctness-and-logic-reviewer Only: candidate findings on @lib/order.ts — logic and edge cases. Provisional IDs only.
-```
+`/ava-review`
+
+For broader reviews where parallel specialist review is useful:
+
+`/ava-review-parallel`
+
+AVA should review implementation quality using relevant specialists, apply severity and confidence, and produce evidence-led findings.
+
+If AJA is installed and the change is meaningful, AVA should also check whether `/docs/memory/` was updated appropriately.
+
+---
+
+## Suggested delivery flow
+
+For significant work, use all three workflows:
+
+1. Use **AIA** to shape and implement the change.
+2. Use **AJA** to record what changed, where, why, and what future agents need to know.
+3. Use **AVA** to verify and challenge the implementation.
+4. Use **AJA** again if review feedback changes the implementation context or creates important follow-up memory.
+
+For smaller work, use only what is needed:
+
+- AIA only for straightforward implementation
+- AVA only for review
+- AJA only for memory updates
+- AJA standalone when you simply want to journal or verify project memory
+
+---
+
+## AJA integration with AIA and AVA
+
+AJA is optional.
+
+AIA and AVA should continue to work when AJA is not installed.
+
+Treat AJA as installed when any of these exists:
+
+- `.cursor/skills/aja/SKILL.md`
+- `.cursor/rules/aja.mdc`
+- `/docs/memory/`
+
+When AJA is installed:
+
+- AIA should update memory after meaningful implementation work
+- AVA should verify memory during meaningful implementation reviews
+- neither AIA nor AVA should claim that memory was updated or verified unless `/docs/memory/` was actually inspected or changed
+
+AJA can still be used independently of both AIA and AVA.
+
+---
+
+## What to expect from AVA
+
+AVA is defined to run in phases:
+
+1. Orientation — understand what changed, the likely risk, and which specialists matter.
+2. Independent specialist review — candidate findings per domain.
+3. Deliberation — structured challenge, support, merge, or withdrawal.
+4. Convergence — deduplicated, owned findings with overlap arbitration.
+5. Human-facing report — what you read, not a raw transcript of agent debate.
+
+In one Agent session, the model may simulate those phases in one answer.
+
+In parallel council mode, Phase 2 can use multiple subagents, then the parent performs deliberation and convergence.
+
+---
+
+## Parallel council mode
+
+Use `/ava-review-parallel` when you want faster wall-clock time for broad reviews and are comfortable with higher token use.
+
+The parent Agent should launch relevant specialist subagents for independent review, then merge their outputs in the parent session.
+
+Cursor subagents do not message each other directly. The parent is responsible for merging, challenging, deduplicating, and producing the final report.
+
+Practical concurrency is limited. If many specialists are needed, use waves rather than trying to run every reviewer at once.
+
+---
+
+## Severity and confidence
+
+AVA separates severity from confidence.
+
+- **Severity** means: if this finding is true, how bad is the impact?
+- **Confidence** means: how strong is the evidence?
+
+A high severity, low confidence finding means the issue would be serious if true, but more evidence is needed.
+
+A low severity, high confidence finding means the issue is probably real, but the impact is limited.
+
+---
+
+## Project memory
+
+AJA stores project memory under `/docs/memory/`.
+
+Start with:
+
+- `/docs/memory/README.md`
+- `/docs/memory/index.md`
+
+Memory types:
+
+- Area memory under `/docs/memory/areas/`
+- Change entries under `/docs/memory/changes/YYYY-MM/`
+- Decision memory under `/docs/memory/decisions/`
+- Templates under `/docs/memory/templates/`
+
+Good memory is factual, concise, implementation-relevant, and useful to future agents.
+
+Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 
 ---
 
@@ -213,12 +363,15 @@ Then you merge in Phase 3-4: apply Communication Protocol and produce the Phase 
 
 | Symptom | Things to check |
 |--------|------------------|
-| MCP tools missing | **Settings → MCP**; restart Cursor; `GITHUB_PAT` set for GitHub server. |
-| `/ava` does nothing | Skill uses **`disable-model-invocation: true`** — you must **invoke `/ava`** or attach the skill explicitly. |
-| Agent ignores AVA | Use **`/ava-review`** or **`/ava-review-parallel`** (if you want parallel subagents), or attach Runtime + Master + Protocol + Severity refs. |
-| Subagent not listed | Frontmatter **`name:`** must be valid for its family (`ava-...-reviewer` for AVA, `aia-*` role naming for AIA), and the file must be under `.cursor/agents/`. |
-| Token / auth errors | GitHub uses **Copilot MCP** URL + Bearer PAT; token type/scopes must match that integration. |
-| ADO server fails | Node 18+; allow **npx**; complete browser sign-in on first use. |
+| `/aia`, `/ava`, or `/aja` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| Agent ignores structured implementation workflow | Use `/aia-implement` or attach `.cursor/skills/aia/SKILL.md`. |
+| Agent ignores structured review workflow | Use `/ava-review` or `/ava-review-parallel`, or attach `.cursor/skills/ava/SKILL.md`. |
+| Agent does not update memory | Use `/aja-update-memory`, or confirm `.cursor/skills/aja/SKILL.md` and `/docs/memory/` exist. |
+| Agent claims memory was updated but no files changed | Treat this as incorrect; AJA memory requires actual `/docs/memory/` changes. |
+| Subagent not listed | Check the file is under `.cursor/agents/` and the frontmatter `name:` matches the family convention. |
+| MCP tools missing | Check Cursor Settings → Tools & Integrations → MCP, restart Cursor, and confirm credentials are available. |
+| GitHub auth errors | Confirm `GITHUB_PAT` is set and has suitable access. |
+| Azure DevOps MCP fails | Confirm Node is available and complete browser sign-in if prompted. |
 
 ---
 
@@ -227,22 +380,27 @@ Then you merge in Phase 3-4: apply Communication Protocol and produce the Phase 
 - [Cursor — Agent Skills](https://cursor.com/docs/context/skills)
 - [Cursor — Subagents](https://cursor.com/docs/subagents)
 - [Cursor — Rules](https://cursor.com/docs/context/rules)
-- [GitHub MCP — Cursor install](https://github.com/github/github-mcp-server/blob/main/docs/installation-guides/install-cursor.md)
+- [Cursor — MCP](https://cursor.com/docs/context/mcp)
 
 ---
 
-## Contributing / forking
+## Contributing or forking
 
-When you change **paths** or **invocation**:
+When changing paths or invocation behaviour:
 
-- Keep one canonical source per concern, then reference it from other docs:
-  - runtime orchestration doctrine: `.cursor/skills/ava/SKILL.md`
-  - report format contract: `references/AVA CAR Template.md`
-  - internal deliberation protocol: `references/AVA Communication Protocol.md`
-  - command wrappers: `.cursor/commands/*.md` should stay thin and point to canonical doctrine
-- If you change canonical doctrine, update command wrappers and README pointers in the same PR.
-- Keep runtime controls aligned across references: `AVA Review Tiers.md`, `AVA Specialist Selection Matrix.md`, and `AVA Overlap Arbitration and Ownership Precedence.md`.
-- When you **add or rename** a specialist, set its frontmatter **`name:`** to **`ava-`** + kebab-case **Agent Name** + **`-reviewer`**, then fix any **examples** in this README that mention that reviewer by **`/…`** handle.
-- Prefer **one normative copy** of the Communication Protocol: `references/AVA Communication Protocol.md` (Master Prompt §15 is a pointer only).
+- keep one canonical source per concern
+- keep command wrappers thin and point them at skill doctrine
+- update README and REPO_OVERVIEW when adding or renaming workflows
+- keep `.cursor/rules/*.mdc` lightweight
+- keep heavyweight behaviour in `.cursor/skills/*/references/`
+- keep subagent names consistent with their family convention
+- update `/docs/memory/` when the change is meaningful and AJA is installed
 
-Questions or improvements to this README are welcome as pull requests or issues in your team’s process.
+Preferred ownership:
+
+- AIA implementation doctrine lives under `.cursor/skills/aia/`
+- AVA verification doctrine lives under `.cursor/skills/ava/`
+- AJA memory doctrine lives under `.cursor/skills/aja/`
+- project memory lives under `/docs/memory/`
+
+Questions or improvements are welcome as pull requests or issues in your team’s process.
