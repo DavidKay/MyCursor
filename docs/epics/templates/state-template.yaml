@@ -1,0 +1,81 @@
+epic:
+  id: EPIC-000
+  title: Epic title
+  status: intake
+  business_outcome: ""
+  business_value: ""
+  scope:
+    in_scope: []
+    out_of_scope: []
+  success_criteria: []
+  stakeholders: []
+  affected_users: []
+  architecture_context:
+    repo_areas: []
+    systems: []
+    integrations: []
+    data_flows: []
+    constraints: []
+    non_functional_requirements: []
+  evidence_sufficiency:
+    status: needs-clarification
+    last_assessed_at: null
+    material_gaps: []
+  current_active_story: null
+  next_recommended_story: null
+  approval_status: pending
+stories:
+  - id: STORY-000
+    title: Story title
+    status: identified
+    objective: ""
+    scope:
+      in_scope: []
+      out_of_scope: []
+    acceptance_criteria: []
+    dependencies: []
+    affected_areas: []
+    test_expectations: []
+    rollout_or_review_notes: []
+    handoff_guidance:
+      apa: ""
+      aia: ""
+      ava: ""
+      aja: ""
+    blockers: []
+story_dependencies:
+  - from: STORY-000
+    depends_on: []
+    reason: ""
+approvals:
+  intake:
+    status: pending
+    approved_by: null
+    approved_at: null
+    notes: ""
+  decomposition:
+    status: pending
+    approved_by: null
+    approved_at: null
+    notes: ""
+  current_story:
+    story_id: null
+    status: pending
+    approved_by: null
+    approved_at: null
+    notes: ""
+handoffs:
+  apa: []
+  aia: []
+  ava: []
+  aja: []
+handoff_history: []
+blockers: []
+assumptions: []
+decisions: []
+deviations: []
+related_memory: []
+orchestration_log:
+  path: orchestration-log.md
+  last_entry_at: null
+  recent_entries: []

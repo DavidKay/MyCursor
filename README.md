@@ -1,7 +1,9 @@
-# AVA + AIA + AJA + AOA for Cursor
+# AEA + APA + AIA + AJA + AVA + AOA for Cursor
 
-This repository packages four complementary AI-assisted engineering workflows for [Cursor](https://cursor.com):
+This repository packages six complementary AI-assisted engineering workflows for [Cursor](https://cursor.com):
 
+- **AEA — AI Epic Army**: stateful epic decomposition and orchestration across stories and tools
+- **APA — AI Planning Army**: structured planning for turning vague requests into phased delivery briefs
 - **AIA — AI Implementation Army**: structured, specialist-led implementation for delivering code changes
 - **AVA — AI Verification Army**: structured, specialist-led verification and review for code changes
 - **AJA — AI Journalling Army**: lightweight project memory for recording what changed, where, why, and what future agents need to know
@@ -9,17 +11,70 @@ This repository packages four complementary AI-assisted engineering workflows fo
 
 Together, they support a practical AI-assisted delivery loop:
 
-1. **AIA builds**
-2. **AJA journals**
-3. **AVA verifies**
-4. **AJA confirms or updates memory after review feedback**
-5. **AOA extends the platform when new tools are needed**
+1. **AEA decomposes and orchestrates epics**
+2. **APA plans stories**
+3. **AIA builds**
+4. **AJA journals**
+5. **AVA verifies**
+6. **AJA confirms or updates memory after review feedback**
+7. **AOA extends the platform when new tools are needed**
 
 If you are new to Cursor’s AI features, start with [How this maps to Cursor](#how-this-maps-to-cursor), then [Quick start](#quick-start).
 
 ---
 
 ## What these workflows are
+
+### AEA — AI Epic Army
+
+**AEA is:**
+
+- a stateful epic decomposition and orchestration workflow
+- useful for high-level business requirements, product capabilities, technical initiatives, or large repo-level changes
+- designed to validate epic scope before decomposition
+- able to break approved epics into ordered, incremental, testable stories
+- responsible for repo-local epic delivery state under `/docs/epics/`
+- able to coordinate APA, AIA, AVA, and AJA across a story execution loop
+
+**AEA is not:**
+
+- a single-story planner
+- a code implementation workflow
+- a final verification workflow
+- a replacement for AJA implementation memory
+- allowed to proceed on material high-level assumptions without clarification or user acceptance
+
+Use AEA when the question is:
+
+- how should this epic be decomposed?
+- what stories belong to this initiative?
+- what story should we work on next?
+- what is currently in development or blocked?
+- how should APA, AIA, AVA, and AJA be orchestrated across this epic?
+
+### APA — AI Planning Army
+
+**APA is:**
+
+- a structured planning workflow
+- useful before implementation starts
+- designed to turn vague product, engineering, bug, or refactoring requests into phased delivery plans
+- able to produce a first-phase AIA-ready implementation brief
+- useful for surfacing goals, non-goals, dependencies, risks, tests, rollout expectations, and handoff guidance
+
+**APA is not:**
+
+- a code implementation workflow
+- a final verification workflow
+- a project-memory update workflow for ordinary planning output
+- a replacement for human product or business prioritisation
+
+Use APA when the question is:
+
+- what should we build first?
+- how should this work be phased?
+- what does AIA need before implementation starts?
+- what risks, dependencies, and acceptance criteria should shape the delivery plan?
 
 ### AIA — AI Implementation Army
 
@@ -120,6 +175,10 @@ Use AOA when the question is:
 
 | Path | Role |
 |------|------|
+| `.cursor/skills/aea/SKILL.md` | AEA skill entry: stateful epic decomposition and orchestration workflow |
+| `.cursor/skills/aea/references/` | AEA runtime, tool contract, intake guardrails, epic state, orchestration, specialist selection, and output template |
+| `.cursor/skills/apa/SKILL.md` | APA skill entry: structured planning and phased delivery brief workflow |
+| `.cursor/skills/apa/references/` | APA runtime, tool contract, planning model, specialist selection, and output template |
 | `.cursor/skills/aia/SKILL.md` | AIA skill entry: structured implementation workflow |
 | `.cursor/skills/aia/references/` | AIA doctrine and routing references |
 | `.cursor/skills/ava/SKILL.md` | AVA skill entry: structured verification workflow |
@@ -132,6 +191,7 @@ Use AOA when the question is:
 | `.cursor/commands/` | Slash commands for implementation, verification, memory, and onboarding workflows |
 | `.cursor/rules/` | Lightweight always-on nudges toward the intended workflows |
 | `.cursor/mcp.json` | Optional MCP servers, including GitHub and Azure DevOps |
+| `docs/epics/` | Repo-local operational epic state maintained by AEA |
 | `docs/memory/` | Repo-local implementation memory maintained by AJA |
 
 ---
@@ -144,6 +204,8 @@ Rules are short instructions Cursor can attach to chats.
 
 In this repo:
 
+- `.cursor/rules/aea.mdc` nudges epic decomposition, epic state, and orchestration toward `/aea`, `/aea-intake`, `/aea-orchestrate`, or `/aea-status`
+- `.cursor/rules/apa.mdc` nudges early-stage planning and delivery decomposition toward `/apa`, `/apa-plan`, or `/apa-plan-staged`
 - `.cursor/rules/aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
 - `.cursor/rules/ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
 - `.cursor/rules/aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
@@ -157,12 +219,14 @@ Skills are the main orchestration entry points.
 
 In this repo:
 
+- `aea` is the orchestration skill for epic decomposition and stateful delivery orchestration
+- `apa` is the orchestration skill for planning and phased delivery briefs
 - `aia` is the orchestration skill for implementation
 - `ava` is the orchestration skill for verification
 - `aja` is the orchestration skill for project memory and implementation journalling
 - `aoa` is the orchestration skill for onboarding and validating new A*A platform tools
 
-All four use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with `/aia`, `/ava`, `/aja`, or `/aoa`, or use the related command.
+All six use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with `/aea`, `/apa`, `/aia`, `/ava`, `/aja`, or `/aoa`, or use the related command.
 
 Doctrine lives in each skill’s `references/` folder so it can be loaded progressively.
 
@@ -172,6 +236,11 @@ Commands are Markdown snippets inserted when you type `/` and select a command.
 
 In this repo:
 
+- `/aea-intake` — validate and decompose an epic into ordered stories
+- `/aea-orchestrate` — continue an approved epic through APA, AIA, AVA, and AJA
+- `/aea-status` — inspect repo-local epic state
+- `/apa-plan` — structured APA planning brief
+- `/apa-plan-staged` — staged APA planning for broad or dependency-heavy requests
 - `/aia-implement` — structured AIA implementation
 - `/aia-implement-staged` — staged AIA implementation for broader or riskier work
 - `/ava-review` — standard AVA review
@@ -189,6 +258,8 @@ The parent Agent delegates work. Subagents do not chat to each other directly; o
 
 In this repo:
 
+- AEA architecture specialists use `aea-*` handles
+- APA planning specialists use `apa-*` handles
 - AIA implementation specialists use `aia-*` handles
 - AVA verification specialists use `ava-*-reviewer` handles
 - AJA memory specialists use `aja-*` handles
@@ -216,6 +287,44 @@ MCP is optional. You can still use the workflows against local files, diffs, or 
 3. Optional GitHub MCP: create a GitHub Personal Access Token and set `GITHUB_PAT` as a user or system environment variable.
 4. Optional Azure DevOps MCP: ensure Node is available; first use may open a browser for sign-in.
 5. Verify MCP health in Cursor under Settings → Tools & Integrations → MCP.
+
+---
+
+## Run your first epic with AEA
+
+Use AEA when you want to validate a large initiative, decompose it into ordered stories, and manage delivery state across the toolchain.
+
+Example:
+
+`/aea-intake We need to deliver business requirement X. Validate the scope, ask any necessary questions, decompose it into ordered stories, and prepare /docs/epics/ state for review.`
+
+After the epic is approved, continue orchestration with:
+
+`/aea-orchestrate Continue the approved epic and work on the next ready story.`
+
+To inspect current delivery state:
+
+`/aea-status`
+
+AEA should stop for user approval after decomposition and before story execution. It should not proceed on material high-level assumptions.
+
+---
+
+## Run your first plan with APA
+
+Use APA when you want to clarify and phase work before implementation starts.
+
+Example:
+
+`/apa-plan Plan a staged delivery for adding retry-safe order submission. Clarify scope, dependencies, tests, rollout, and the first AIA-ready phase.`
+
+For broader or dependency-heavy work:
+
+`/apa-plan-staged`
+
+APA should produce a prioritised phased delivery plan, a first-phase AIA-ready implementation brief, and recommended next commands for AIA, AVA, and AJA where useful.
+
+APA is planning-only. It should not modify code or write ordinary project memory.
 
 ---
 
@@ -309,13 +418,17 @@ If AJA is installed and the change is meaningful, AVA should also check whether 
 
 For significant implementation work, use the delivery workflows:
 
-1. Use **AIA** to shape and implement the change.
-2. Use **AJA** to record what changed, where, why, and what future agents need to know.
-3. Use **AVA** to verify and challenge the implementation.
-4. Use **AJA** again if review feedback changes the implementation context or creates important follow-up memory.
+1. Use **AEA** to validate and decompose broad epics into ordered stories.
+2. Use **APA** to clarify the selected story before implementation.
+3. Use **AIA** to shape and implement the selected story.
+4. Use **AJA** to record what changed, where, why, and what future agents need to know.
+5. Use **AVA** to verify and challenge the implementation.
+6. Use **AJA** again if review feedback changes the implementation context or creates important follow-up memory.
 
 For smaller work, use only what is needed:
 
+- AEA only for epic decomposition, epic status, or multi-story orchestration
+- APA only for planning or delivery decomposition
 - AIA only for straightforward implementation
 - AVA only for review
 - AJA only for memory updates
@@ -415,7 +528,10 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 
 | Symptom | Things to check |
 |--------|------------------|
-| `/aia`, `/ava`, or `/aja` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| `/aea`, `/apa`, `/aia`, `/ava`, or `/aja` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| Epic decomposition starts with unclear scope | Use `/aea-intake`; AEA should ask clarifying questions until material ambiguity is resolved or accepted. |
+| Agent loses track of current story | Use `/aea-status` to inspect `/docs/epics/` state. |
+| Agent starts implementing before planning is clear | Use `/apa-plan` or `/apa-plan-staged` to produce a phased plan and first AIA-ready brief. |
 | Agent ignores structured implementation workflow | Use `/aia-implement` or attach `.cursor/skills/aia/SKILL.md`. |
 | Agent ignores structured review workflow | Use `/ava-review` or `/ava-review-parallel`, or attach `.cursor/skills/ava/SKILL.md`. |
 | Agent does not update memory | Use `/aja-update-memory`, or confirm `.cursor/skills/aja/SKILL.md` and `/docs/memory/` exist. |
@@ -452,10 +568,13 @@ When changing paths or invocation behaviour:
 
 Preferred ownership:
 
+- AEA epic doctrine lives under `.cursor/skills/aea/`
+- APA planning doctrine lives under `.cursor/skills/apa/`
 - AIA implementation doctrine lives under `.cursor/skills/aia/`
 - AVA verification doctrine lives under `.cursor/skills/ava/`
 - AJA memory doctrine lives under `.cursor/skills/aja/`
 - AOA onboarding doctrine lives under `.cursor/skills/aoa/`
+- epic delivery state lives under `/docs/epics/`
 - project memory lives under `/docs/memory/`
 
 Questions or improvements are welcome as pull requests or issues in your team’s process.

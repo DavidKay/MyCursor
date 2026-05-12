@@ -1,7 +1,9 @@
-# AVA + AIA + AJA + AOA for Cursor
+# AEA + APA + AIA + AJA + AVA + AOA for Cursor
 
-This repository packages four complementary AI-assisted engineering workflows for Cursor:
+This repository packages six complementary AI-assisted engineering workflows for Cursor:
 
+- **AEA — AI Epic Army**: a stateful epic decomposition and orchestration system for repo-level initiatives
+- **APA — AI Planning Army**: a structured planning system for turning vague requests into phased delivery briefs
 - **AIA — AI Implementation Army**: a structured, specialist-led implementation system for delivering code changes
 - **AVA — AI Verification Army**: a structured, specialist-led verification and review system for code changes
 - **AJA — AI Journalling Army**: a lightweight project-memory system for recording what changed, where it changed, why it changed, and what future agents need to know
@@ -9,15 +11,44 @@ This repository packages four complementary AI-assisted engineering workflows fo
 
 Together, they form a practical delivery loop:
 
-1. **AIA** helps shape and implement the change
-2. **AJA** records meaningful implementation context in project memory
-3. **AVA** verifies, challenges, and signs off the result
-4. **AJA** may verify or update memory again after review feedback
-5. **AOA** extends the platform when new tools are needed
+1. **AEA** decomposes and orchestrates epics
+2. **APA** helps clarify and phase selected stories
+3. **AIA** helps shape and implement the selected story
+4. **AJA** records meaningful implementation context in project memory
+5. **AVA** verifies, challenges, and signs off the result
+6. **AJA** may verify or update memory again after review feedback
+7. **AOA** extends the platform when new tools are needed
 
 ---
 
 ## What lives in this repo
+
+### AEA
+
+AEA is an epic-focused army.
+
+Use it when you want:
+
+- high-level business, product, technical, or repo-level initiatives validated before decomposition
+- epics broken into ordered, incremental, testable stories
+- repo-local story status and orchestration state under `/docs/epics/`
+- APA, AIA, AVA, and AJA coordinated across a multi-story delivery lifecycle
+- ambiguity, assumptions, blockers, approvals, and handoffs tracked explicitly
+
+AEA has a high evidence bar. It should ask clarifying questions instead of proceeding on material epic-level assumptions.
+
+### APA
+
+APA is a planning-focused army.
+
+Use it when you want:
+
+- vague or early-stage requests turned into phased delivery plans
+- goals, non-goals, acceptance criteria, dependencies, risks, tests, and rollout expectations clarified
+- a first-phase implementation brief ready for AIA
+- command routing guidance for AIA, AVA, and AJA before implementation begins
+
+APA is advisory and planning-only. It does not modify code, perform final verification, or write ordinary project memory.
 
 ### AIA
 
@@ -76,10 +107,12 @@ AOA is deliberately guided and manual in its first version. It is not yet a scaf
 
 These systems are designed to work together, but they are not interchangeable.
 
+- **AEA decomposes and orchestrates epics**
 - **AIA builds**
 - **AJA journals**
 - **AVA verifies**
 - **AOA onboards new tools**
+- **APA plans before implementation**
 
 AIA may recommend AVA when implementation risk, breadth, or uncertainty justifies structured review.
 
@@ -97,6 +130,8 @@ AOA should be used when the platform itself grows. AOA-created tools must define
 
 | Path | Role |
 |------|------|
+| `.cursor/skills/aea/` | AEA skill entry and epic orchestration references |
+| `.cursor/skills/apa/` | APA skill entry and planning workflow references |
 | `.cursor/skills/aia/` | AIA skill entry and doctrine references |
 | `.cursor/skills/ava/` | AVA skill entry and doctrine references |
 | `.cursor/skills/aja/` | AJA skill entry and memory workflow references |
@@ -105,6 +140,7 @@ AOA should be used when the platform itself grows. AOA-created tools must define
 | `.cursor/commands/` | Slash commands for implementation, verification, memory, and onboarding workflows |
 | `.cursor/rules/` | Always-on nudges toward the intended workflows |
 | `.cursor/mcp.json` | Optional MCP servers |
+| `docs/epics/` | Repo-local operational epic state maintained by AEA |
 | `docs/memory/` | Repo-local implementation memory maintained by AJA |
 
 ---
@@ -117,6 +153,8 @@ Rules provide lightweight steering so structured implementation, verification, o
 
 In this repo:
 
+- `aea.mdc` nudges epic decomposition, epic state, and orchestration toward `/aea`, `/aea-intake`, `/aea-orchestrate`, or `/aea-status`
+- `apa.mdc` nudges early-stage planning and delivery decomposition toward `/apa`, `/apa-plan`, or `/apa-plan-staged`
 - `aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
 - `ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
 - `aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
@@ -128,17 +166,24 @@ Skills are the main entry points.
 
 In this repo:
 
+- **`aea`** is the orchestration skill for epic decomposition and stateful delivery orchestration
+- **`apa`** is the orchestration skill for planning and phased delivery briefs
 - **`aia`** is the orchestration skill for implementation
 - **`ava`** is the orchestration skill for verification
 - **`aja`** is the orchestration skill for project memory and implementation journalling
 - **`aoa`** is the orchestration skill for new-tool onboarding and conformance validation
 
-All four use progressive loading through `references/` rather than forcing all doctrine into every chat.
+All six use progressive loading through `references/` rather than forcing all doctrine into every chat.
 
 ### Commands
 
 In this repo:
 
+- `/aea-intake` — validate and decompose an epic into ordered stories
+- `/aea-orchestrate` — continue an approved epic through APA, AIA, AVA, and AJA
+- `/aea-status` — inspect repo-local epic state
+- `/apa-plan` — structured APA planning brief
+- `/apa-plan-staged` — staged APA planning for broad or dependency-heavy requests
 - `/aia-implement` — structured AIA implementation
 - `/aia-implement-staged` — staged AIA implementation for broader or riskier work
 - `/ava-review` — standard AVA review
@@ -154,6 +199,8 @@ Each agent file is a Cursor subagent specification with YAML frontmatter.
 
 Naming convention:
 
+- AEA architects use `aea-<architect-role-in-kebab-case>`
+- APA planners use `apa-<planner-name-in-kebab-case>`
 - AIA builders use `aia-<agent-name-in-kebab-case>`
 - AVA reviewers use `ava-<reviewer-kebab>-reviewer`
 - AJA memory agents use `aja-<agent-name-in-kebab-case>`
@@ -162,6 +209,37 @@ Naming convention:
 ---
 
 ## Suggested usage flow
+
+### Use AEA to manage epics
+
+Use AEA when you want to validate a broad initiative, break it into ordered stories, and manage story delivery state.
+
+Example:
+
+`/aea-intake We need to deliver business requirement X. Validate the scope, ask any necessary questions, decompose it into ordered stories, and prepare /docs/epics/ state for review.`
+
+Command options:
+
+- `/aea-intake`
+- `/aea-orchestrate`
+- `/aea-status`
+
+Use orchestration only after the epic/story breakdown has been approved.
+
+### Use APA to plan
+
+Use APA when you want to clarify and phase work before implementation starts.
+
+Example:
+
+`/apa-plan Plan a staged delivery for adding retry-safe order submission. Clarify scope, dependencies, tests, rollout, and the first AIA-ready phase.`
+
+Command options:
+
+- `/apa-plan`
+- `/apa-plan-staged`
+
+Use staged planning when the work is broad, ambiguous, or dependency-heavy.
 
 ### Use AIA to implement
 
@@ -217,7 +295,22 @@ Command options:
 
 ---
 
-## Choosing between AIA, AVA, and AJA
+## Choosing between AEA, APA, AIA, AVA, AJA, and AOA
+
+Use **AEA** when the question is:
+
+- how should this epic be decomposed?
+- what stories belong to this initiative?
+- what story should we work on next?
+- what is currently in development or blocked?
+- how should APA, AIA, AVA, and AJA be orchestrated across this epic?
+
+Use **APA** when the question is:
+
+- what should we build first?
+- how should this work be phased?
+- what risks and dependencies shape the plan?
+- what should AIA receive before implementation starts?
 
 Use **AIA** when the question is:
 
@@ -247,7 +340,9 @@ Use **AOA** when the question is:
 
 Use the delivery workflows when implementation work is significant:
 
-- AIA to shape and implement
+- AEA to decompose broad epics into ordered stories
+- APA to clarify the selected story
+- AIA to shape and implement the selected story
 - AJA to journal implementation context
 - AVA to verify and challenge
 - AJA again if review findings change the memory-worthy context
