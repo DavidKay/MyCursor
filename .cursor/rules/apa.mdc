@@ -1,6 +1,15 @@
 ---
-description: Points early-stage planning and delivery brief creation to the APA skill and commands
-alwaysApply: true
+description: >-
+  Apply for APA (AI Planning Army) when the user needs early delivery planning
+  or pre-implementation briefs: phased roadmaps, sequencing, dependency
+  ordering, scope and non-goals, acceptance criteria, risks, test expectations,
+  rollout, and AIA/AVA/AJA handoffs. Match /apa, /apa-plan, /apa-plan-staged,
+  planning, phased plan, staged rollout, milestone breakdown, spike plan,
+  implementation brief, tech spec outline, handoff to implementation, what AIA
+  should do first, epic or story slicing, sequencing PRs, and blocking
+  dependencies. Do not use APA as the primary route for immediate code edits,
+  final review, or ordinary post-work memory.
+alwaysApply: false
 ---
 
 # APA (AI Planning Army)
@@ -12,5 +21,7 @@ APA is a Cursor Agent Skill at `.cursor/skills/apa/`. It is advisory and plannin
 APA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
 
 Keep this rule lightweight. Do not load full APA doctrine into ordinary chats unless the user asks for APA, invokes an APA command, or requests structured planning before implementation.
+
+Do not use this rule as the primary signal when the user is asking for immediate implementation, concrete code edits, or final review; use AIA or AVA instead.
 
 If AJA is installed, ordinary APA planning output does not require memory. APA-related implementation work should update project memory under `/docs/memory/` when planning conventions, Cursor skills, commands, rules, agents, or platform guidance change.

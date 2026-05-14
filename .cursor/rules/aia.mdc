@@ -1,13 +1,25 @@
 ---
-description: Points structured implementation work to the AIA skill and doctrine files
-alwaysApply: true
+description: >-
+  Apply for AIA (AI Implementation Army) when work is structured implementation
+  rather than casual Q&A, planning-only APA work, or review-first AVA work. Match
+  /aia, /aia-implement, /aia-implement-staged, the aia skill, coordinated
+  multi-specialist or multi-agent execution, implementation orchestration,
+  builders over reviewers, selecting Cursor subagents, specialist-led delivery,
+  staged implementation slices, delivery modes, escalation or handoff, shipping
+  a ticket, PR comment, tech brief, wide blast-radius code change, routing to
+  .cursor/agents/ specs, aia-* agent names, and implementation summaries listing
+  which specialists ran. Also match AJA-linked implementation work that should
+  update /docs/memory/ after meaningful delivery.
+alwaysApply: false
 ---
 
 # AIA (AI Implementation Army)
 
-For **structured implementation**, **specialist-led delivery**, or **multi-agent code-change execution**—not casual questions—use the **`/aia`** skill or **`/aia-implement`** so AIA doctrine loads intentionally.
+For **structured implementation**, **specialist-led delivery**, or **multi-agent code-change execution**—not casual questions—use the **`/aia`** skill, **`/aia-implement`**, or **`/aia-implement-staged`** so AIA doctrine loads intentionally.
 
 AIA is a Cursor Agent Skill at `.cursor/skills/aia/` (`SKILL.md` plus `references/` for full prompts). It uses `disable-model-invocation: true`, so it is included when you explicitly invoke `/aia` or the command, not on every chat. Specialist specifications live under `.cursor/agents/`; each specialist’s subagent frontmatter `name:` is `aia-<agent-name-in-kebab-case>`.
+
+Do not paste the entire Master Prompt into normal chats unless the user explicitly asks.
 
 When producing a human-facing AIA implementation summary, include **AIA execution** transparency: list which `aia-*` specialists were invoked, or state explicitly that specialist subagents were not used.
 

@@ -1,6 +1,15 @@
 ---
-description: Points epic decomposition, repo-level delivery state, and orchestration to the AEA skill and commands
-alwaysApply: true
+description: >-
+  Apply for AEA (AI Epic Army) when the user invokes /aea, /aea-intake,
+  /aea-orchestrate, or /aea-status, names AEA, or asks for epic-level scope,
+  initiative or program-level planning, roadmap-style decomposition, multi-story
+  repo delivery, ordered stories, MVP slices, dependency ordering between
+  stories, blockers across stories, resuming or continuing an epic, maintaining
+  or reading operational state under /docs/epics/, or coordinating APA, AIA,
+  AVA, and AJA handoffs across an epic. Do not use AEA as the primary route for
+  single-story planning only, code-only implementation, review-only work, or
+  ordinary durable memory updates.
+alwaysApply: false
 ---
 
 # AEA (AI Epic Army)
@@ -8,6 +17,8 @@ alwaysApply: true
 For **epic decomposition**, **repo-level story orchestration**, **large initiative planning**, or **stateful delivery across APA, AIA, AVA, and AJA**, use the **`/aea`** skill, **`/aea-intake`**, **`/aea-orchestrate`**, or **`/aea-status`** command so AEA doctrine loads intentionally.
 
 AEA is a Cursor Agent Skill at `.cursor/skills/aea/`. It validates high-level requirements, asks clarifying questions when material ambiguity exists, decomposes approved epics into ordered stories, maintains operational epic state under `/docs/epics/`, and orchestrates downstream tool handoffs.
+
+Use AEA for multi-story orchestration, epic resumption, next-story sequencing, and operational epic state under `/docs/epics/`.
 
 AEA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
 

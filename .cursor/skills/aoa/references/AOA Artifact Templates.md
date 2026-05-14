@@ -133,7 +133,7 @@ Use the **project skill `[tool-id]`** and apply the workflow from:
 ## Execution
 
 1. [Step.]
-2. Preserve A*A platform conventions: opt-in skill loading, progressive references, thin command wrappers, lightweight rules, explicit integrations, and AJA memory when required.
+2. Preserve A*A platform conventions: opt-in skill loading, progressive references, thin command wrappers, intelligently applied lightweight rules (`alwaysApply: false` by default, with ARA-style exceptions only when justified), explicit integrations, and AJA memory when required.
 3. Report conformance status, intentional deviations, and follow-up work.
 
 If scope is unclear, ask [clarifying context].
@@ -145,8 +145,12 @@ Path: `.cursor/rules/[tool-id].mdc`
 
 ```markdown
 ---
-description: Points [tool purpose] to the [ACRONYM] skill and commands
-alwaysApply: true
+description: >-
+  Apply when working on [tool purpose]: `/[tool-id]`, `/[tool-id]-[action]`,
+  creating or changing `.cursor/skills/[tool-id]/`, `.cursor/commands/`,
+  `.cursor/rules/`, `.cursor/agents/`, or related references; conformance or
+  onboarding questions involving [ACRONYM], AVA, AIA, or AJA integration.
+alwaysApply: false
 ---
 
 # [ACRONYM] ([Display Name])
@@ -154,6 +158,8 @@ alwaysApply: true
 For **[trigger category]**, use the **`/[tool-id]`** skill or **`/[tool-id]-[action]`** command so [ACRONYM] doctrine loads intentionally.
 
 [ACRONYM] is a Cursor Agent Skill at `.cursor/skills/[tool-id]/`. It uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+This rule is applied intelligently rather than loaded into every conversation. Use an always-on rule only for an explicitly justified ARA-style pre-work gate.
 
 Keep this rule lightweight. Do not load full [ACRONYM] doctrine into ordinary chats unless the user asks for [ACRONYM] or invokes a related command.
 
@@ -220,7 +226,7 @@ Use this shape when a new tool changes platform behaviour or future-agent guidan
 ```markdown
 ## Behaviour notes
 
-[ACRONYM] [creates/verifies/analyzes/etc.] [platform behaviour]. It follows A*A conventions for opt-in skill loading, progressive references, thin commands, lightweight rules, explicit tool integrations, conformance reporting, and AJA memory when required.
+[ACRONYM] [creates/verifies/analyzes/etc.] [platform behaviour]. It follows A*A conventions for opt-in skill loading, progressive references, thin commands, intelligently applied lightweight rules, explicit tool integrations, conformance reporting, and AJA memory when required.
 
 ## Design notes
 

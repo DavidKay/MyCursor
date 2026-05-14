@@ -1,5 +1,11 @@
 ---
-description: Points developer-requested conversational remembrance to the ARA skill and command
+description: >-
+  Always-on ARA gate: before substantive workspace work, read
+  docs/ara/remembrance-store.md and honor relevant active developer-requested
+  remembrances. Load full ARA doctrine only via the ara skill or /ara when the
+  user asks to remember, recall, review, forget, edit, or promote short-lived
+  conversational guidance; redirect durable context to AJA, standing
+  instructions to .cursor/rules/, and planning to APA/AEA.
 alwaysApply: true
 ---
 
@@ -8,6 +14,8 @@ alwaysApply: true
 For **developer-requested, short-lived conversational remembrance**, use the **`/ara`** skill or command so ARA doctrine loads intentionally.
 
 ARA is a Cursor Agent Skill at `.cursor/skills/ara/`. It uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Among A*A tool rules, ARA is intentionally the always-on exception so the remembrance-store check is not skipped.
 
 Before substantive agent work in this workspace, read `docs/ara/remembrance-store.md` and apply any active remembrances that are relevant to the current task. This lightweight store check is always-on; loading full ARA doctrine is only needed when the user asks for ARA, invokes `/ara`, or asks the agent to remember, recall, review, forget, edit, or promote something.
 

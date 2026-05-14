@@ -21,7 +21,8 @@ Inspect the specified tool artifacts and report whether they conform to A*A plat
 1. Identify the tool id, skill, references, commands, rules, specialists, documentation, and memory entries in scope.
 2. Read the relevant files before judging conformance.
 3. Apply the AOA conformance checklist.
-4. Report pass, fail, not applicable, and intentional-deviation status by category.
-5. Recommend minimal fixes for any gaps.
+4. Verify `.mdc` rules default to `alwaysApply: false` with rich descriptions unless an ARA-style always-on exception is documented.
+5. Report pass, fail, not applicable, and intentional-deviation status by category.
+6. Recommend minimal fixes for any gaps.
 
 If scope is unclear, ask which tool id or artifact paths should be validated.

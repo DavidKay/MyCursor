@@ -1,6 +1,14 @@
 ---
-description: Points implementation journalling and project memory updates to the AJA skill and commands
-alwaysApply: true
+description: >-
+  Apply for AJA (AI Journalling Army) when implementation journalling or
+  project-memory upkeep is needed after meaningful changes, not typo-only or
+  whitespace-only churn. Match the aja skill, /aja-update-memory,
+  /aja-verify-memory, updating or verifying repo-local /docs/memory/ records,
+  memory areas, dated YYYY-MM change journals, templates, AIA/AVA handoffs,
+  documenting intent, risks, constraints, future agent context, or asking whether
+  recent diffs, branches, PRs, platform changes, rules, skills, commands, or
+  agent behaviour were captured in memory.
+alwaysApply: false
 ---
 
 # AJA (AI Journalling Army)

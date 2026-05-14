@@ -8,7 +8,7 @@ Future agents should read this area before changing platform workflows because s
 
 ## Current implementation shape
 
-The platform is organized around opt-in Cursor skills under `.cursor/skills/`, thin slash-command wrappers under `.cursor/commands/`, lightweight always-on rules under `.cursor/rules/`, and optional specialist specifications under `.cursor/agents/`.
+The platform is organized around opt-in Cursor skills under `.cursor/skills/`, thin slash-command wrappers under `.cursor/commands/`, lightweight Cursor rules under `.cursor/rules/`, and optional specialist specifications under `.cursor/agents/`.
 
 Current tool families:
 
@@ -44,7 +44,9 @@ Current tool families:
 - Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
 - Heavy doctrine lives under each skill's `references/` folder.
 - Command wrappers stay thin and point back to skill doctrine and selected references.
-- Always-on rules remain lightweight nudges and must not paste full doctrine into every chat.
+- A*A `.mdc` rules default to intelligent application: `alwaysApply: false`, rich `description`, and no `globs:` unless path scoping is required.
+- ARA is the always-on rule exception because agents must read `docs/ara/remembrance-store.md` before substantive workspace work.
+- Rules remain lightweight nudges and must not paste full doctrine into rule files.
 - AEA specialist handles use `aea-*`.
 - APA specialist handles use `apa-*`.
 - AIA specialist handles use `aia-*`.
@@ -58,6 +60,7 @@ Current tool families:
 - AEA operational state lives under `/docs/epics/`; AJA memory remains under `/docs/memory/` and should not be replaced by epic state.
 - AEA `state-template.yaml` should keep orchestration-critical fields structured, including epic scope, evidence sufficiency, story dependencies, approvals, handoff history, blockers, decisions, deviations, related memory, and orchestration-log pointers.
 - ARA Remembrance Store items should stay deliberately minimal: created date, review date, and statement. ARA must not infer memories automatically or absorb durable project memory, documentation, rules, or task tracking.
+- AOA conformance docs and artifact templates encode the intelligent-rule default so new tools do not accidentally become always-on.
 
 ## Known constraints
 
@@ -78,6 +81,7 @@ Platform drift is the main risk: new tools can become inconsistent if agents byp
 ## Recent significant changes
 
 - `docs/memory/changes/2026-05/2026-05-12-add-aoa-tool-onboarding.md`
+- `docs/memory/changes/2026-05/2026-05-14-switch-aa-rules-to-intelligent-apply.md`
 - `docs/memory/changes/2026-05/2026-05-14-add-ara-remembrance-tool.md`
 - `docs/memory/changes/2026-05/2026-05-12-add-apa-planning-tool.md`
 - `docs/memory/changes/2026-05/2026-05-12-add-aea-epic-orchestration.md`

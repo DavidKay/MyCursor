@@ -48,7 +48,7 @@ The contract is the source of truth for the first implementation pass. It should
 - **Skill path:** `.cursor/skills/<tool>/SKILL.md`
 - **Reference files:** expected files under `.cursor/skills/<tool>/references/`
 - **Commands:** slash commands under `.cursor/commands/`
-- **Rules:** optional lightweight `.cursor/rules/<tool>.mdc`
+- **Rules:** optional lightweight `.cursor/rules/<tool>.mdc`; default `alwaysApply: false` with a rich, retrieval-oriented `description`; no `globs:` unless path scoping is required; ARA-class tools may remain always-on by exception.
 - **Specialists:** optional `.cursor/agents/` files and naming rules
 - **Docs:** README or overview updates
 - **Memory:** required AJA memory files when implementation changes are made
@@ -65,6 +65,7 @@ The contract is the source of truth for the first implementation pass. It should
 
 - **Naming:** skill, command, rule, reference, and specialist naming
 - **Progressive disclosure:** heavy doctrine belongs in references, not rules
+- **Rule application:** `.mdc` rules default to intelligent application through rich descriptions; always-on rules require an explicit ARA-style justification.
 - **Thin command wrappers:** commands point back to skill doctrine
 - **Optional dependencies:** integrations should not make unrelated tools mandatory unless explicitly intended
 - **Documentation:** platform docs and memory reflect the new tool

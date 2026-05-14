@@ -70,6 +70,8 @@ Create artifacts in the platform locations:
 
 Preserve existing files and conventions. Do not overwrite unrelated changes.
 
+New or changed `.mdc` rules follow the platform rule convention: default `alwaysApply: false`, rich `description`, no `globs:` unless path scoping is required, and an explicit ARA-style justification for any always-on rule.
+
 ## Phase 6 — Conformance Pass
 
 Run the checks in `AOA Conformance Checklist.md`.

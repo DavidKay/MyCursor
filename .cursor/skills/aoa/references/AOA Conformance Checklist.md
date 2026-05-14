@@ -12,7 +12,7 @@ Record any intentional deviations in the final response.
 - `description:` clearly states purpose and trigger conditions.
 - `disable-model-invocation: true` is set unless there is a deliberate reason not to.
 - The skill explains identity, use cases, non-goals, operating model, integrations, and final output expectations.
-- Heavy doctrine is placed in `references/`, not in always-on rules.
+- Heavy doctrine is placed in `references/`, not in thin `.mdc` rule stubs.
 
 ## References
 
@@ -33,9 +33,12 @@ Record any intentional deviations in the final response.
 ## Rules
 
 - Rule file is optional and lives at `.cursor/rules/<tool>.mdc`.
-- Rule frontmatter includes a clear `description`.
+- Default for A*A tools: `alwaysApply: false` so Cursor applies the rule intelligently from `description`.
+- ARA-style tools that must run before ordinary workspace work may use `alwaysApply: true` as an explicit exception.
+- Rule frontmatter includes a rich `description` with slash commands, `.cursor/...` paths, and plain-language developer triggers.
+- Omit `globs:` unless the rule is intentionally scoped to specific file patterns; do not add globs by default.
 - Rule remains lightweight and only nudges toward the skill or commands.
-- Rule does not paste full doctrine into always-on context.
+- Rule does not paste full doctrine into the rule file.
 
 ## Specialists
 

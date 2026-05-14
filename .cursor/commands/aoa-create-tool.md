@@ -26,8 +26,9 @@ Guide the user from executive tool intent to an approved tool contract, then cre
 3. Draft the canonical tool brief and contract.
 4. Stop for user approval before creating files unless the user has already approved a complete brief.
 5. Create only the agreed skill, reference, command, rule, specialist, documentation, and memory artifacts.
-6. Run the AOA conformance checklist.
-7. If AJA is installed, update `/docs/memory/` for meaningful platform changes.
-8. Report artifacts created, conformance result, AJA memory status, and follow-up work.
+6. Ensure `.mdc` rule stubs use `alwaysApply: false` with rich descriptions unless the approved contract documents an ARA-style always-on exception.
+7. Run the AOA conformance checklist.
+8. If AJA is installed, update `/docs/memory/` for meaningful platform changes.
+9. Report artifacts created, conformance result, AJA memory status, and follow-up work.
 
 If scope is unclear, ask for the intended mission, non-goals, expected inputs, expected outputs, and whether the tool needs specialists.

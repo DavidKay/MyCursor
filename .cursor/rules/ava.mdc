@@ -1,6 +1,16 @@
 ---
-description: Points structured verification reviews to AVA command and doctrine files
-alwaysApply: true
+description: >-
+  Apply for AVA (AI Verification Army) when work is structured verification or
+  formal PR-style review rather than casual Q&A. Match /ava, /ava-review,
+  /ava-review-parallel, AVA, council review, specialist reviewers, parallel
+  council, Round 1 or Round 2 merge, multi-agent verification, evidence-led
+  findings, canonical severity and confidence, overlap arbitration, review
+  tiers, CAR output, blast-radius review, release gate, security gate, routing
+  to .cursor/skills/ava/ or ava-*-reviewer subagents under .cursor/agents/, and
+  references to the AVA Runtime Prompt, Master Prompt, Communication Protocol,
+  or Specialist Selection Matrix. Also match AVA output that must list council
+  specialists or verify whether AJA memory under /docs/memory/ should be checked.
+alwaysApply: false
 ---
 
 # AVA (AI Verification Army)

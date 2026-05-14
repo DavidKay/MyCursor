@@ -1,6 +1,14 @@
 ---
-description: Points new A*A platform tool onboarding to the AOA skill and commands
-alwaysApply: true
+description: >-
+  Apply for AOA (AI Onboarding Army) when onboarding or validating an A*A
+  platform tool in Cursor: creating or extending .cursor/skills/,
+  .cursor/commands/, .cursor/rules/, .cursor/agents/, or doctrine references;
+  turning an executive tool brief into concrete artifacts; /aoa,
+  /aoa-create-tool, /aoa-validate-tool; conformance checks against AVA, AIA,
+  AJA, APA, AEA patterns; questions about tool contracts, slash-command
+  wrappers, specialist specs, progressive disclosure, heavy text in references/,
+  or platform-wide Cursor conventions for new armies and workflows.
+alwaysApply: false
 ---
 
 # AOA (AI Onboarding Army)
@@ -10,6 +18,8 @@ For **new A*A platform tool creation**, **tool conformance validation**, or **tu
 AOA is a Cursor Agent Skill at `.cursor/skills/aoa/`. It guides a few clarification rounds, drafts a canonical tool contract, asks for approval, then creates or validates artifacts in line with AVA, AIA, AJA, and future A*A conventions.
 
 AOA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+This rule is applied intelligently rather than loaded into every conversation; mention onboarding, new A*A tools, or use `/aoa-create-tool` / `/aoa-validate-tool` when you need this steering.
 
 Keep this rule lightweight. Do not load full AOA doctrine into ordinary chats unless the user asks to create or validate an A*A tool, invokes AOA, or requests platform onboarding guidance.
 

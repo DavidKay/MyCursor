@@ -59,7 +59,7 @@ Use to define the user experience.
 Use before implementation.
 
 - What commands should users type?
-- Does the tool need an always-on rule nudge?
+- Should this tool use a thin `.mdc` rule with `alwaysApply: false` and a rich `description` by default, or is there a rare need for an always-on rule like ARA?
 - Does the tool need specialist subagents?
 - Which reference files are needed for progressive disclosure?
 - Which docs should mention the tool?
