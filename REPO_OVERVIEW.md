@@ -1,12 +1,13 @@
-# AEA + APA + AIA + AJA + AVA + AOA for Cursor
+# AEA + APA + AIA + AJA + ARA + AVA + AOA for Cursor
 
-This repository packages six complementary AI-assisted engineering workflows for Cursor:
+This repository packages seven complementary AI-assisted engineering workflows for Cursor:
 
 - **AEA — AI Epic Army**: a stateful epic decomposition and orchestration system for repo-level initiatives
 - **APA — AI Planning Army**: a structured planning system for turning vague requests into phased delivery briefs
 - **AIA — AI Implementation Army**: a structured, specialist-led implementation system for delivering code changes
 - **AVA — AI Verification Army**: a structured, specialist-led verification and review system for code changes
 - **AJA — AI Journalling Army**: a lightweight project-memory system for recording what changed, where it changed, why it changed, and what future agents need to know
+- **ARA — AI Remembering Army**: a short-lived conversational remembrance system for explicit developer-requested reminders
 - **AOA — AI Onboarding Army**: a guided workflow for creating and validating new A*A platform tools
 
 Together, they form a practical delivery loop:
@@ -15,9 +16,10 @@ Together, they form a practical delivery loop:
 2. **APA** helps clarify and phase selected stories
 3. **AIA** helps shape and implement the selected story
 4. **AJA** records meaningful implementation context in project memory
-5. **AVA** verifies, challenges, and signs off the result
-6. **AJA** may verify or update memory again after review feedback
-7. **AOA** extends the platform when new tools are needed
+5. **ARA** carries explicit temporary developer reminders when requested
+6. **AVA** verifies, challenges, and signs off the result
+7. **AJA** may verify or update memory again after review feedback
+8. **AOA** extends the platform when new tools are needed
 
 ---
 
@@ -88,6 +90,19 @@ Use it when you want:
 
 AJA is deliberately small. It is not a database, vector store, graph memory, or autonomous memory service.
 
+### ARA
+
+ARA is a lightweight conversational remembrance workflow.
+
+Use it when you want:
+
+- explicit developer-requested reminders to persist across nearby conversations
+- temporary implementation preferences, branch assumptions, or collaboration guidance remembered without becoming project doctrine
+- active remembered items stored in `docs/ara/remembrance-store.md`
+- a two-day review cadence that asks whether items should be kept, edited, forgotten, or promoted
+
+ARA has one job only. It is not AJA memory, automatic memory extraction, documentation, a task tracker, a rules engine, or a general knowledge base.
+
 ### AOA
 
 AOA is a guided onboarding workflow for the A*A platform.
@@ -110,6 +125,7 @@ These systems are designed to work together, but they are not interchangeable.
 - **AEA decomposes and orchestrates epics**
 - **AIA builds**
 - **AJA journals**
+- **ARA remembers explicit short-lived developer guidance**
 - **AVA verifies**
 - **AOA onboards new tools**
 - **APA plans before implementation**
@@ -121,6 +137,8 @@ AIA should use AJA when meaningful implementation work has changed behaviour, ar
 AVA should use AJA when meaningful implementation work should have corresponding project memory.
 
 AJA can also be used standalone without AIA or AVA.
+
+ARA can be used standalone when the developer explicitly asks the agent to remember something temporary. Durable implementation context should be promoted to AJA, shared standing instructions to `.cursor/rules/`, and durable knowledge to docs.
 
 AOA should be used when the platform itself grows. AOA-created tools must define their relationships to AIA, AVA, AJA, and other future tools explicitly.
 
@@ -135,11 +153,13 @@ AOA should be used when the platform itself grows. AOA-created tools must define
 | `.cursor/skills/aia/` | AIA skill entry and doctrine references |
 | `.cursor/skills/ava/` | AVA skill entry and doctrine references |
 | `.cursor/skills/aja/` | AJA skill entry and memory workflow references |
+| `.cursor/skills/ara/` | ARA skill entry and remembrance workflow references |
 | `.cursor/skills/aoa/` | AOA skill entry and onboarding workflow references |
 | `.cursor/agents/*.md` | Specialist subagent specifications for AIA, AVA, AJA, and future tools |
 | `.cursor/commands/` | Slash commands for implementation, verification, memory, and onboarding workflows |
 | `.cursor/rules/` | Always-on nudges toward the intended workflows |
 | `.cursor/mcp.json` | Optional MCP servers |
+| `docs/ara/` | ARA Remembrance Store for explicit short-lived developer reminders |
 | `docs/epics/` | Repo-local operational epic state maintained by AEA |
 | `docs/memory/` | Repo-local implementation memory maintained by AJA |
 
@@ -158,6 +178,7 @@ In this repo:
 - `aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
 - `ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
 - `aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
+- `ara.mdc` nudges explicit temporary remembrance toward `/ara`
 - `aoa.mdc` nudges new-tool onboarding and conformance validation toward `/aoa`, `/aoa-create-tool`, or `/aoa-validate-tool`
 
 ### Skills
@@ -171,9 +192,10 @@ In this repo:
 - **`aia`** is the orchestration skill for implementation
 - **`ava`** is the orchestration skill for verification
 - **`aja`** is the orchestration skill for project memory and implementation journalling
+- **`ara`** is the orchestration skill for developer-requested conversational remembrance
 - **`aoa`** is the orchestration skill for new-tool onboarding and conformance validation
 
-All six use progressive loading through `references/` rather than forcing all doctrine into every chat.
+All seven use progressive loading through `references/` rather than forcing all doctrine into every chat.
 
 ### Commands
 
@@ -190,6 +212,7 @@ In this repo:
 - `/ava-review-parallel` — AVA parallel council mode
 - `/aja-update-memory` — update project memory after meaningful implementation work
 - `/aja-verify-memory` — verify whether project memory is adequate for a change
+- `/ara` — remember, recall, review, forget, edit, or promote explicit short-lived developer reminders
 - `/aoa-create-tool` — guided creation of a new A*A platform tool
 - `/aoa-validate-tool` — conformance validation for an existing or drafted tool
 
@@ -204,6 +227,7 @@ Naming convention:
 - AIA builders use `aia-<agent-name-in-kebab-case>`
 - AVA reviewers use `ava-<reviewer-kebab>-reviewer`
 - AJA memory agents use `aja-<agent-name-in-kebab-case>`
+- ARA remembrance specialists use `ara-<specialist-name-in-kebab-case>`
 - Future AOA-created tools define their specialist naming convention in the tool contract
 
 ---
@@ -268,6 +292,16 @@ Use AJA verification when reviewing whether the memory trail is adequate:
 
 `/aja-verify-memory Check whether the current change has adequate /docs/memory/ coverage.`
 
+### Use ARA to remember temporary guidance
+
+Use ARA when you want an explicit short-lived developer reminder to persist across nearby conversations.
+
+Example:
+
+`/ara Remember to make the smallest practical code changes while working on this feature.`
+
+ARA stores active items in `docs/ara/remembrance-store.md` and defaults each item to review after two days.
+
 ### Use AOA to create or validate tools
 
 Use AOA when you want to add a new A*A platform tool.
@@ -295,7 +329,7 @@ Command options:
 
 ---
 
-## Choosing between AEA, APA, AIA, AVA, AJA, and AOA
+## Choosing between AEA, APA, AIA, AVA, AJA, ARA, and AOA
 
 Use **AEA** when the question is:
 
@@ -331,6 +365,12 @@ Use **AJA** when the question is:
 - has `/docs/memory/` been updated?
 - will a future agent understand this change?
 - what context should not be lost after this session?
+
+Use **ARA** when the question is:
+
+- remember this temporary instruction
+- what active remembrances are shaping this work?
+- should this remembered item be forgotten or promoted?
 
 Use **AOA** when the question is:
 

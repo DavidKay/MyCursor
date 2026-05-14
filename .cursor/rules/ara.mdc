@@ -1,0 +1,20 @@
+---
+description: Points developer-requested conversational remembrance to the ARA skill and command
+alwaysApply: true
+---
+
+# ARA (AI Remembering Army)
+
+For **developer-requested, short-lived conversational remembrance**, use the **`/ara`** skill or command so ARA doctrine loads intentionally.
+
+ARA is a Cursor Agent Skill at `.cursor/skills/ara/`. It uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Before substantive agent work in this workspace, read `docs/ara/remembrance-store.md` and apply any active remembrances that are relevant to the current task. This lightweight store check is always-on; loading full ARA doctrine is only needed when the user asks for ARA, invokes `/ara`, or asks the agent to remember, recall, review, forget, edit, or promote something.
+
+Use ARA when the developer explicitly asks the agent to "remember" something temporary, or asks to recall, review, forget, edit, or promote active remembered guidance.
+
+ARA is not project memory, automatic memory extraction, documentation, a task tracker, a rules engine, or a general knowledge base. Redirect durable implementation context to AJA, shared standing instructions to `.cursor/rules/`, durable knowledge to docs, and planning or epics to APA or AEA.
+
+Keep this rule lightweight. Do not load full ARA doctrine into ordinary chats unless the user asks for ARA, invokes `/ara`, or explicitly asks the agent to remember something.
+
+If AJA is installed, meaningful changes to ARA itself should update project memory under `/docs/memory/`. Ordinary ARA remembrance items should not be stored in AJA unless promoted.
