@@ -2,13 +2,13 @@
 
 ## Purpose
 
-This area covers the A*A Cursor platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AJA, ARA, AVA, AOA, and future tools.
+This area covers the A*A platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AJA, ARA, AVA, AOA, ACA, ARRA, ASRA, and future tools.
 
-Future agents should read this area before changing platform workflows because small changes to Cursor artifacts can alter how agents are invoked, what context is loaded, and how tool behaviour is reported to users.
+Future agents should read this area before changing platform workflows because small changes to platform artifacts can alter how agents are invoked, what context is loaded, and how tool behaviour is reported to users.
 
 ## Current implementation shape
 
-The platform is organized around opt-in Cursor skills under `.cursor/skills/`, thin slash-command wrappers under `.cursor/commands/`, lightweight Cursor rules under `.cursor/rules/`, and optional specialist specifications under `.cursor/agents/`.
+The platform is organized around opt-in skills under `.agents/skills/`, thin command wrappers under `.agents/commands/`, lightweight rules under `.agents/rules/`, and optional specialist specifications under `.agents/agents/`.
 
 Current tool families:
 
@@ -18,29 +18,37 @@ Current tool families:
 - AVA verifies through structured review workflows.
 - AJA journals durable project memory under `/docs/memory/`.
 - ARA remembers short-lived, developer-requested conversational guidance in `docs/ara/remembrance-store.md` and periodically asks whether active items should be kept, edited, forgotten, or promoted.
-- AOA onboards and validates new A*A tools using a guided interview, tool contract, conformance checklist, and artifact templates. Its templates carry platform safeguards by default so future tools include explicit integrations, conformance reporting, documentation updates, and AJA memory expectations.
+- AOA onboards and validates new A*A tools using a guided interview, tool contract, conformance checklist, and artifact templates.
+- ACA audits platform context, duplication, and routing load.
+- ARRA reviews completed A*A work for improvement opportunities.
+- ASRA reviews architecture boundaries to reduce future-agent context.
 
 ## Important files and locations
 
-- `.cursor/skills/aia/`
-- `.cursor/skills/aea/`
-- `.cursor/skills/apa/`
-- `.cursor/skills/ava/`
-- `.cursor/skills/aja/`
-- `.cursor/skills/ara/`
-- `.cursor/skills/aoa/`
-- `.cursor/commands/`
-- `.cursor/rules/`
-- `.cursor/agents/`
-- `README.md`
-- `REPO_OVERVIEW.md`
+- `.agents/skills/aia/`
+- `.agents/skills/aea/`
+- `.agents/skills/apa/`
+- `.agents/skills/ava/`
+- `.agents/skills/aja/`
+- `.agents/skills/ara/`
+- `.agents/skills/aoa/`
+- `.agents/skills/aca/`
+- `.agents/skills/arra/`
+- `.agents/skills/asra/`
+- `.agents/commands/`
+- `.agents/rules/`
+- `.agents/agents/`
+- `docs/a-star-a-platform/index.md`
+- `docs/a-star-a-platform/overview.md`
+- `docs/epics/templates/`
+- `docs/memory/templates/`
 - `docs/ara/`
 - `docs/epics/`
 - `docs/memory/`
 
 ## Key conventions
 
-- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `aja`, `ara`, and `aoa`.
+- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `aja`, `ara`, `aoa`, `aca`, `arra`, and `asra`.
 - Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
 - Heavy doctrine lives under each skill's `references/` folder.
 - Command wrappers stay thin and point back to skill doctrine and selected references.
@@ -53,11 +61,15 @@ Current tool families:
 - AVA specialist handles use `ava-*-reviewer`.
 - AJA memory specialists use `aja-*`.
 - ARA remembrance specialists use `ara-*`.
+- ACA specialists, if used, should be named for context-audit duties.
+- ARRA specialists, if used, should be named for retrospective duties.
+- ASRA specialists, if used, should be named for SRP/boundary duties.
 - New tools should define their specialist naming convention in an AOA tool contract.
 - Human-facing summaries should disclose which specialist subagents were used, or explicitly state that none were used.
 - Meaningful changes to skills, commands, rules, agents, platform docs, or conventions require AJA memory updates.
 - AOA-created tool templates should include contract summary, integration decisions, conformance result, intentional deviations, documentation expectations, and AJA memory status rather than relying on generic placeholders alone.
 - AEA operational state lives under `/docs/epics/`; AJA memory remains under `/docs/memory/` and should not be replaced by epic state.
+- `docs/epics/templates/` and `docs/memory/templates/` are shipped A*A platform payload.
 - AEA `state-template.yaml` should keep orchestration-critical fields structured, including epic scope, evidence sufficiency, story dependencies, approvals, handoff history, blockers, decisions, deviations, related memory, and orchestration-log pointers.
 - ARA Remembrance Store items should stay deliberately minimal: created date, review date, and statement. ARA must not infer memories automatically or absorb durable project memory, documentation, rules, or task tracking.
 - AOA conformance docs and artifact templates encode the intelligent-rule default so new tools do not accidentally become always-on.
@@ -70,9 +82,11 @@ AOA sits outside the ordinary AIA/AJA/AVA delivery loop as meta-tooling for crea
 
 AEA has a higher evidence bar than story planning or implementation tools. It should ask clarifying questions rather than decompose or orchestrate epics from material high-level assumptions.
 
-Cursor subagents do not communicate directly with each other. Parent agents remain responsible for orchestration, merging, and final human-facing reporting.
+Specialist subagents do not communicate directly with each other. Parent agents remain responsible for orchestration, merging, and final human-facing reporting.
 
 ARA's periodic review is workflow-driven rather than a background scheduler in v1. Agents should read `docs/ara/remembrance-store.md` before substantive workspace work so relevant active remembrances are applied, while loading full ARA doctrine only when the developer asks to manage the store.
+
+`docs/epics/` and `docs/ara/` are generated repository state, not static platform payload. They appear as the platform is used and should not be treated as mandatory copied starter content in every consuming repository.
 
 ## Known risks
 
@@ -92,4 +106,4 @@ No related decision records.
 
 ## Guidance for future agents
 
-Before adding or changing an A*A tool, read `.cursor/skills/aoa/SKILL.md` and the AOA references. Use `/aoa-create-tool` for new tools and `/aoa-validate-tool` for conformance checks. Preserve the split between skills, references, commands, rules, docs, remembrance, epic state, and memory. Use ARA only for explicit short-lived developer remembrance. Use AEA for broad epics that need decomposition and orchestration. Use APA before AIA when individual stories are ambiguous and need planning, sequencing, or dependency analysis. Use AJA whenever the work changes platform behaviour or future-agent guidance.
+Before adding or changing an A*A tool, read `.agents/skills/aoa/SKILL.md` and the AOA references. Use `/aoa-create-tool` for new tools and `/aoa-validate-tool` for conformance checks. Preserve the split between skills, references, commands, rules, docs, remembrance, epic state, and memory. Use ARA only for explicit short-lived developer remembrance. Use AEA for broad epics that need decomposition and orchestration. Use APA before AIA when individual stories are ambiguous and need planning, sequencing, or dependency analysis. Use AJA whenever the work changes platform behaviour or future-agent guidance.
