@@ -1,8 +1,9 @@
+Copy this snippet into your AGENTS.md file:
+
 # A*A Platform
 
-This repository now documents the A*A platform under:
+IMPORTANT: This repository now contains the A*A platform.
 
+YOU MUST READ:
 - [docs/a-star-a-platform/index.md](docs/a-star-a-platform/index.md) for the entry point
 - [docs/a-star-a-platform/overview.md](docs/a-star-a-platform/overview.md) for the deeper reference
-
-If you are consuming this platform from another repository, point that host's `AGENTS.md` at the platform index page rather than copying the full doctrine into the host file.
