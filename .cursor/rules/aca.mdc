@@ -1,0 +1,25 @@
+---
+description: >-
+  Apply for ACA (AI Context Audit Army) only when explicitly invoked for A*A
+  platform context audit or approved context trimming: /aca,
+  /aca-audit-platform, /aca-trim-context, "run ACA", "audit A*A context",
+  "trim approved context", or an explicit request to review ACA artifacts for
+  context load. Do not trigger ACA for ordinary .cursor/ edits, ACA artifact
+  maintenance, new-tool onboarding, implementation, verification, or standalone
+  memory journalling; route those to AOA, AIA, AVA, or AJA.
+alwaysApply: false
+---
+
+# ACA (AI Context Audit Army)
+
+For **A*A platform context audits**, **duplicate guidance cleanup**, **tool-boundary clarification**, or **approved context trimming**, use the **`/aca`** skill, **`/aca-audit-platform`**, or **`/aca-trim-context`** command so ACA doctrine loads intentionally.
+
+ACA is a Cursor Agent Skill at `.cursor/skills/aca/`. It reviews A*A skills, commands, rules, agents, references, docs, and memory for duplicated, overloaded, stale, misplaced, or unnecessarily loaded context while preserving useful depth.
+
+ACA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Keep this rule lightweight. Do not load full ACA doctrine into ordinary chats unless the user explicitly asks for ACA, invokes an ACA command, or requests a named A*A platform context audit or approved trim.
+
+ACA is not the route for ordinary implementation, final verification, new-tool onboarding, or standalone memory journalling. Use AIA, AVA, AOA, or AJA respectively.
+
+If AJA is installed, ACA-related implementation work should update project memory under `/docs/memory/` when ACA changes Cursor skills, commands, rules, agents, reference doctrine, platform conventions, or future-agent guidance.

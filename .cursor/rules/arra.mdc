@@ -1,0 +1,20 @@
+---
+description: >-
+  Use ARRA only when the user explicitly invokes /arra, /arra-retro-task, or
+  /arra-improve-platform, or plainly asks for an A*A retrospective on a named
+  completed task, transcript, PR, agent run, tool invocation, summary, or
+  platform-learning concern. Do not trigger ARRA for ordinary implementation,
+  code review, platform context audits, new-tool onboarding, memory-only work,
+  or generic discussion of retrospectives.
+alwaysApply: false
+---
+
+# ARRA Rule
+
+When ARRA is explicitly invoked, load `.cursor/skills/arra/SKILL.md` first.
+
+ARRA is target-gated. If no completed task, transcript, PR, agent run, tool invocation, summary, or concrete platform-learning concern is provided, ask for one before reading broad platform context.
+
+Keep ARRA retrospective work tiered and evidence-led. Use Tier 3 platform-pattern analysis only when the user explicitly requests it or approves the context cost.
+
+Route direct platform context audits to ACA, codebase SRP boundary reviews to ASRA, new-tool onboarding to AOA, broad implementation to AIA, verification to AVA, memory-only work to AJA, and remembrance changes to ARA.

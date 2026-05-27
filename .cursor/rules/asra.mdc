@@ -1,0 +1,32 @@
+---
+description: >-
+  Apply for ASRA (AI SRP Refactoring Army) only when explicitly invoked for
+  named codebase architecture-boundary review or approved SRP refactor
+  planning: /asra, /asra-review-boundaries, /asra-plan-refactor, "run ASRA",
+  "review SRP boundaries", "plan SRP refactor", "split project boundaries", or
+  "reduce codebase context through architecture". Do not trigger ASRA for
+  ordinary implementation, final verification, broad delivery planning, A*A
+  platform context audits, new-tool onboarding, or standalone memory
+  journalling; route those to AIA, AVA, APA, AEA, ACA, AOA, or AJA.
+alwaysApply: false
+---
+
+# ASRA (AI SRP Refactoring Army)
+
+For **named codebase architecture-boundary reviews**, **single-responsibility project or module refactor planning**, or **minimal approved scaffolding/documentation edits**, use the **`/asra`** skill, **`/asra-review-boundaries`**, or **`/asra-plan-refactor`** command so ASRA doctrine loads intentionally.
+
+ASRA is a Cursor Agent Skill at `.cursor/skills/asra/`. It reviews named projects, subsystems, modules, pipelines, workflows, folders, or concrete boundary concerns for blurred responsibilities, hidden coupling, broad project boundaries, and context-heavy structure.
+
+ASRA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Invocation selection:
+
+- Use `/asra` for skill-only orientation when the user has not chosen review or planning mode.
+- Use `/asra-review-boundaries` for review-only boundary reports.
+- Use `/asra-plan-refactor` for staged refactor plans or minimal approved scaffolding/documentation edits.
+
+Keep this rule lightweight. Do not load full ASRA doctrine into ordinary chats unless the user explicitly asks for ASRA, invokes an ASRA command, or requests a named SRP architecture-boundary review or approved refactor plan.
+
+ASRA is not the route for ordinary implementation, final verification, broad delivery planning, A*A platform context auditing, new-tool onboarding, or standalone memory journalling. Use AIA, AVA, APA/AEA, ACA, AOA, or AJA respectively.
+
+If AJA is installed, ASRA-related implementation work should update project memory under `/docs/memory/` when ASRA changes architecture boundaries, project/module ownership, integration contracts, test strategy, platform conventions, or future-agent guidance.
