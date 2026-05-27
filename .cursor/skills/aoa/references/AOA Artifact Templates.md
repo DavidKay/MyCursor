@@ -113,6 +113,10 @@ Path: `.cursor/skills/[tool-id]/references/[ACRONYM] Runtime Prompt.md`
 Path: `.cursor/commands/[tool-id]-[action].md`
 
 ```markdown
+---
+description: [Short command trigger and purpose.]
+---
+
 # [ACRONYM] — [command purpose]
 
 [Short description.]
@@ -123,8 +127,8 @@ Use the **project skill `[tool-id]`** and apply the workflow from:
 
 - @.cursor/skills/[tool-id]/SKILL.md
 - @.cursor/skills/[tool-id]/references/[ACRONYM] Runtime Prompt.md
-- @.cursor/skills/[tool-id]/references/[ACRONYM] Tool Contract.md
-- @.cursor/skills/[tool-id]/references/[ACRONYM] Output Template.md
+
+Load `[ACRONYM] Tool Contract.md`, `[ACRONYM] Rubric.md`, `[ACRONYM] Output Template.md`, or equivalent references only after the user has named the required target and the selected scope tier requires them.
 
 ## Task
 

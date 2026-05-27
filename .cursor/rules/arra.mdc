@@ -13,8 +13,18 @@ alwaysApply: false
 
 When ARRA is explicitly invoked, load `.cursor/skills/arra/SKILL.md` first.
 
+ARRA is a Cursor Agent Skill at `.cursor/skills/arra/`. It uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Invocation selection:
+
+- Use `/arra` for skill-only orientation when the user has not chosen retrospective or improvement mode.
+- Use `/arra-retro-task` for retrospective-only reports on named completed agent work.
+- Use `/arra-improve-platform` for approved improvement planning or scoped A*A artifact edits.
+
 ARRA is target-gated. If no completed task, transcript, PR, agent run, tool invocation, summary, or concrete platform-learning concern is provided, ask for one before reading broad platform context.
 
 Keep ARRA retrospective work tiered and evidence-led. Use Tier 3 platform-pattern analysis only when the user explicitly requests it or approves the context cost.
 
 Route direct platform context audits to ACA, codebase SRP boundary reviews to ASRA, new-tool onboarding to AOA, broad implementation to AIA, verification to AVA, memory-only work to AJA, and remembrance changes to ARA.
+
+If AJA is installed, ARRA-related implementation work should update project memory under `/docs/memory/` when ARRA changes Cursor skills, commands, rules, reference doctrine, platform conventions, or future-agent guidance.
