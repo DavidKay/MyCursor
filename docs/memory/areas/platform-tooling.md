@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This area covers the A*A platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AJA, ARA, AVA, AOA, ACA, ARRA, ASRA, and future tools.
+This area covers the A*A platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AVA, ARCA, ATA, AJA, ARA, AOA, ACA, ARRA, ASRA, and future tools.
 
 Future agents should read this area before changing platform workflows because small changes to platform artifacts can alter how agents are invoked, what context is loaded, and how tool behaviour is reported to users.
 
@@ -16,6 +16,8 @@ Current tool families:
 - APA plans before implementation through phased delivery briefs.
 - AIA builds through structured implementation workflows.
 - AVA verifies through structured review workflows.
+- ARCA investigates unclear failures and traces root causes with confidence-scored hypotheses.
+- ATA produces post-delivery, post-verification Test Assurance Packs for test engineers.
 - AJA journals durable project memory under `/docs/memory/`.
 - ARA remembers short-lived, developer-requested conversational guidance in `docs/ara/remembrance-store.md` and periodically asks whether active items should be kept, edited, forgotten, or promoted.
 - AOA onboards and validates new A*A tools using a guided interview, tool contract, conformance checklist, and artifact templates.
@@ -29,6 +31,8 @@ Current tool families:
 - `.agents/skills/aea/`
 - `.agents/skills/apa/`
 - `.agents/skills/ava/`
+- `.agents/skills/arca/`
+- `.agents/skills/ata/`
 - `.agents/skills/aja/`
 - `.agents/skills/ara/`
 - `.agents/skills/aoa/`
@@ -48,7 +52,7 @@ Current tool families:
 
 ## Key conventions
 
-- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `aja`, `ara`, `aoa`, `aca`, `arra`, and `asra`.
+- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `arca`, `ata`, `aja`, `ara`, `aoa`, `aca`, `arra`, and `asra`.
 - Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
 - Heavy doctrine lives under each skill's `references/` folder.
 - Command wrappers stay thin and point back to skill doctrine and selected references.

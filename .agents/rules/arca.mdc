@@ -1,0 +1,25 @@
+---
+description: >-
+  Apply for ARCA (AI Root Cause Army) when investigating bugs, tracing symptoms
+  to root causes, learning how existing systems work, or adding approved temporary
+  debug instrumentation: /arca, "run ARCA", "root cause analysis", "investigate
+  this bug", "why does this fail", or "how does this system work". Do not trigger
+  ARCA for implementing fixes, formal PR verification, architecture planning, A*A
+  platform onboarding, or standalone memory journalling; route those to AIA, AVA,
+  ASRA, APA, AEA, AOA, or AJA.
+alwaysApply: false
+---
+
+# ARCA (AI Root Cause Army)
+
+For **root-cause investigation**, **symptom tracing**, **parallel hypothesis analysis with confidence scores**, **optional reversible debug instrumentation**, or **mentor-style understanding of existing systems**, use the **`/arca`** command so ARCA doctrine loads intentionally.
+
+ARCA is a Cursor Agent Skill at `.agents/skills/arca/`. It performs field-work investigation and does not implement fixes, refactors, or permanent changes.
+
+ARCA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Keep this rule lightweight. Do not load full ARCA doctrine into ordinary chats unless the user asks for ARCA, invokes `/arca`, or requests root-cause investigation or deep system understanding.
+
+ARCA is not the route for implementing fixes, verifying completed work, architecture planning, platform tool onboarding, or standalone memory journalling. Use AIA, AVA, ASRA, APA/AEA, AOA, or AJA respectively.
+
+If AJA is installed, recommend or perform project memory updates under `/docs/memory/` when investigation reveals durable system insight or when ARCA platform artifacts change.

@@ -14,12 +14,14 @@ If an AI agent is dropped into a repository that contains the A*A platform, star
 
 The A*A platform is a sidecar set of AI-coding workflows, references, and supporting docs that can be dropped into a repository and used by an AI agent without turning the host repo's own `AGENTS.md` into platform doctrine.
 
-The platform provides seven core workflows and several supporting ones:
+The platform provides nine core workflows and several supporting ones:
 
 - **AEA**: epic decomposition and orchestration
 - **APA**: phased planning and implementation briefing
 - **AIA**: structured implementation
 - **AVA**: structured verification and review
+- **ARCA**: deep root-cause investigation and mentor-style system understanding
+- **ATA**: post-delivery test assurance handoff for test engineers
 - **AJA**: durable project memory
 - **ARA**: short-lived explicit remembrance
 - **AOA**: guided onboarding for new A*A tools
@@ -32,11 +34,13 @@ The platform provides seven core workflows and several supporting ones:
 1. Use **AEA** for broad epics and story orchestration.
 2. Use **APA** when the work needs phasing or clarification before implementation.
 3. Use **AIA** to implement the chosen story or change.
-4. Use **AJA** to record meaningful implementation context.
-5. Use **ARA** only for explicit short-lived developer reminders.
-6. Use **AVA** to verify the result.
-7. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
-8. Use **AOA** when adding or validating new A*A tools.
+4. Use **AVA** to verify the result.
+5. Use **ATA** to produce a tester-facing assurance pack when handoff to test engineering is needed.
+6. Use **ARCA** when failures need deeper root-cause investigation or system-learning support.
+7. Use **AJA** to record meaningful implementation or platform context.
+8. Use **ARA** only for explicit short-lived developer reminders.
+9. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
+10. Use **AOA** when adding or validating new A*A tools.
 
 ## Core locations
 

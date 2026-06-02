@@ -1,0 +1,26 @@
+---
+description: >-
+  Apply for ATA (AI Testing Army) when creating post-implementation and
+  post-verification test assurance handoffs: /ata, "run ATA", "create a Test
+  Assurance Pack", "tester handoff", "test coverage planning", "what should QA
+  test", "risk-based test coverage", or "automation candidates" after AIA
+  implementation and AVA verification. Do not trigger ATA for implementation,
+  formal verification, root-cause investigation, architecture planning, A*A tool
+  onboarding, or standalone memory journalling; route those to AIA, AVA, ARCA,
+  ASRA, APA, AEA, AOA, or AJA.
+alwaysApply: false
+---
+
+# ATA (AI Testing Army)
+
+For **post-delivery test assurance**, **tester handoff**, **risk-based coverage planning**, **navigable Test Assurance Packs**, or **automation candidate identification**, use the **`/ata`** command so ATA doctrine loads intentionally.
+
+ATA is a Cursor Agent Skill at `.agents/skills/ata/`. It creates tester-facing TAPs after implementation and verification evidence exists. TAPs must onboard humans with **why/how narrative** (`00-*` files), **Path A / Path B** navigation in `index.md`, and agent metadata separated to `10-pack-metadata.md`. It does not implement fixes, verify code, investigate root causes, or replace tester judgement.
+
+ATA uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
+
+Keep this rule lightweight. Do not load full ATA doctrine into ordinary chats unless the user asks for ATA, invokes `/ata`, or requests a post-implementation/post-verification test assurance handoff.
+
+ATA is not the route for implementation, formal verification, root-cause analysis, architecture planning, platform onboarding, or standalone memory journalling. Use AIA, AVA, ARCA, ASRA/APA/AEA, AOA, or AJA respectively.
+
+If AJA is installed, recommend or perform project memory updates under `/docs/memory/` when ATA changes test strategy, TAP conventions, A*A platform behaviour, or future-agent guidance.

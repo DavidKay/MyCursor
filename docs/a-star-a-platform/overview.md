@@ -24,6 +24,8 @@ The current platform families are:
 - **APA** - AI Planning Army
 - **AIA** - AI Implementation Army
 - **AVA** - AI Verification Army
+- **ARCA** - AI Root Cause Army
+- **ATA** - AI Testing Army
 - **AJA** - AI Journalling Army
 - **ARA** - AI Remembering Army
 - **AOA** - AI Onboarding Army
@@ -36,14 +38,16 @@ Together they support a practical delivery loop:
 1. **AEA** decomposes and orchestrates epics.
 2. **APA** clarifies and phases selected stories.
 3. **AIA** shapes and implements the selected story.
-4. **AJA** records meaningful implementation context.
-5. **ARA** carries explicit temporary developer reminders when requested.
-6. **AVA** verifies, challenges, and signs off the result.
-7. **AJA** may verify or update memory again after review feedback.
-8. **AOA** extends the platform when new tools are needed.
-9. **ACA** audits the platform when its own context load becomes a problem.
-10. **ARRA** retrospects completed work for improvement opportunities.
-11. **ASRA** reduces future-agent context by clarifying architecture boundaries.
+4. **AVA** verifies, challenges, and signs off the result.
+5. **ATA** creates tester-facing test assurance handoffs after implementation and verification.
+6. **ARCA** investigates unresolved failures and root causes discovered during or after verification/testing.
+7. **AJA** records meaningful implementation context.
+8. **ARA** carries explicit temporary developer reminders when requested.
+9. **AJA** may verify or update memory again after review feedback.
+10. **AOA** extends the platform when new tools are needed.
+11. **ACA** audits the platform when its own context load becomes a problem.
+12. **ARRA** retrospects completed work for improvement opportunities.
+13. **ASRA** reduces future-agent context by clarifying architecture boundaries.
 
 ---
 
@@ -144,6 +148,49 @@ Use AVA when the question is:
 - is this implementation safe, correct, and complete enough?
 - what risks or defects remain?
 - what specialist concerns should block or challenge this?
+
+### ARCA - AI Root Cause Army
+
+**ARCA is:**
+
+- a deep investigation workflow for tracing symptoms to likely root causes
+- evidence-led and static-analysis-first, with optional reversible debug instrumentation when needed
+- useful when a failure remains unclear after implementation or verification
+- designed to produce ranked hypotheses with confidence and explicit next-step handoffs
+
+**ARCA is not:**
+
+- a code-implementation workflow
+- a formal release verification workflow
+- a replacement for architecture planning or project memory
+
+Use ARCA when the question is:
+
+- why is this failing?
+- what is the most likely root cause?
+- what evidence supports or weakens each hypothesis?
+- what should we do next: fix, test, or gather runtime proof?
+
+### ATA - AI Testing Army
+
+**ATA is:**
+
+- a post-delivery test assurance workflow for human test engineers
+- useful after implementation and verification evidence exists
+- designed to produce a navigable Test Assurance Pack (TAP) with risk-based coverage and observability guidance
+- focused on reducing tester reverse-engineering effort, not replacing tester judgement
+
+**ATA is not:**
+
+- an implementation workflow
+- a verification/review workflow
+- a test runner or generated execution framework in v1
+
+Use ATA when the question is:
+
+- what should QA/test engineering test for this completed delivery?
+- how should risk-based coverage be prioritised?
+- what observability points and automation candidates matter most?
 
 ### AJA - AI Journalling Army
 
@@ -325,6 +372,8 @@ In this repo:
 - `apa.mdc` nudges early-stage planning and delivery decomposition toward `/apa`, `/apa-plan`, or `/apa-plan-staged`
 - `aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
 - `ava.mdc` nudges formal verification toward `/ava`, `/ava-review`, or `/ava-review-parallel`
+- `arca.mdc` nudges deep root-cause investigation toward `/arca`
+- `ata.mdc` nudges post-delivery test assurance toward `/ata`
 - `aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
 - `ara.mdc` nudges explicit temporary remembrance toward `/ara`
 - `aoa.mdc` nudges new-tool onboarding and conformance validation toward `/aoa`, `/aoa-create-tool`, or `/aoa-validate-tool`
@@ -344,6 +393,8 @@ In this repo:
 - `apa` is the orchestration skill for planning and phased delivery briefs
 - `aia` is the orchestration skill for implementation
 - `ava` is the orchestration skill for verification
+- `arca` is the orchestration skill for root-cause investigation and optional approved debug instrumentation
+- `ata` is the orchestration skill for post-delivery test assurance handoffs
 - `aja` is the orchestration skill for project memory and implementation journalling
 - `ara` is the orchestration skill for developer-requested conversational remembrance
 - `aoa` is the orchestration skill for onboarding and validating new A*A platform tools
@@ -370,6 +421,8 @@ In this repo:
 - `/aia-implement-staged` - staged AIA implementation for broader or riskier work
 - `/ava-review` - standard AVA review
 - `/ava-review-parallel` - AVA parallel council mode
+- `/arca` - deep root-cause investigation with ranked hypotheses and optional reversible debug instrumentation
+- `/ata` - post-delivery test assurance handoff and TAP guidance
 - `/aja-update-memory` - update project memory after meaningful implementation work
 - `/aja-verify-memory` - verify whether project memory is adequate for a change
 - `/ara` - remember, recall, review, forget, edit, or promote explicit short-lived developer reminders
@@ -399,6 +452,7 @@ In this repo:
 - ACA specialists, if used, should be named for context-audit duties
 - ARRA specialists, if used, should be named for retrospective duties
 - ASRA specialists, if used, should be named for SRP/boundary duties
+- ARCA and ATA may reuse existing specialist families where useful; outputs should still disclose who was used, or explicitly state none
 - Future AOA-created tools should define their specialist naming convention in the tool contract
 
 Each subagent file lives under `.agents/agents/` and includes YAML frontmatter.
@@ -568,6 +622,30 @@ If AJA is installed and the change is meaningful, AVA should also check whether 
 
 ---
 
+## Run your first root-cause investigation with ARCA
+
+Use ARCA when you need evidence-led diagnosis for unclear failures or to understand existing system behaviour deeply.
+
+Example:
+
+`/arca Investigate why order retries occasionally duplicate downstream updates. Keep parallel hypotheses with confidence and recommend instrumentation only if needed.`
+
+ARCA should stay investigation-only: no functional fixes, no permanent refactors, and no unapproved debug edits.
+
+---
+
+## Run your first test assurance handoff with ATA
+
+Use ATA after implementation and verification when test engineers need a clear, navigable testing handoff.
+
+Example:
+
+`/ata Build a TAP for the retry-safe order submission change using the merged implementation summary and AVA verification output.`
+
+ATA should produce tester-oriented why/how context first, then risk-based coverage and residual risk; it should recommend automation candidates without generating executable runner artifacts in v1.
+
+---
+
 ## Run context audits, retrospectives, and boundary reviews
 
 Use ACA when the platform itself has become too noisy, duplicated, or hard to route.
@@ -599,7 +677,9 @@ For significant implementation work, use the delivery workflows:
 3. Use **AIA** to shape and implement the selected story.
 4. Use **AJA** to record what changed, where, why, and what future agents need to know.
 5. Use **AVA** to verify and challenge the implementation.
-6. Use **AJA** again if review feedback changes the implementation context or creates important follow-up memory.
+6. Use **ATA** when test engineers need a structured handoff and risk-based coverage pack.
+7. Use **ARCA** when unresolved failures need deep diagnosis before further implementation.
+8. Use **AJA** again if review, testing, or investigation feedback changes implementation context or creates important follow-up memory.
 
 For smaller work, use only what is needed:
 
@@ -607,6 +687,8 @@ For smaller work, use only what is needed:
 - APA only for planning or delivery decomposition
 - AIA only for straightforward implementation
 - AVA only for review
+- ATA only for post-delivery tester handoff and risk-based coverage planning
+- ARCA only for root-cause investigation and deep system diagnosis
 - AJA only for memory updates
 - ARA only for explicit short-lived developer remembrance
 - AOA only for new-tool onboarding or conformance validation
@@ -708,7 +790,7 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 
 | Symptom | Things to check |
 |--------|------------------|
-| `/aea`, `/apa`, `/aia`, `/ava`, `/aja`, `/ara`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
 | Epic decomposition starts with unclear scope | Use `/aea-intake`; AEA should ask clarifying questions until material ambiguity is resolved or accepted. |
 | Agent loses track of current story | Use `/aea-status` to inspect `/docs/epics/` state. |
 | Agent starts implementing before planning is clear | Use `/apa-plan` or `/apa-plan-staged` to produce a phased plan and first AIA-ready brief. |
@@ -763,6 +845,8 @@ Preferred ownership:
 - APA planning doctrine lives under `.agents/skills/apa/`
 - AIA implementation doctrine lives under `.agents/skills/aia/`
 - AVA verification doctrine lives under `.agents/skills/ava/`
+- ARCA investigation doctrine lives under `.agents/skills/arca/`
+- ATA test-assurance doctrine lives under `.agents/skills/ata/`
 - AJA memory doctrine lives under `.agents/skills/aja/`
 - ARA remembrance doctrine lives under `.agents/skills/ara/`
 - AOA onboarding doctrine lives under `.agents/skills/aoa/`
