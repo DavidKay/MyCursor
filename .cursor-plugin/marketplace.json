@@ -1,0 +1,17 @@
+{
+  "name": "a-star-marketplace",
+  "owner": {
+    "name": "DK"
+  },
+  "metadata": {
+    "description": "Team marketplace for the A*A (AI Army) platform plugin.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "a-star",
+      "source": ".",
+      "description": "A*A platform: coordinated rules, skills, slash commands, and specialist agents for planning, implementation, verification, memory, and platform tooling."
+    }
+  ]
+}
