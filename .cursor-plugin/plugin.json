@@ -1,0 +1,26 @@
+{
+  "name": "a-star",
+  "version": "1.0.0",
+  "description": "A*A (AI Army) platform: coordinated rules, skills, slash commands, and specialist agents for planning, implementation, verification, memory, and platform tooling.",
+  "author": {
+    "name": "DK"
+  },
+  "homepage": "https://github.com/DavidKay/MyCursor",
+  "repository": "https://github.com/DavidKay/MyCursor",
+  "keywords": [
+    "a-star",
+    "agents",
+    "skills",
+    "rules",
+    "commands",
+    "aea",
+    "apa",
+    "aia",
+    "ava",
+    "acea"
+  ],
+  "skills": ".agents/skills",
+  "rules": ".agents/rules",
+  "agents": ".agents/agents",
+  "commands": ".agents/commands"
+}
