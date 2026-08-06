@@ -28,6 +28,7 @@ The current platform families are:
 - **ATA** - AI Testing Army
 - **AJA** - AI Journalling Army
 - **ARA** - AI Remembering Army
+- **ACEA** - AI Context Economy Army
 - **AOA** - AI Onboarding Army
 - **ACA** - AI Context Audit Army
 - **ARRA** - AI Retrospective Refinement Army
@@ -43,11 +44,12 @@ Together they support a practical delivery loop:
 6. **ARCA** investigates unresolved failures and root causes discovered during or after verification/testing.
 7. **AJA** records meaningful implementation context.
 8. **ARA** carries explicit temporary developer reminders when requested.
-9. **AJA** may verify or update memory again after review feedback.
-10. **AOA** extends the platform when new tools are needed.
-11. **ACA** audits the platform when its own context load becomes a problem.
-12. **ARRA** retrospects completed work for improvement opportunities.
-13. **ASRA** reduces future-agent context by clarifying architecture boundaries.
+9. **ACEA** keeps communication and context loading lean throughout.
+10. **AJA** may verify or update memory again after review feedback.
+11. **AOA** extends the platform when new tools are needed.
+12. **ACA** audits the platform when its own context load becomes a problem.
+13. **ARRA** retrospects completed work for improvement opportunities.
+14. **ASRA** reduces future-agent context by clarifying architecture boundaries.
 
 ---
 
@@ -245,6 +247,28 @@ Use ARA when the question is:
 - should these remembered items still apply?
 - should this remembered item be forgotten or promoted elsewhere?
 
+### ACEA - AI Context Economy Army
+
+**ACEA is:**
+
+- a lean always-on A*A policy for efficient token usage
+- useful for keeping communication, summaries, handoffs, and context loading proportional to value
+- designed to prefer outcomes, risks, blockers, verification status, and user decisions over routine process narration
+- intentionally small enough that its guidance costs less context than it saves
+
+**ACEA is not:**
+
+- an orchestrator or specialist router
+- a tool editor or platform auditor (use AOA or ACA)
+- a replacement for existing A*A tool doctrine
+- a requirement to be cryptic or to omit material risk, evidence, or user decisions
+
+Use ACEA when the question is:
+
+- can this A*A workflow communicate more efficiently?
+- is this summary or handoff carrying unnecessary context?
+- what detail must remain for correctness, safety, or user control?
+
 ### AOA - AI Onboarding Army
 
 **AOA is:**
@@ -281,12 +305,15 @@ Use AOA when the question is:
 - final code review
 - project memory journalling
 - new-tool onboarding
+- a replacement for ACEA's lean always-on communication defaults
 
 Use ACA when the question is:
 
 - are the platform artifacts too heavy or duplicated?
 - which guidance belongs in rules versus skills versus docs?
 - is the platform loading more context than it needs to?
+
+Use ACEA for day-to-day communication economy; use ACA when auditing or restructuring the platform itself.
 
 ### ARRA - AI Retrospective Refinement Army
 
@@ -375,13 +402,14 @@ In this repo:
 - `arca.mdc` nudges deep root-cause investigation toward `/arca`
 - `ata.mdc` nudges post-delivery test assurance toward `/ata`
 - `aja.mdc` nudges implementation journalling and memory verification toward `/aja`, `/aja-update-memory`, or `/aja-verify-memory`
-- `ara.mdc` nudges explicit temporary remembrance toward `/ara`
+- `ara.mdc` is always-on for the remembrance-store pre-work check and nudges explicit temporary remembrance toward `/ara`
+- `acea.mdc` is always-on for lean communication and context-economy defaults, and nudges explicit trim guidance toward `/acea`
 - `aoa.mdc` nudges new-tool onboarding and conformance validation toward `/aoa`, `/aoa-create-tool`, or `/aoa-validate-tool`
 - `aca.mdc` nudges context auditing when the platform itself becomes noisy or duplicated
 - `arra.mdc` nudges retrospective refinement of completed A*A work
 - `asra.mdc` nudges SRP and boundary refinement for codebase structure
 
-The rules are intentionally lightweight. They should steer the agent without dumping full doctrine into every chat.
+The rules are intentionally lightweight. They should steer the agent without dumping full doctrine into every chat. Most A*A rules use intelligent application (`alwaysApply: false`); ARA and ACEA are the justified always-on exceptions.
 
 ### Skills
 
@@ -397,6 +425,7 @@ In this repo:
 - `ata` is the orchestration skill for post-delivery test assurance handoffs
 - `aja` is the orchestration skill for project memory and implementation journalling
 - `ara` is the orchestration skill for developer-requested conversational remembrance
+- `acea` is the skill for explicit communication and context-economy guidance
 - `aoa` is the orchestration skill for onboarding and validating new A*A platform tools
 - `aca` is the orchestration skill for platform context auditing
 - `arra` is the orchestration skill for retrospective refinement
@@ -426,6 +455,7 @@ In this repo:
 - `/aja-update-memory` - update project memory after meaningful implementation work
 - `/aja-verify-memory` - verify whether project memory is adequate for a change
 - `/ara` - remember, recall, review, forget, edit, or promote explicit short-lived developer reminders
+- `/acea` - lean communication and context-economy guidance
 - `/aoa-create-tool` - guided creation of a new A*A platform tool
 - `/aoa-validate-tool` - conformance validation for an existing or drafted tool
 - `/aca-audit-platform` - audit the A*A platform for duplication, context load, and routing issues
@@ -449,6 +479,7 @@ In this repo:
 - AVA verification specialists use `ava-*-reviewer` handles
 - AJA memory specialists use `aja-*` handles
 - ARA remembrance specialists use `ara-*` handles
+- ACEA has no specialist subagents in v1
 - ACA specialists, if used, should be named for context-audit duties
 - ARRA specialists, if used, should be named for retrospective duties
 - ASRA specialists, if used, should be named for SRP/boundary duties
@@ -582,6 +613,18 @@ ARA is intentionally not AJA memory, project documentation, rules, or task track
 
 ---
 
+## Run your first context-economy check with ACEA
+
+Use ACEA when you want lean guidance on whether an A*A summary, handoff, or workflow response is carrying unnecessary context.
+
+Example:
+
+`/acea Review this AVA handoff summary for unnecessary narration while keeping risks, verification status, and user decisions.`
+
+ACEA should stay advisory: it does not edit tools, choose specialists, or override other A*A doctrine. Prefer the always-on ACEA defaults for ordinary communication; use `/acea` when you want explicit trim guidance.
+
+---
+
 ## Create a new platform tool with AOA
 
 Use AOA when you want to add a new A*A platform tool or validate a proposed one.
@@ -680,6 +723,7 @@ For significant implementation work, use the delivery workflows:
 6. Use **ATA** when test engineers need a structured handoff and risk-based coverage pack.
 7. Use **ARCA** when unresolved failures need deep diagnosis before further implementation.
 8. Use **AJA** again if review, testing, or investigation feedback changes implementation context or creates important follow-up memory.
+9. Keep **ACEA** defaults in mind throughout so communication and context loading stay proportional to value.
 
 For smaller work, use only what is needed:
 
@@ -691,6 +735,7 @@ For smaller work, use only what is needed:
 - ARCA only for root-cause investigation and deep system diagnosis
 - AJA only for memory updates
 - ARA only for explicit short-lived developer remembrance
+- ACEA as the lean always-on communication default, or `/acea` for explicit trim guidance
 - AOA only for new-tool onboarding or conformance validation
 - ACA only for platform context audits
 - ARRA only for retrospective refinement
@@ -790,7 +835,7 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 
 | Symptom | Things to check |
 |--------|------------------|
-| `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/acea`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
 | Epic decomposition starts with unclear scope | Use `/aea-intake`; AEA should ask clarifying questions until material ambiguity is resolved or accepted. |
 | Agent loses track of current story | Use `/aea-status` to inspect `/docs/epics/` state. |
 | Agent starts implementing before planning is clear | Use `/apa-plan` or `/apa-plan-staged` to produce a phased plan and first AIA-ready brief. |
@@ -798,6 +843,7 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 | Agent ignores structured review workflow | Use `/ava-review` or `/ava-review-parallel`, or attach `.agents/skills/ava/SKILL.md`. |
 | Agent does not update memory | Use `/aja-update-memory`, or confirm `.agents/skills/aja/SKILL.md` and `/docs/memory/` exist. |
 | Agent forgets temporary developer instructions between nearby chats | Use `/ara`, or confirm `.agents/skills/ara/SKILL.md` and `docs/ara/remembrance-store.md` exist. |
+| Agent responses are bloated with low-value narration | Use `/acea`, or confirm `.agents/skills/acea/SKILL.md` and `.agents/rules/acea.mdc` exist. |
 | Agent creates inconsistent new tool artifacts | Use `/aoa-create-tool` for guided onboarding or `/aoa-validate-tool` for a conformance pass. |
 | Agent claims memory was updated but no files changed | Treat this as incorrect; AJA memory requires actual `/docs/memory/` changes. |
 | Subagent not listed | Check the file is under `.agents/agents/` and the frontmatter `name:` matches the family convention. |
@@ -849,6 +895,7 @@ Preferred ownership:
 - ATA test-assurance doctrine lives under `.agents/skills/ata/`
 - AJA memory doctrine lives under `.agents/skills/aja/`
 - ARA remembrance doctrine lives under `.agents/skills/ara/`
+- ACEA context-economy doctrine lives under `.agents/skills/acea/`
 - AOA onboarding doctrine lives under `.agents/skills/aoa/`
 - ACA context-audit doctrine lives under `.agents/skills/aca/`
 - ARRA retrospective doctrine lives under `.agents/skills/arra/`

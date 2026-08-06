@@ -1,0 +1,33 @@
+---
+description: >-
+  Always-on ACEA (AI Context Economy Army) guidance: keep A*A communication,
+  summaries, handoffs, and context loading concise, useful, and proportional to
+  value without overriding tool-specific doctrine. Use /acea or the acea skill
+  when the user asks explicitly for token-economy, concision, or context-load
+  guidance. Do not use ACEA to orchestrate work, choose specialists, edit tools,
+  or replace AIA, AVA, AJA, ARA, ACA, or other A*A doctrine.
+alwaysApply: true
+---
+
+# ACEA (AI Context Economy Army)
+
+ACEA is a lean always-on A*A policy for efficient token usage.
+
+Keep A*A workflow communication and context use proportional to value. Be concise, but not cryptic.
+
+Prefer to report only:
+
+- outcomes
+- risks or blockers
+- verification status
+- user decisions needed
+
+Avoid low-value narration, duplicated summaries, unnecessary detail, and avoidable context expansion.
+
+Load more context or provide more detail when correctness, safety, traceability, user control, risk, failure, uncertainty, disagreement, evidence, or an explicit user request requires it.
+
+ACEA does not orchestrate work, choose specialists, edit tools, replace existing A*A doctrine, or require subagents. When a specific A*A tool defines its own process, that tool remains authoritative.
+
+For explicit token-economy or communication-trim requests, use the **`/acea`** command so ACEA skill doctrine loads intentionally. ACEA is a Cursor Agent Skill at `.agents/skills/acea/`. It uses `disable-model-invocation: true`, so full skill doctrine is included when explicitly invoked, not on every chat.
+
+Keep this always-on rule lightweight. It must stay small enough that the guidance costs less context than it saves.

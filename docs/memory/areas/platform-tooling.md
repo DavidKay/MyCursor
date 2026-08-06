@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This area covers the A*A platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AVA, ARCA, ATA, AJA, ARA, AOA, ACA, ARRA, ASRA, and future tools.
+This area covers the A*A platform: skills, commands, rules, reference doctrine, optional specialist agents, documentation, and memory conventions used to support AEA, APA, AIA, AVA, ARCA, ATA, AJA, ARA, ACEA, AOA, ACA, ARRA, ASRA, and future tools.
 
 Future agents should read this area before changing platform workflows because small changes to platform artifacts can alter how agents are invoked, what context is loaded, and how tool behaviour is reported to users.
 
@@ -20,6 +20,7 @@ Current tool families:
 - ATA produces post-delivery, post-verification Test Assurance Packs for test engineers.
 - AJA journals durable project memory under `/docs/memory/`.
 - ARA remembers short-lived, developer-requested conversational guidance in `docs/ara/remembrance-store.md` and periodically asks whether active items should be kept, edited, forgotten, or promoted.
+- ACEA keeps communication, summaries, handoffs, and context loading proportional to value as a lean always-on policy.
 - AOA onboards and validates new A*A tools using a guided interview, tool contract, conformance checklist, and artifact templates.
 - ACA audits platform context, duplication, and routing load.
 - ARRA reviews completed A*A work for improvement opportunities.
@@ -35,6 +36,7 @@ Current tool families:
 - `.agents/skills/ata/`
 - `.agents/skills/aja/`
 - `.agents/skills/ara/`
+- `.agents/skills/acea/`
 - `.agents/skills/aoa/`
 - `.agents/skills/aca/`
 - `.agents/skills/arra/`
@@ -52,12 +54,12 @@ Current tool families:
 
 ## Key conventions
 
-- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `arca`, `ata`, `aja`, `ara`, `aoa`, `aca`, `arra`, and `asra`.
+- Skill names use lowercase ids such as `aea`, `apa`, `aia`, `ava`, `arca`, `ata`, `aja`, `ara`, `acea`, `aoa`, `aca`, `arra`, and `asra`.
 - Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
 - Heavy doctrine lives under each skill's `references/` folder.
 - Command wrappers stay thin and point back to skill doctrine and selected references.
 - A*A `.mdc` rules default to intelligent application: `alwaysApply: false`, rich `description`, and no `globs:` unless path scoping is required.
-- ARA is the always-on rule exception because agents must read `docs/ara/remembrance-store.md` before substantive workspace work.
+- ARA and ACEA are the always-on rule exceptions: ARA because agents must read `docs/ara/remembrance-store.md` before substantive workspace work; ACEA because lean communication/context-economy guidance must apply without an explicit invoke.
 - Rules remain lightweight nudges and must not paste full doctrine into rule files.
 - AEA specialist handles use `aea-*`.
 - APA specialist handles use `apa-*`.
@@ -110,4 +112,4 @@ No related decision records.
 
 ## Guidance for future agents
 
-Before adding or changing an A*A tool, read `.agents/skills/aoa/SKILL.md` and the AOA references. Use `/aoa-create-tool` for new tools and `/aoa-validate-tool` for conformance checks. Preserve the split between skills, references, commands, rules, docs, remembrance, epic state, and memory. Use ARA only for explicit short-lived developer remembrance. Use AEA for broad epics that need decomposition and orchestration. Use APA before AIA when individual stories are ambiguous and need planning, sequencing, or dependency analysis. Use AJA whenever the work changes platform behaviour or future-agent guidance.
+Before adding or changing an A*A tool, read `.agents/skills/aoa/SKILL.md` and the AOA references. Use `/aoa-create-tool` for new tools and `/aoa-validate-tool` for conformance checks. Preserve the split between skills, references, commands, rules, docs, remembrance, epic state, and memory. Use ARA only for explicit short-lived developer remembrance. Use ACEA as the lean always-on communication/context-economy default, and ACA for deeper platform context audits. Use AEA for broad epics that need decomposition and orchestration. Use APA before AIA when individual stories are ambiguous and need planning, sequencing, or dependency analysis. Use AJA whenever the work changes platform behaviour or future-agent guidance.
