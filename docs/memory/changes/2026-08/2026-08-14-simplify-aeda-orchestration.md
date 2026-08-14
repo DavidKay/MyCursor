@@ -68,6 +68,16 @@ MCP, API, and repository capabilities without a dedicated adapter. Root
 documentation now records AEDA and the intentional `.agents/` portability
 convention.
 
+AEDA now performs a fresh ticket-and-comment review before handovers, handoff
+reconciliation, executive reports, material transitions, and pull-request
+readiness. Material new human input is acknowledged and reconciled before work
+continues; unchanged refreshes remain silent.
+
+Every newly observed relevant human comment now receives one explicit,
+deduplicated acknowledgement referencing the exact comment or comment set.
+Acknowledgements remain brief when no work follows and explain interpretation
+and response when the input materially affects delivery.
+
 ## Why it changed
 
 The previous doctrine treated recording locations as if they were specialised

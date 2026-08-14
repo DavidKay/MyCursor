@@ -53,6 +53,9 @@ mutation. Partial or uncertain loads fail closed.
 - Reconcile platform status with direct delivery evidence.
 - Reuse existing work artifacts and verify material platform writes by reading
   them back.
+- Refresh the active ticket and comments before handovers, handoff
+  reconciliation, executive reports, material transitions, and pull-request
+  readiness decisions.
 - Keep active and human-attention work within practical capacity.
 - Record concise context for the next agent.
 - Preserve useful disagreement and uncertainty.
@@ -96,6 +99,11 @@ Human questions and concerns are recorded in the active work platform. Mention
 the configured human there, wait for the response there, and block only the
 affected work unless the issue concerns the overall objective, authority, or
 safety.
+
+Every newly observed relevant human comment receives one explicit
+acknowledgement that references the exact comment or comment set. Keep it simple
+when no action follows; explain the interpretation and response when the
+comment materially affects the work.
 
 ## Platform integration
 

@@ -15,6 +15,8 @@ AEDA owns:
 - consolidating consultation results
 - deciding the next orchestration action within available authority
 - reconciling progress and handoffs
+- refreshing active tickets and comments at handover and reporting boundaries
+- acknowledging each newly observed relevant human comment once
 - reporting department status and closure
 
 ## Participants own

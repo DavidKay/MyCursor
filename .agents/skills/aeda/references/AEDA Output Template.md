@@ -40,6 +40,9 @@ empty sections and keep the result concise.
 - Evidence:
 - Artifacts:
 - Current commit or delivered artifact:
+- Ticket and comments refreshed:
+- New human comments acknowledged:
+- Material new input reconciled:
 - Validation:
 - Platform writes verified:
 - Residual risks:
@@ -109,5 +112,7 @@ human, and identify the affected work and what continues.
 - State AJA memory status when repository implementation changed.
 - Do not claim completion from a work-item status or prose alone; reconcile
   direct delivery evidence.
+- Refresh the active ticket and comments before producing the report. Mention
+  the refresh only when material new input affected the report or next action.
 - Treat a pull request ready for human review as the default delivery boundary;
   never report or perform a merge without explicit authority.

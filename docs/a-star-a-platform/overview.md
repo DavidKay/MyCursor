@@ -596,6 +596,16 @@ and human-attention work to practical capacity, verifies authorised human
 responses, and applies pull-request readiness criteria to the current commit.
 External waits remain resumable states rather than human blockers.
 
+Before every handover, handoff reconciliation, executive report, material
+transition, or pull-request-readiness decision, AEDA refreshes the active ticket
+and newest comments. It acknowledges and reconciles material human input before
+continuing, but produces no extra refresh message when nothing changed.
+
+Every newly observed relevant human comment receives one explicit platform
+acknowledgement referencing the exact comment or comment set. AEDA uses a simple
+receipt when no action follows and a fuller explanation when the comment changes
+its understanding or plan.
+
 AEDA uses whatever native CRUD, MCP, API, repository, and work-platform
 capabilities are available. It requires no dedicated adapter or orchestration
 service.

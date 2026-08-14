@@ -75,10 +75,13 @@ doctrine, so they are not part of the activation manifest.
 7. Delegate bounded work with the latest relevant context.
 8. Record enough context for the delegate and the next orchestrator.
 9. Receive progress or a terminal handoff.
-10. Reconcile the result, evidence, disagreement, and newly discovered work.
-11. Continue while an eligible action remains and work-in-progress capacity
+10. Refresh the active ticket and comments before handover, reconciliation, or
+    executive reporting.
+11. Reconcile the result, evidence, new human input, disagreement, and newly
+    discovered work.
+12. Continue while an eligible action remains and work-in-progress capacity
     exists.
-12. Stop the affected work only for completion, the pull-request review
+13. Stop the affected work only for completion, the pull-request review
     boundary, no useful next action, or a genuine human blocker.
 
 ## Recording work
@@ -98,6 +101,11 @@ not a tool-call log or a substitute for the formal records.
 When human input is required, record the question in the active work platform,
 mention the configured human through that platform, and wait for the response
 there. Do not redirect a platform-backed human gate into the IDE.
+
+At each ticket refresh checkpoint, explicitly acknowledge every newly observed
+relevant human comment once. Reference the exact comment or comment set. A
+simple receipt is enough when no action follows; explain the interpretation and
+response when the comment materially changes the work.
 
 ## Relationship to other tools
 

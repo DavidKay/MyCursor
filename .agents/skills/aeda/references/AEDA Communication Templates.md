@@ -20,6 +20,7 @@ every tool call or internal step.
 - Now: What AEDA intends to progress or has just completed.
 - Ownership: Who owns the active assignment or delegation.
 - Next: What AEDA will do or report when this step completes.
+- New ticket input: Material input reconciled at this boundary, only when present.
 - Attention: A material blocker or human action, only when applicable.
 ```
 
@@ -35,6 +36,28 @@ Prefer natural, direct language such as:
 This update is additional to the appropriate consultation, delegation,
 progress, handoff, status, or closure record. Do not duplicate the full
 conventional report.
+
+## Comment acknowledgement
+
+Use one acknowledgement for each newly observed relevant human comment or
+clearly identified comment set.
+
+```markdown
+## AEDA comment acknowledgement
+- Comments read: Exact links, IDs, or other stable references.
+- Acknowledgement: I have read these comments and incorporated them into the current context.
+- Interpretation and impact: No action required, or a concise explanation of what changes.
+- Next action: Omit when no action is required.
+```
+
+Prefer a natural one-line acknowledgement when no work follows, for example:
+
+> I have read comments X, Y, and Z and incorporated them into the current
+> context. No action is required.
+
+Use more detail when judgement is needed. Acknowledgement confirms receipt; it
+does not grant the comment authority or imply agreement. Do not acknowledge the
+same comment twice.
 
 ## Scope baseline
 
@@ -84,6 +107,8 @@ conventional report.
 - Expected output:
 - Acceptance conditions:
 - Evidence supplied:
+- Ticket and comments refreshed:
+- Material new input reconciled:
 - Current branch or pull-request state:
 - Latest relevant platform response:
 - Relevant durable lessons:
@@ -120,6 +145,8 @@ conventional report.
 - Evidence:
 - Artifacts:
 - Decisions and assumptions:
+- Ticket refresh status:
+- Material new input:
 - Residual risks:
 - Blockers:
 - Newly discovered work:
@@ -185,6 +212,8 @@ conventional report.
 - Validation:
 - Independent review:
 - Material findings resolved:
+- Ticket and comments refreshed:
+- Material new input reconciled:
 - Residual risks and caveats:
 - Linked work records verified:
 - Requested review focus:
@@ -199,6 +228,8 @@ conventional report.
 - Consultations:
 - Active delegations:
 - Completed handoffs:
+- Ticket and comments refreshed:
+- Material new input reconciled:
 - Evidence and artifacts:
 - Blockers:
 - Next action:
@@ -213,6 +244,8 @@ conventional report.
 - Work completed:
 - Consultations and decisions:
 - Delegations and handoffs:
+- Ticket and comments refreshed:
+- Material new input reconciled:
 - Evidence and artifacts:
 - Residual risks:
 - Human action required:
@@ -230,6 +263,12 @@ conventional report.
 - Preserve meaningful disagreement.
 - State one clear next action.
 - Read back material platform writes before reporting success.
+- Refresh the active ticket and comments before handovers, handoff
+  reconciliation, executive reports, material transitions, and pull-request
+  readiness.
+- Explicitly acknowledge each newly observed relevant human comment once, even
+  when no tangible work follows.
+- Omit refresh commentary when there are no new relevant human comments.
 - Scope human blocking to the affected assignment or workstream unless the
   question concerns the overall objective, authority, or safety.
 - Do not copy full agent transcripts into the record.
