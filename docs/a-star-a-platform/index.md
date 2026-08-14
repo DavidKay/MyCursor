@@ -14,8 +14,9 @@ If an AI agent is dropped into a repository that contains the A*A platform, star
 
 The A*A platform is a sidecar set of AI-coding workflows, references, and supporting docs that can be dropped into a repository and used by an AI agent without turning the host repo's own `AGENTS.md` into platform doctrine.
 
-The platform provides nine core workflows and several supporting ones:
+The platform provides complementary delivery, department-orchestration, and supporting workflows:
 
+- **AEDA**: autonomous engineering department orchestration
 - **AEA**: epic decomposition and orchestration
 - **APA**: phased planning and implementation briefing
 - **AIA**: structured implementation
@@ -32,17 +33,18 @@ The platform provides nine core workflows and several supporting ones:
 
 ## Typical delivery loop
 
-1. Use **AEA** for broad epics and story orchestration.
-2. Use **APA** when the work needs phasing or clarification before implementation.
-3. Use **AIA** to implement the chosen story or change.
-4. Use **AVA** to verify the result.
-5. Use **ATA** to produce a tester-facing assurance pack when handoff to test engineering is needed.
-6. Use **ARCA** when failures need deeper root-cause investigation or system-learning support.
-7. Use **AJA** to record meaningful implementation or platform context.
-8. Use **ARA** only for explicit short-lived developer reminders.
-9. Prefer **ACEA** defaults for concise communication and proportional context loading throughout.
-10. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
-11. Use **AOA** when adding or validating new A*A tools.
+1. Use **AEDA** when a feature, outcome, or existing department run needs autonomous provider-backed orchestration across capabilities.
+2. Use **AEA** for broad epics and story orchestration.
+3. Use **APA** when the work needs phasing or clarification before implementation.
+4. Use **AIA** to implement the chosen story or change.
+5. Use **AVA** to verify the result.
+6. Use **ATA** to produce a tester-facing assurance pack when handoff to test engineering is needed.
+7. Use **ARCA** when failures need deeper root-cause investigation or system-learning support.
+8. Use **AJA** to record meaningful implementation or platform context.
+9. Use **ARA** only for explicit short-lived developer reminders.
+10. Prefer **ACEA** defaults for concise communication and proportional context loading throughout.
+11. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
+12. Use **AOA** when adding or validating new A*A tools.
 
 ## Core locations
 
@@ -65,6 +67,7 @@ The platform provides nine core workflows and several supporting ones:
 - Treat `docs/epics/` and `docs/ara/` as generated repository state that appears as the platform is used, not as static payload that must be copied into every host repository up front.
 - Treat `docs/epics/templates/` and `docs/memory/templates/` as shipped platform payload.
 - Prefer the workflow that matches the problem instead of jumping directly to implementation.
+- Keep AEDA opt-in for department-level work; ordinary AEA, APA, AIA, AVA, and other focused tasks should not load full department doctrine.
 - Update project memory in `docs/memory/` when the change is meaningful enough to matter to future agents.
 
 ## Next places to read

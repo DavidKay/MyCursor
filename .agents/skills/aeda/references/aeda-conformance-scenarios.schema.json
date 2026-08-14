@@ -1,0 +1,496 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a-star-a-platform.local/aeda/conformance/scenarios/v1",
+  "title": "AEDA v1 provider-neutral conformance scenario pack",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "pack_id",
+    "schema_version",
+    "doctrine_version",
+    "normative",
+    "profiles",
+    "scenarios",
+    "traceability"
+  ],
+  "properties": {
+    "pack_id": {
+      "const": "aeda.conformance.v1"
+    },
+    "schema_version": {
+      "const": 1
+    },
+    "doctrine_version": {
+      "const": "1.0"
+    },
+    "normative": {
+      "const": true
+    },
+    "profiles": {
+      "type": "array",
+      "minItems": 4,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/profile"
+      }
+    },
+    "scenarios": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/scenario"
+      }
+    },
+    "traceability": {
+      "$ref": "#/$defs/traceability"
+    }
+  },
+  "$defs": {
+    "nonEmptyString": {
+      "type": "string",
+      "minLength": 1
+    },
+    "profileId": {
+      "enum": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ]
+    },
+    "scenarioCategory": {
+      "enum": [
+        "registry",
+        "core_records_operations",
+        "claims_concurrency",
+        "lifecycle_resume",
+        "assignment_reports",
+        "ownership_provider",
+        "read_only_status"
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile_id",
+        "name",
+        "availability",
+        "certification_status",
+        "evidence_required"
+      ],
+      "properties": {
+        "profile_id": {
+          "$ref": "#/$defs/profileId"
+        },
+        "name": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "availability": {
+          "enum": [
+            "available",
+            "future"
+          ]
+        },
+        "certification_status": {
+          "enum": [
+            "not_run",
+            "not_certified"
+          ]
+        },
+        "evidence_required": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      }
+    },
+    "assertionPredicate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "operator"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "pattern": "^\\$(\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+        },
+        "operator": {
+          "enum": [
+            "equals",
+            "not_equals",
+            "one_of",
+            "exists",
+            "same_as",
+            "not_same_as"
+          ]
+        },
+        "expected": {},
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^(preconditions|records|events|results):[A-Za-z0-9._~-]+\\$(\\.[A-Za-z_][A-Za-z0-9_-]*)*$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": ["equals", "not_equals", "exists"]
+              }
+            },
+            "required": ["operator"]
+          },
+          "then": {
+            "required": ["expected"],
+            "not": {
+              "anyOf": [
+                {"required": ["values"]},
+                {"required": ["ref"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {"operator": {"const": "exists"}},
+            "required": ["operator"]
+          },
+          "then": {
+            "properties": {"expected": {"type": "boolean"}}
+          }
+        },
+        {
+          "if": {
+            "properties": {"operator": {"const": "one_of"}},
+            "required": ["operator"]
+          },
+          "then": {
+            "required": ["values"],
+            "not": {
+              "anyOf": [
+                {"required": ["expected"]},
+                {"required": ["ref"]}
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "operator": {
+                "enum": ["same_as", "not_same_as"]
+              }
+            },
+            "required": ["operator"]
+          },
+          "then": {
+            "required": ["ref"],
+            "not": {
+              "anyOf": [
+                {"required": ["expected"]},
+                {"required": ["values"]}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "predicates"
+      ],
+      "properties": {
+        "kind": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "assertion_id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~-]+$"
+        },
+        "predicates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/assertionPredicate"
+          }
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step",
+        "actor",
+        "operation"
+      ],
+      "properties": {
+        "step": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "actor": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "operation": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "input": {
+          "type": "object"
+        },
+        "parallel_group": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._~-]+$"
+        },
+        "barrier": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["barrier_id", "phase"],
+          "properties": {
+            "barrier_id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._~-]+$"
+            },
+            "phase": {
+              "enum": ["arrive", "release", "after_release"]
+            }
+          }
+        },
+        "interleaving": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "anyOf": [
+              {"required": ["parallel_group"]},
+              {"required": ["barrier"]},
+              {"required": ["interleaving"]}
+            ]
+          },
+          "then": {
+            "required": ["parallel_group", "barrier", "interleaving"]
+          }
+        }
+      ]
+    },
+    "expected": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "records",
+        "events",
+        "results"
+      ],
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        },
+        "results": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        }
+      }
+    },
+    "scenario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scenario_id",
+        "title",
+        "category",
+        "applicable_profiles",
+        "requirement_refs",
+        "command_entry_points",
+        "preconditions",
+        "actions",
+        "expected",
+        "required_invariants",
+        "prohibited_outcomes"
+      ],
+      "properties": {
+        "scenario_id": {
+          "type": "string",
+          "pattern": "^AEDA-CV1-[0-9]{3}$"
+        },
+        "title": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "category": {
+          "$ref": "#/$defs/scenarioCategory"
+        },
+        "applicable_profiles": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/profileId"
+          }
+        },
+        "requirement_refs": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "command_entry_points": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "orchestrate",
+              "resume",
+              "status",
+              "none"
+            ]
+          }
+        },
+        "preconditions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/action"
+          }
+        },
+        "expected": {
+          "$ref": "#/$defs/expected"
+        },
+        "required_invariants": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        },
+        "prohibited_outcomes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/nonEmptyString"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "command_entry_points": {
+                "type": "array",
+                "contains": {"const": "status"}
+              }
+            },
+            "required": ["command_entry_points"]
+          },
+          "then": {
+            "properties": {
+              "command_entry_points": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {"const": "status"}
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "state.read",
+                        "state.snapshot",
+                        "status.report"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "traceEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "scenario_ids"
+      ],
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/nonEmptyString"
+        },
+        "scenario_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^AEDA-CV1-[0-9]{3}$"
+          }
+        }
+      }
+    },
+    "traceability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "finding_map",
+        "command_map"
+      ],
+      "properties": {
+        "finding_map": {
+          "type": "array",
+          "minItems": 6,
+          "items": {
+            "$ref": "#/$defs/traceEntry"
+          }
+        },
+        "command_map": {
+          "type": "array",
+          "minItems": 3,
+          "items": {
+            "$ref": "#/$defs/traceEntry"
+          }
+        }
+      }
+    }
+  }
+}

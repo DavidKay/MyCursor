@@ -1,7 +1,7 @@
 {
   "name": "a-star",
   "version": "1.0.0",
-  "description": "A*A (AI Army) platform: coordinated rules, skills, slash commands, and specialist agents for planning, implementation, verification, memory, and platform tooling.",
+  "description": "A*A (AI Army) platform: coordinated rules, skills, commands, and agents for autonomous department orchestration, planning, implementation, verification, memory, and platform tooling.",
   "author": {
     "name": "DK"
   },
@@ -13,6 +13,7 @@
     "skills",
     "rules",
     "commands",
+    "aeda",
     "aea",
     "apa",
     "aia",

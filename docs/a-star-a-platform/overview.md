@@ -20,6 +20,7 @@ The platform is designed to be a sidecar:
 
 The current platform families are:
 
+- **AEDA** - Autonomous Engineering Department Army
 - **AEA** - AI Epic Army
 - **APA** - AI Planning Army
 - **AIA** - AI Implementation Army
@@ -36,24 +37,49 @@ The current platform families are:
 
 Together they support a practical delivery loop:
 
-1. **AEA** decomposes and orchestrates epics.
-2. **APA** clarifies and phases selected stories.
-3. **AIA** shapes and implements the selected story.
-4. **AVA** verifies, challenges, and signs off the result.
-5. **ATA** creates tester-facing test assurance handoffs after implementation and verification.
-6. **ARCA** investigates unresolved failures and root causes discovered during or after verification/testing.
-7. **AJA** records meaningful implementation context.
-8. **ARA** carries explicit temporary developer reminders when requested.
-9. **ACEA** keeps communication and context loading lean throughout.
-10. **AJA** may verify or update memory again after review feedback.
-11. **AOA** extends the platform when new tools are needed.
-12. **ACA** audits the platform when its own context load becomes a problem.
-13. **ARRA** retrospects completed work for improvement opportunities.
-14. **ASRA** reduces future-agent context by clarifying architecture boundaries.
+1. **AEDA** autonomously discovers and coordinates provider-backed department work when a feature or outcome needs multiple capabilities.
+2. **AEA** decomposes and orchestrates epics.
+3. **APA** clarifies and phases selected stories.
+4. **AIA** shapes and implements the selected story.
+5. **AVA** verifies, challenges, and signs off the result.
+6. **ATA** creates tester-facing test assurance handoffs after implementation and verification.
+7. **ARCA** investigates unresolved failures and root causes discovered during or after verification/testing.
+8. **AJA** records meaningful implementation context.
+9. **ARA** carries explicit temporary developer reminders when requested.
+10. **ACEA** keeps communication and context loading lean throughout.
+11. **AJA** may verify or update memory again after review feedback.
+12. **AOA** extends the platform when new tools are needed.
+13. **ACA** audits the platform when its own context load becomes a problem.
+14. **ARRA** retrospects completed work for improvement opportunities.
+15. **ASRA** reduces future-agent context by clarifying architecture boundaries.
 
 ---
 
 ## What these workflows are
+
+### AEDA - Autonomous Engineering Department Army
+
+**AEDA is:**
+
+- an opt-in department control plane for provider-backed autonomous feature and outcome delivery
+- able to discover capabilities, form bounded consultations, delegate work, and reconcile asynchronous evidence
+- built around a department discovery loop above an adaptive engineering delivery loop
+- provider-agnostic, with the active provider serving as the operational source of truth
+- autonomous within the requested goal and available authority, without routine approval pauses
+
+**AEDA is not:**
+
+- a replacement for AEA, APA, AIA, AVA, or other capability doctrine
+- an always-on context payload for ordinary engineering tasks
+- an executable orchestration service or production provider adapter in v1
+- permission to perform unauthorized destructive, release, or deployment actions
+
+Use AEDA when the question is:
+
+- can this feature be delivered hands-off across the required engineering capabilities?
+- what work must be discovered and coordinated to accomplish this outcome?
+- which department capabilities or temporary council should be consulted?
+- what is the current state of this autonomous department run, and what can proceed next?
 
 ### AEA - AI Epic Army
 
@@ -395,6 +421,7 @@ Rules are short instructions an AI host can attach to chats.
 
 In this repo:
 
+- `aeda.mdc` nudges autonomous department orchestration toward `/aeda`, `/aeda-orchestrate`, `/aeda-resume`, or `/aeda-status`
 - `aea.mdc` nudges epic decomposition, epic state, and orchestration toward `/aea`, `/aea-intake`, `/aea-orchestrate`, or `/aea-status`
 - `apa.mdc` nudges early-stage planning and delivery decomposition toward `/apa`, `/apa-plan`, or `/apa-plan-staged`
 - `aia.mdc` nudges structured implementation toward `/aia`, `/aia-implement`, or staged AIA delivery
@@ -417,6 +444,7 @@ Skills are the main orchestration entry points.
 
 In this repo:
 
+- `aeda` is the provider-agnostic control-plane skill for autonomous department orchestration, capability discovery, consultation, delegation, and reconciliation
 - `aea` is the orchestration skill for epic decomposition and stateful delivery orchestration
 - `apa` is the orchestration skill for planning and phased delivery briefs
 - `aia` is the orchestration skill for implementation
@@ -441,6 +469,9 @@ Commands are Markdown snippets inserted when you type `/` and select a command.
 
 In this repo:
 
+- `/aeda-orchestrate` - autonomously orchestrate a feature or outcome through discovered department capabilities
+- `/aeda-resume` - reconstruct provider state and continue a department run safely
+- `/aeda-status` - inspect a department run without new delivery mutations
 - `/aea-intake` - validate and decompose an epic into ordered stories
 - `/aea-orchestrate` - continue an approved epic through APA, AIA, AVA, and AJA
 - `/aea-status` - inspect repo-local epic state
@@ -473,6 +504,7 @@ The parent Agent delegates work. Subagents do not chat to each other directly; o
 
 In this repo:
 
+- AEDA has no dedicated specialist family in v1; it discovers and convenes existing A*A tools and specialists by capability
 - AEA architecture specialists use `aea-*` handles
 - APA planning specialists use `apa-*` handles
 - AIA implementation specialists use `aia-*` handles
@@ -512,6 +544,32 @@ MCP is optional. You can still use the workflows against local files, diffs, or 
 
 `docs/epics/` and `docs/ara/` are generated repository state. They do not need to be copied in advance as static platform payload; they appear as the platform is used.
 `docs/epics/templates/` and `docs/memory/templates/` are shipped platform payload and should be present in a fresh drop of the A*A platform.
+
+---
+
+## Run your first department orchestration with AEDA
+
+Use AEDA when a feature or outcome should progress autonomously across planning, implementation, verification, testing, release, delivery, and specialist consultation.
+
+Example:
+
+`/aeda-orchestrate Deliver Feature X using the active provider as operational state. Discover and consult the capabilities needed, continue without routine approval pauses, and stop only for completion or a genuine human/manual blocker.`
+
+Resume an existing provider-backed run with:
+
+`/aeda-resume`
+
+Inspect it without new delivery mutations with:
+
+`/aeda-status`
+
+AEDA v1 defines provider-neutral doctrine and contracts. Linear direct mention is the initial activation test entry only. A future provider adapter may activate and persist a run, but provider-specific APIs and executable background scheduling are outside the v1 platform artifacts.
+
+AEDA bootstraps deterministic capability discovery from the [Capability Manifest and Discovery Protocol](../../.agents/skills/aeda/references/AEDA%20Capability%20Manifest%20and%20Discovery%20Protocol.md) and [Initial Capability Registry](../../.agents/skills/aeda/references/AEDA%20Initial%20Capability%20Registry.md). Its provider-neutral v1 data contracts are defined by the [Core Record Schemas](../../.agents/skills/aeda/references/AEDA%20Core%20Record%20Schemas.md), [Ownership and Mutation Boundaries](../../.agents/skills/aeda/references/AEDA%20Ownership%20and%20Mutation%20Boundaries.md), and [Provider Adapter Contract](../../.agents/skills/aeda/references/AEDA%20Provider%20Adapter%20Contract.md). The registry covers shipped A*A tools and specialist families and marks product-signal, portfolio-prioritization, release-management, and customer-outcome-validation gaps as unavailable.
+
+The [AEDA Conformance Pack](../../.agents/skills/aeda/references/AEDA%20Conformance%20Pack.md) supplies provider-neutral, machine-readable normative scenarios and an evidence report contract. Contract/static conformance can be evaluated in v1. Runtime-engine, provider-adapter, and department end-to-end profiles remain future and uncertified because v1 ships no executable engine or production adapter.
+
+AEDA remains opt-in. Ordinary AEA, APA, AIA, AVA, and other focused tasks should use their own doctrine without loading the full department context.
 
 ---
 
@@ -713,6 +771,8 @@ Example:
 
 ## Suggested delivery flow
 
+For autonomous department work, use **AEDA** as the outer control plane. AEDA discovers and delegates the capabilities below, forms consultations when needed, and reconciles provider-backed results without copying their doctrine.
+
 For significant implementation work, use the delivery workflows:
 
 1. Use **AEA** to validate and decompose broad epics into ordered stories.
@@ -727,6 +787,7 @@ For significant implementation work, use the delivery workflows:
 
 For smaller work, use only what is needed:
 
+- AEDA only for autonomous provider-backed feature/outcome delivery, capability discovery, or run reconciliation
 - AEA only for epic decomposition, epic status, or multi-story orchestration
 - APA only for planning or delivery decomposition
 - AIA only for straightforward implementation
@@ -835,7 +896,10 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 
 | Symptom | Things to check |
 |--------|------------------|
-| `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/acea`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| `/aeda`, `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/acea`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
+| A tool tries to solve every concern itself during department work | Confirm AEDA attached the Department Participation Contract and that capability discovery/consultation is enabled. |
+| AEDA loads for an ordinary standalone task | AEDA is opt-in; use the focused AEA, APA, AIA, AVA, or other tool without department context. |
+| AEDA repeats provider writes after retry or resume | Reconstruct provider state and reconcile the stable idempotency key before retrying. |
 | Epic decomposition starts with unclear scope | Use `/aea-intake`; AEA should ask clarifying questions until material ambiguity is resolved or accepted. |
 | Agent loses track of current story | Use `/aea-status` to inspect `/docs/epics/` state. |
 | Agent starts implementing before planning is clear | Use `/apa-plan` or `/apa-plan-staged` to produce a phased plan and first AIA-ready brief. |
@@ -887,6 +951,7 @@ When changing paths or invocation behaviour:
 
 Preferred ownership:
 
+- AEDA department-orchestration doctrine lives under `.agents/skills/aeda/`
 - AEA epic doctrine lives under `.agents/skills/aea/`
 - APA planning doctrine lives under `.agents/skills/apa/`
 - AIA implementation doctrine lives under `.agents/skills/aia/`
