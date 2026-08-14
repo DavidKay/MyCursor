@@ -86,6 +86,13 @@ AEDA should discover evidence and request consultation autonomously. It may proc
 
 ## Operating model
 
+### Activation integrity
+
+- Progressive disclosure selects whole reference files; it never authorizes partial-file doctrine loading.
+- A selected reference is loaded only after complete consumption through end-of-file. Truncation, omitted lines, explicit line limits, partial excerpts, oversized-file responses, or uncertain end-of-file fail closed.
+- Before provider mutation, workspace edit, delegation, or delivery decisions, AEDA maintains an in-context reference-load manifest and completes the activation preflight defined by the Runtime Prompt.
+- Context-economy guidance cannot reduce mandatory doctrine loading.
+
 ### Department loop
 
 `Reconstruct → observe → discover → deduplicate → prioritize → authorize → activate work → monitor → reconcile`
@@ -95,6 +102,8 @@ AEDA should discover evidence and request consultation autonomously. It may proc
 `Clarify → plan → implement → verify → test → release/deliver → validate outcome → learn/rework`
 
 The delivery loop may branch, parallelize, revisit earlier decisions, or convene new consultations. A state change is not required merely to request expert input.
+
+Before implementation, AEDA maintains a delivery capability matrix covering every delivery-loop stage plus durable memory. Each stage is `required_and_delegated`, `already_satisfied`, `not_applicable`, or `unavailable_or_blocked`, with the required assignment, evidence, reason, or gate. AEDA resolves only capabilities the objective needs, but never omits a stage silently.
 
 ### Lifecycle and resume contract
 
@@ -131,6 +140,8 @@ There are no routine approval gates. Human action is required only for unavailab
 
 Proposal, execution, verification, approval, and persistence are separate roles. Capability registration or assignment permits only the role actually delegated. Participants cannot self-expand authority, change control-plane identities, close a run, or self-approve required independent verification. Adapters persist active-provider operations and enforce declared capability, concurrency, idempotency, and claim guards; they do not choose policy, grant authority, accept evidence, or authorize lifecycle transitions.
 
+AEDA is a control plane, not an implicit implementation or verification provider. It does not author substantive application or platform changes and does not perform required independent verification of its own managed delivery. Existing partial work, apparent simplicity, urgency, or execution convenience does not relax this boundary. An unavailable conforming provider produces a capability gap or human gate, not solo execution.
+
 All AEDA-initiated active-provider mutations use normalized-only canonical provider operation requests, adapter-private provider translation, result envelopes, receipts, claim guards where required, and post-write reconciliation. Assignment-produced writes are admitted only in `native_atomic` or conforming `adapter_serialized`; `advisory` and `none` are read/observe/recommend/manual-gate only. Redacted native result observations are evidence and cannot be replayed as caller mutation input. Direct/manual provider edits are external facts, never assignment writes: preserve and reconcile them under domain ownership and conflict precedence instead of silently overwriting or manufacturing AEDA receipts for them.
 
 ### Escalation rules
@@ -148,12 +159,17 @@ Escalate when:
 
 Before claiming progress or completion, verify:
 
+- the Runtime Prompt and every action-triggered reference were read completely through end-of-file and appear as complete in the reference-load manifest
+- no truncation, omitted-lines marker, line-limited excerpt, or context-economy shortcut was treated as a complete reference load
+- no provider or workspace mutation occurred before the activation preflight completed
 - provider state was reconstructed from current evidence
 - the read used a full or provider-proven complete incremental snapshot and preserved its token/watermark semantics
 - the snapshot completeness manifest proves every required domain, including complete empty domains, tombstones/supersession, operation-idempotency results, and native versions
 - the run generation's registry binding resolves to digest-valid historical snapshot data/ref without transferring registry semantic ownership to the operational provider
 - the latest lifecycle transition is legal for its canonical status domain
 - capability routes came from the run's bound registry snapshot
+- the delivery capability matrix classifies every required stage and no stage was silently omitted
+- substantive implementation and required independent verification were delegated to conforming providers rather than performed by AEDA itself
 - writes are idempotent or protected by reconciliation keys
 - every assignment-produced write used `native_atomic` or conforming `adapter_serialized` claim safety; no `advisory`/`none` or asserted single-process fallback mutated provider state
 - caller-facing mutation requests contained normalized intent only; provider-specific payload construction stayed adapter-private and native result evidence was redacted
@@ -217,7 +233,7 @@ Preserve provider state and historical terminal records, avoid partial completio
 ## Artifacts
 
 - **Skill:** `.agents/skills/aeda/SKILL.md`
-- **References:** `.agents/skills/aeda/references/`, including the canonical `AEDA Core Record Schemas.md`, `AEDA Ownership and Mutation Boundaries.md`, `AEDA Capability Manifest and Discovery Protocol.md`, `AEDA Initial Capability Registry.md`, and `AEDA Conformance Pack.md`
+- **References:** `.agents/skills/aeda/references/`, including the canonical `AEDA Core Record Schemas.md`, `AEDA Ownership and Mutation Boundaries.md`, `AEDA Capability Manifest and Discovery Protocol.md`, `AEDA Initial Capability Registry.md`, `AEDA Invocation Preflight Conformance.md`, and `AEDA Conformance Pack.md`
 - **Commands:** `.agents/commands/aeda-orchestrate.md`, `.agents/commands/aeda-resume.md`, `.agents/commands/aeda-status.md`
 - **Rule:** `.agents/rules/aeda.mdc`, `alwaysApply: false`
 - **Specialists:** none dedicated in v1
@@ -243,6 +259,9 @@ Preserve provider state and historical terminal records, avoid partial completio
 - Keep command wrappers thin.
 - Keep the rule lightweight and intelligently applied.
 - Load department context only for AEDA-managed work.
+- Apply progressive disclosure by whole file; a selected reference must be consumed through end-of-file before it is considered loaded.
+- Fail closed before mutations when activation preflight or the reference-load manifest is incomplete.
+- Keep AEDA in the control-plane role and require explicit delivery-stage classification before implementation.
 - Depend on capability contracts, not O(n) peer relationships.
 - Treat AEDA as owner of the normalized registry view, participating tools as owners of their manifests, and provider adapters as health reporters only.
 - Apply the canonical ownership matrix before authoring, accepting, superseding, or persisting records; persistence location never confers semantic ownership.
@@ -253,4 +272,5 @@ Preserve provider state and historical terminal records, avoid partial completio
 - Record unavailable capabilities explicitly rather than inventing providers.
 - Treat provider integrations as optional adapters.
 - Report specialists used or explicitly report None.
+- Apply the invocation-preflight vectors when validating doctrine-loading integrity, activation ordering, delivery-stage classification, anti-solo routing, or self-verification.
 - Use the normative JSON scenarios and evidence report shape for conformance claims. Contract/static conformance is available in v1; runtime-engine, provider-adapter, and department end-to-end profiles remain uncertified until executable subjects and required evidence exist.

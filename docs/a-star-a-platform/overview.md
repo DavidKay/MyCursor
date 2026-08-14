@@ -66,10 +66,12 @@ Together they support a practical delivery loop:
 - built around a department discovery loop above an adaptive engineering delivery loop
 - provider-agnostic, with the active provider serving as the operational source of truth
 - autonomous within the requested goal and available authority, without routine approval pauses
+- fail-closed until its Runtime Prompt and action-triggered references have been read completely through end-of-file
 
 **AEDA is not:**
 
 - a replacement for AEA, APA, AIA, AVA, or other capability doctrine
+- an implementation or self-verification provider that may silently perform managed capability work itself
 - an always-on context payload for ordinary engineering tasks
 - an executable orchestration service or production provider adapter in v1
 - permission to perform unauthorized destructive, release, or deployment actions
@@ -461,7 +463,7 @@ In this repo:
 
 All these tools use `disable-model-invocation: true`, so they are not automatically injected into every ordinary chat. Invoke them explicitly with their slash command or use the related command wrapper.
 
-Doctrine lives in each skill's `references/` folder so it can be loaded progressively.
+Doctrine lives in each skill's `references/` folder so it can be selected progressively. Progressive disclosure is file-granular: once selected, a reference must be read completely through end-of-file. Truncation, omitted lines, explicit excerpts, and uncertain end-of-file remain incomplete loads.
 
 ### Commands
 
@@ -570,6 +572,8 @@ AEDA bootstraps deterministic capability discovery from the [Capability Manifest
 The [AEDA Conformance Pack](../../.agents/skills/aeda/references/AEDA%20Conformance%20Pack.md) supplies provider-neutral, machine-readable normative scenarios and an evidence report contract. Contract/static conformance can be evaluated in v1. Runtime-engine, provider-adapter, and department end-to-end profiles remain future and uncertified because v1 ships no executable engine or production adapter.
 
 AEDA remains opt-in. Ordinary AEA, APA, AIA, AVA, and other focused tasks should use their own doctrine without loading the full department context.
+
+Before any provider or workspace mutation, AEDA completes its activation preflight, records a reference-load manifest, and classifies every delivery stage in a capability matrix. Substantive implementation and required independent verification are delegated to conforming capability providers; missing providers create explicit gaps or gates rather than solo execution.
 
 ---
 
@@ -898,6 +902,8 @@ Poor memory is vague, bloated, speculative, or just a prose copy of the diff.
 |--------|------------------|
 | `/aeda`, `/aea`, `/apa`, `/aia`, `/ava`, `/arca`, `/ata`, `/aja`, `/ara`, `/acea`, `/aoa`, `/aca`, `/arra`, or `/asra` does not behave as expected | Skills use `disable-model-invocation: true`; invoke the skill explicitly or use the related command. |
 | A tool tries to solve every concern itself during department work | Confirm AEDA attached the Department Participation Contract and that capability discovery/consultation is enabled. |
+| AEDA acts after reading only a reference excerpt | Stop before mutations. Progressive disclosure selects whole files; continue reading by offset until end-of-file and complete the activation manifest. |
+| AEDA starts coding directly instead of delegating | Check the delivery capability matrix and current implementation assignment. AEDA is the control plane; unavailable implementation capability must become a gap or gate. |
 | AEDA loads for an ordinary standalone task | AEDA is opt-in; use the focused AEA, APA, AIA, AVA, or other tool without department context. |
 | AEDA repeats provider writes after retry or resume | Reconstruct provider state and reconcile the stable idempotency key before retrying. |
 | Epic decomposition starts with unclear scope | Use `/aea-intake`; AEA should ask clarifying questions until material ambiguity is resolved or accepted. |
@@ -945,6 +951,7 @@ When changing paths or invocation behaviour:
 - update the platform docs when adding or renaming workflows
 - keep `.agents/rules/*.mdc` lightweight
 - keep heavyweight behaviour in `.agents/skills/*/references/`
+- define progressive disclosure as whole-file selection and fail closed when a selected reference has not been read through end-of-file
 - keep subagent names consistent with their family convention
 - update `/docs/memory/` when the change is meaningful and AJA is installed
 - use AOA when adding future A*A tools so the contract, artifacts, docs, and memory stay aligned

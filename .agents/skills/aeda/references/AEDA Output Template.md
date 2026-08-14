@@ -24,9 +24,24 @@ Use this template for AEDA status and completed, suspended, blocked, failed, can
 - Run status: Active | Completed | Suspended | Blocked | Failed | Cancelled | Superseded
 - Closure disposition: None | Completed | Suspended | Blocked | Failed | Cancelled | Superseded
 
+## Activation integrity
+- Activation preflight: Complete | Incomplete
+- Complete references loaded:
+- Incomplete/truncated references:
+- First permitted mutation:
+
 ## Department status
 - Current department loop state:
 - Current delivery loop state:
+- Delivery capability matrix:
+  - Clarification:
+  - Planning:
+  - Implementation:
+  - Verification:
+  - Testing:
+  - Release/delivery:
+  - Outcome validation:
+  - Durable memory:
 - Work discovered:
 - Work active:
 - Work completed:
@@ -96,9 +111,15 @@ Identify the stable run, intrinsic mode, current generation, activation attempt,
 
 If the invocation forked because objective/provider/scope changed, report both run ids and the fork reason. If resume failed before safe reconstruction, report that the generation did not advance and no delivery side effect was authorized.
 
+### Activation integrity
+
+State whether the Runtime Prompt and every action-triggered reference were read completely through end-of-file. A line-limited excerpt, omitted-lines marker, truncation notice, oversized-file response, or uncertain end-of-file is incomplete. If activation is incomplete, report that no provider/workspace mutation or delivery decision was authorized.
+
 ### Department status
 
 Summarize meaningful work state, not every internal event. Distinguish non-terminal assignment checkpoints (`progress`, `partial`, `waiting`, `blocked`, `no_action`) from terminal handoffs (`completed`, `failed`, `cancelled`, `superseded`). Distinguish work that is blocked from work that is simply waiting for external change.
+
+For the delivery capability matrix, classify every stage as `required_and_delegated`, `already_satisfied`, `not_applicable`, or `unavailable_or_blocked`. Include the assignment, evidence, reason, or gate. Do not silently omit stages or imply that AEDA directly performed substantive implementation or required independent verification.
 
 ### Capability activity
 

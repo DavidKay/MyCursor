@@ -35,6 +35,7 @@ The contract is the source of truth for the first implementation pass. It should
 - **Approval gates:** moments where the agent must stop and ask before proceeding
 - **Escalation rules:** when to ask the user, invoke specialists, switch modes, recommend AVA, or defer
 - **Validation:** checks performed before claiming completion
+- **Reference-loading integrity:** whether selected references must be read completely through end-of-file and which actions fail closed until required doctrine is loaded
 
 ### Outputs
 
@@ -64,7 +65,8 @@ The contract is the source of truth for the first implementation pass. It should
 ### Conformance
 
 - **Naming:** skill, command, rule, reference, and specialist naming
-- **Progressive disclosure:** heavy doctrine belongs in references, not rules
+- **Progressive disclosure:** heavy doctrine belongs in references, not rules; progressive loading selects whole files and never authorizes partial-file reads
+- **Complete-reference loading:** a selected reference is not loaded until read through end-of-file; truncation, omitted lines, excerpts, line limits, or uncertain completion fail closed
 - **Rule application:** `.mdc` rules default to intelligent application through rich descriptions; always-on rules require an explicit ARA-style justification.
 - **Thin command wrappers:** commands point back to skill doctrine
 - **Optional dependencies:** integrations should not make unrelated tools mandatory unless explicitly intended
@@ -95,6 +97,7 @@ operating_model:
   approval_gates:
   escalation_rules:
   validation:
+  reference_loading_integrity:
 outputs:
   human_facing:
   machine_readable:
@@ -117,6 +120,7 @@ integrations:
 conformance:
   naming:
   progressive_disclosure:
+  complete_reference_loading:
   thin_commands:
   optional_dependencies:
   documentation:

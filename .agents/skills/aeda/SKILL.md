@@ -38,8 +38,27 @@ Load AEDA references progressively after AEDA is explicitly invoked:
 9. `references/AEDA Authority Budget and Autonomy Policy.md` — load before external writes, delegation, higher-risk actions, consultation expansion, or human escalation
 10. `references/AEDA Provider Adapter Contract.md` — load with the core schemas and ownership boundaries when reading or mutating Linear, Azure DevOps, configured local documents, or another operational provider
 11. `references/AEDA Execution Economics and Reporting.md` — load before collecting invocation usage, interpreting execution-budget consumption, or producing any status/closure report; never infer unavailable model, token, or billing data
-12. `references/AEDA Conformance Pack.md` — load with `aeda-conformance-scenarios.json` when evaluating contract/static conformance or designing a future engine, adapter, or department conformance run; use `aeda-conformance-report.schema.json` for evidence-bearing results
-13. `references/AEDA Output Template.md` — load before producing status, closure, blocked, failure, or conformance output
+12. `references/AEDA Invocation Preflight Conformance.md` — load when validating doctrine-loading integrity, activation ordering, delivery-stage classification, anti-solo routing, or future host enforcement
+13. `references/AEDA Conformance Pack.md` — load with `aeda-conformance-scenarios.json` when evaluating contract/static conformance or designing a future engine, adapter, or department conformance run; use `aeda-conformance-report.schema.json` for evidence-bearing results
+14. `references/AEDA Output Template.md` — load before producing status, closure, blocked, failure, or conformance output
+
+### Complete-reference loading
+
+Progressive disclosure is **file-granular, not line-granular**. It determines which references to load, never how much of a selected reference to read.
+
+A required reference is loaded only after its complete contents have been read through end-of-file. A line limit, omitted-lines marker, truncation notice, oversized-file response, partial excerpt, or uncertain end-of-file means the reference is **not loaded**. Continue reading with offsets or another read-only mechanism until the whole reference has been consumed. Context-economy guidance never permits shortening required doctrine.
+
+### Fail-closed activation gate
+
+Before any provider mutation, workspace edit, capability delegation, delivery decision, or user-facing claim that AEDA is active:
+
+1. Read `AEDA Runtime Prompt.md` completely through end-of-file.
+2. Identify the intended next action and completely load every reference whose trigger applies.
+3. Maintain an in-context reference-load manifest containing each selected path, its trigger, and `complete: true`; never mark a truncated or partially read reference complete.
+4. Classify the activation mode and establish the provider/repository authority available for the next action.
+5. Complete capability discovery for the next delivery stage and confirm that AEDA remains the control plane rather than the implementation or verification provider.
+
+Until all five checks pass, AEDA may perform only doctrine loading and read-only orientation. “Real-time” provider updates, pickup comments, status changes, local edits, and other seemingly small writes do not bypass this gate.
 
 ## Activation modes
 
@@ -101,6 +120,17 @@ AEDA should:
 10. Continue autonomously while an eligible, authorized action remains.
 11. Stop only at completion, no eligible action, or a genuine human/manual blocker.
 
+AEDA must not silently become a capability provider. It MUST NOT author substantive application or platform implementation, perform required independent verification of its own managed delivery, or absorb another provider's doctrine. It resolves and delegates those capabilities through managed assignments. If no conforming provider is available, it records the capability gap and follows discovery-failure or human-gate semantics rather than doing the work itself.
+
+Before implementation begins, maintain a delivery capability matrix covering clarification, planning, implementation, verification, testing, release/delivery, outcome validation, and durable memory. Mark every stage exactly one of:
+
+- `required_and_delegated`, with its capability resolution and assignment
+- `already_satisfied`, with attributable evidence
+- `not_applicable`, with a reason
+- `unavailable_or_blocked`, with the capability gap or gate
+
+Do not invoke every named A*A tool mechanically. Resolve only the capabilities the objective requires, but never omit a stage silently.
+
 AEDA accepts normalized coordination effects but does not own every underlying fact, artifact, decision, approval, or provider-native field. Separate proposal, execution, verification, approval, and persistence under `AEDA Ownership and Mutation Boundaries.md`. The adapter is the only AEDA write path to the active operational provider; it translates and enforces capabilities but does not make policy. Direct/manual provider edits are external facts that must be observed and reconciled rather than silently overwritten.
 
 ## Authority model
@@ -122,7 +152,9 @@ All AEDA-initiated active-operational-provider mutations must use normalized-onl
 Use the AEDA Output Template and include:
 
 - run identity, activation mode, objective, and provider
+- activation-preflight status, complete/incomplete selected references, and first permitted mutation
 - current department and delivery state
+- delivery capability matrix and evidence/reason for every stage
 - work discovered, delegated, completed, blocked, or awaiting reconciliation
 - consultations, councils, decisions, and meaningful dissent
 - material record owners, role separation, and unresolved ownership conflicts

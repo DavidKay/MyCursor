@@ -57,6 +57,8 @@ Current tool families:
 ## Key conventions
 
 - AEDA remains opt-in (`disable-model-invocation: true`, `alwaysApply: false`) so ordinary A*A tasks do not load department doctrine.
+- AEDA activation fails closed before provider/workspace mutation until the Runtime Prompt and every action-triggered reference have been read completely through end-of-file. Progressive disclosure selects whole files; truncation, omitted lines, excerpts, and uncertain end-of-file are incomplete loads.
+- AEDA maintains an in-context reference-load manifest and a delivery capability matrix. It delegates substantive implementation and required independent verification rather than silently acting as those providers.
 - AEDA-managed tools receive a compact Department Participation Contract and may request capabilities or consultation without hard-coded knowledge of concrete peers.
 - AEDA bootstraps a run-bound, immutable capability-registry snapshot deterministically from `.agents/skills/aeda/references/AEDA Initial Capability Registry.md`, explicit `aeda_capability_manifest` frontmatter, and valid runtime records. Collision and version precedence fail closed rather than depending on load order.
 - AEDA owns the normalized registry view; each tool or specialist family owns its manifest; provider adapters may report expiring health but cannot redefine capability, authority, ownership, or version precedence.
@@ -75,6 +77,7 @@ Current tool families:
 - Skill names use lowercase ids such as `aeda`, `aea`, `apa`, `aia`, `ava`, `arca`, `ata`, `aja`, `ara`, `acea`, `aoa`, `aca`, `arra`, and `asra`.
 - Platform skills use `disable-model-invocation: true` so doctrine loads intentionally.
 - Heavy doctrine lives under each skill's `references/` folder.
+- A*A progressive disclosure is file-granular: select references proportionally, but completely load every selected file. Context economy never replaces required canonical doctrine with an excerpt.
 - Command wrappers stay thin and point back to skill doctrine and selected references.
 - A*A `.mdc` rules default to intelligent application: `alwaysApply: false`, rich `description`, and no `globs:` unless path scoping is required.
 - ARA and ACEA are the always-on rule exceptions: ARA because agents must read `docs/ara/remembrance-store.md` before substantive workspace work; ACEA because lean communication/context-economy guidance must apply without an explicit invoke.
@@ -100,7 +103,7 @@ Current tool families:
 
 ## Known constraints
 
-AEDA v1 is doctrine and contracts only. Its capability registry, schemas, atomic operation contracts, and conformance vectors are specifications, not executable services. This repository ships no orchestration engine, provider adapter, scheduler, permanent background worker, scheduled customer/backlog discovery, cross-provider state store, or runtime certification.
+AEDA v1 is doctrine and contracts only. Its capability registry, schemas, atomic operation contracts, and conformance vectors are specifications, not executable services. This repository ships no orchestration engine, provider adapter, scheduler, permanent background worker, scheduled customer/backlog discovery, cross-provider state store, mutation-admission hook, or runtime certification. Prompt-level activation gates reduce risk but cannot guarantee tool admission without future executable host enforcement.
 
 The typed conformance pack contains 81 unique canonical scenarios across four profiles: the prior 76 plus five execution-economics scenarios covering usage records, exact observed model grouping, unavailable telemetry, parallel timing, retries, and mandatory zero-delegation reporting. It maps resolved findings `AVA-F-AEDA-001` through `AVA-F-AEDA-006` plus economics finding `AEDA-F-AEDA-007`. Contract/static pack structure can be validated, but fixture/schema validity is not implementation certification. The repository claims no runtime execution, billing telemetry, or certification; `runtime-engine-v1`, `provider-adapter-v1`, and `department-end-to-end-v1` remain future and uncertified because their executable/provider-backed subjects and evidence do not exist here.
 
@@ -118,12 +121,13 @@ ARA's periodic review is workflow-driven rather than a background scheduler in v
 
 ## Known risks
 
-Platform drift remains a risk: new tools can become inconsistent if agents bypass AOA, duplicate doctrine in commands or rules, omit memory updates, or create unclear integrations.
+Platform drift remains a risk: new tools can become inconsistent if agents bypass AOA, duplicate doctrine in commands or rules, partially read selected references, omit memory updates, or create unclear integrations.
 
 AEDA introduces additional risks if future implementations centralize all tool doctrine, hard-code peer relationships, let the registry drift from shipped artifacts, resolve ownership collisions by load order, weaken complete reconstruction, split atomic claim/lifecycle operations, accept caller-controlled native payloads, treat provider writes as exactly-once, fabricate unavailable model/token/cost values, conflate cumulative execution with wall-clock time, or confuse autonomous progression with unlimited authority. Preserve typed capability discovery, deterministic snapshots, fenced/idempotent mutation, provider transparency, immutable detailed usage evidence, domain ownership, and bounded authority.
 
 ## Recent significant changes
 
+- `docs/memory/changes/2026-08/2026-08-14-harden-aeda-activation-and-delegation.md`
 - `docs/memory/changes/2026-08/2026-08-13-bootstrap-aeda-capability-registry.md`
 - `docs/memory/changes/2026-08/2026-08-13-add-aeda-department-orchestration.md`
 - `docs/memory/changes/2026-05/2026-05-12-add-aoa-tool-onboarding.md`

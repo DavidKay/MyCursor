@@ -20,7 +20,10 @@ Record any intentional deviations in the final response.
 - Master or contract reference defines mission, scope, non-goals, and operating principles.
 - Output template or equivalent defines human-facing response shape.
 - Selection, scoring, validation, or specialist references exist when the tool needs them.
-- Reference files are loaded progressively and are named consistently with the tool acronym.
+- Reference files are selected progressively and are named consistently with the tool acronym.
+- The skill defines progressive disclosure as file-granular: every selected reference is read completely through end-of-file.
+- Truncation, omitted lines, line limits, excerpts, oversized-file responses, and uncertain end-of-file are explicitly treated as incomplete loads.
+- Mutation-capable tools fail closed before provider/workspace writes when required doctrine or their reference-load manifest is incomplete.
 
 ## Commands
 
@@ -29,6 +32,7 @@ Record any intentional deviations in the final response.
 - Commands point to the skill and relevant references.
 - Commands do not duplicate full doctrine unnecessarily.
 - Commands state what context to ask for when scope is unclear.
+- Commands state that selected references must be read completely through end-of-file before action.
 
 ## Rules
 

@@ -68,6 +68,7 @@ The platform provides complementary delivery, department-orchestration, and supp
 - Treat `docs/epics/templates/` and `docs/memory/templates/` as shipped platform payload.
 - Prefer the workflow that matches the problem instead of jumping directly to implementation.
 - Keep AEDA opt-in for department-level work; ordinary AEA, APA, AIA, AVA, and other focused tasks should not load full department doctrine.
+- Apply progressive disclosure by whole file: select only relevant references, then read each selected reference completely through end-of-file. Truncated or excerpted output is not a completed load.
 - Update project memory in `docs/memory/` when the change is meaningful enough to matter to future agents.
 
 ## Next places to read

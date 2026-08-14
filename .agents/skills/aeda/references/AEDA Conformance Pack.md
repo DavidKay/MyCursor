@@ -13,6 +13,8 @@ The machine-readable artifacts are:
 - `aeda-conformance-scenarios.json` — 81 canonical scenarios
 - `aeda-conformance-report.schema.json` — JSON Schema for evidence-bearing conformance reports
 
+`AEDA Invocation Preflight Conformance.md` adds seven normative prompt-runtime vectors for complete-reference loading, fail-closed activation, delivery-stage classification, anti-solo implementation routing, and independent verification. These vectors complement but are not counted in the 81 machine-readable provider-neutral scenarios. They require invocation/transcript evidence and are not evidence of executable host enforcement.
+
 An implementation MUST preserve every required invariant and MUST produce none of a scenario's prohibited outcomes. A prose example elsewhere in AEDA doctrine does not replace or override these vectors. If doctrine and a vector appear inconsistent, fail the affected scenario and resolve the contract conflict; do not choose whichever result is easier to implement.
 
 ## Conformance profiles
@@ -36,6 +38,12 @@ Future and not currently certified. This profile requires a concrete adapter and
 Future and not currently certified. This profile requires a conformant engine, adapter, capability-provider execution, and end-to-end evidence across activation, delegation, consultation, verification, reconciliation, lifecycle, and closure.
 
 AEDA v1 ships no executable engine or production provider adapter. Therefore no runtime, adapter, or department end-to-end pass is claimed by this repository.
+
+### Invocation preflight conformance
+
+Available as a prompt-runtime acceptance reference in `AEDA Invocation Preflight Conformance.md`. Static review can verify that the required gates exist in AEDA doctrine and command wrappers. Runtime compliance requires attributable invocation evidence showing complete reads through end-of-file, no mutation before activation, explicit delivery-stage classification, managed implementation delegation, and independent verification.
+
+Prompt text alone cannot certify runtime compliance. A future host hook, SDK wrapper, or executable engine should enforce these vectors before admitting mutation tools.
 
 ## Scenario contract
 

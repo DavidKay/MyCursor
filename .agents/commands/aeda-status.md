@@ -11,9 +11,12 @@ Inspect an **AEDA (Autonomous Engineering Department Army)** run without perform
 Use the **project skill `aeda`** and apply:
 
 - @.agents/skills/aeda/SKILL.md
+- @.agents/skills/aeda/references/AEDA Runtime Prompt.md
 - @.agents/skills/aeda/references/AEDA Work State and Event Model.md
 - @.agents/skills/aeda/references/AEDA Provider Adapter Contract.md
 - @.agents/skills/aeda/references/AEDA Output Template.md
+
+Read every selected reference completely through end-of-file. Truncated output, omitted lines, line-limited excerpts, and uncertain end-of-file are incomplete loads. Complete the read-only AEDA activation preflight and reference-load manifest before reporting status.
 
 ## Task
 

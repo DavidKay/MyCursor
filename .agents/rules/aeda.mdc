@@ -19,7 +19,7 @@ AEDA is a Cursor Agent Skill at `.agents/skills/aeda/`. It acts as the departmen
 
 AEDA uses `disable-model-invocation: true`, so its full department rules are not loaded for ordinary day-to-day tasks.
 
-Keep this rule lightweight. Load the Department Participation Contract only for AEDA-aware or AEDA-managed work, and discover detailed capability/provider references progressively.
+Keep this rule lightweight. Load the Department Participation Contract only for AEDA-aware or AEDA-managed work, and discover detailed capability/provider references progressively. Progressive disclosure selects whole files: once selected, a reference must be read completely through end-of-file before AEDA performs any provider or workspace mutation.
 
 Do not use AEDA when one focused A*A tool can complete the request independently. Use AEA for epic decomposition, APA for planning, AIA for implementation, AVA for verification, ARCA for investigation, ATA for test assurance, and AJA for memory.
 

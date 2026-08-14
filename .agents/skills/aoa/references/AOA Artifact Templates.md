@@ -40,6 +40,10 @@ Load these reference files from this skill when [ACRONYM] is explicitly invoked:
 3. `references/[ACRONYM] Output Template.md` — [human-facing output contract]
 4. `references/[ACRONYM] Conformance Checklist.md` — [validation expectations, if this tool needs a custom checklist]
 
+Progressive disclosure is file-granular. Once selected, a reference is loaded only after it has been read completely through end-of-file. Truncation, omitted lines, explicit line limits, partial excerpts, oversized-file responses, or uncertain end-of-file are incomplete loads. Continue reading before acting; context-economy guidance does not shorten required doctrine.
+
+[For mutation-capable tools: define a fail-closed activation gate that permits only doctrine loading and read-only orientation until required references are complete.]
+
 ## When to use [ACRONYM]
 
 Use [ACRONYM] when the user asks to:
@@ -87,6 +91,10 @@ Path: `.cursor/skills/[tool-id]/references/[ACRONYM] Runtime Prompt.md`
 ```markdown
 # [ACRONYM] Runtime Prompt
 
+## Activation preflight
+
+[Define which references must be read completely through end-of-file before action. State that partial or truncated reads are incomplete and identify which provider/workspace mutations fail closed.]
+
 ## Phase 1 — Orientation
 
 [Instructions.]
@@ -128,7 +136,7 @@ Use the **project skill `[tool-id]`** and apply the workflow from:
 - @.cursor/skills/[tool-id]/SKILL.md
 - @.cursor/skills/[tool-id]/references/[ACRONYM] Runtime Prompt.md
 
-Load `[ACRONYM] Tool Contract.md`, `[ACRONYM] Rubric.md`, `[ACRONYM] Output Template.md`, or equivalent references only after the user has named the required target and the selected scope tier requires them.
+Select `[ACRONYM] Tool Contract.md`, `[ACRONYM] Rubric.md`, `[ACRONYM] Output Template.md`, or equivalent references only after the user has named the required target and the selected scope tier requires them. Read every selected reference completely through end-of-file; truncated or partial output is not a completed load.
 
 ## Task
 
@@ -137,7 +145,7 @@ Load `[ACRONYM] Tool Contract.md`, `[ACRONYM] Rubric.md`, `[ACRONYM] Output Temp
 ## Execution
 
 1. [Step.]
-2. Preserve A*A platform conventions: opt-in skill loading, progressive references, thin command wrappers, intelligently applied lightweight rules (`alwaysApply: false` by default, with ARA-style exceptions only when justified), explicit integrations, and AJA memory when required.
+2. Preserve A*A platform conventions: opt-in skill loading, whole-file progressive references, fail-closed activation for mutation-capable tools, thin command wrappers, intelligently applied lightweight rules (`alwaysApply: false` by default, with ARA-style exceptions only when justified), explicit integrations, and AJA memory when required.
 3. Report conformance status, intentional deviations, and follow-up work.
 
 If scope is unclear, ask [clarifying context].
@@ -230,7 +238,7 @@ Use this shape when a new tool changes platform behaviour or future-agent guidan
 ```markdown
 ## Behaviour notes
 
-[ACRONYM] [creates/verifies/analyzes/etc.] [platform behaviour]. It follows A*A conventions for opt-in skill loading, progressive references, thin commands, intelligently applied lightweight rules, explicit tool integrations, conformance reporting, and AJA memory when required.
+[ACRONYM] [creates/verifies/analyzes/etc.] [platform behaviour]. It follows A*A conventions for opt-in skill loading, whole-file progressive references, fail-closed activation where mutations are possible, thin commands, intelligently applied lightweight rules, explicit tool integrations, conformance reporting, and AJA memory when required.
 
 ## Design notes
 
