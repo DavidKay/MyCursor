@@ -1,26 +1,25 @@
 ---
 description: >-
   Apply for AEDA (Autonomous Engineering Department Army) when the user invokes
-  /aeda, /aeda-orchestrate, /aeda-resume, or /aeda-status; mentions AEDA;
-  requests autonomous department-level feature or outcome delivery; asks agents
-  to discover capabilities, form temporary councils, delegate asynchronously,
-  reconcile provider-backed work, resume an existing department run, or
-  coordinate AEA, APA, AIA, AVA, testing, release, and delivery without routine
-  approval pauses. Do not trigger AEDA for ordinary standalone planning,
-  implementation, verification, investigation, or memory work.
+  /aeda, /aeda-orchestrate, /aeda-resume, or /aeda-status; requests autonomous
+  department-level feature or outcome delivery; or asks agents to discover
+  capabilities, consult specialists, delegate bounded work, reconcile handoffs,
+  and continue without routine approval pauses.
 alwaysApply: false
 ---
 
 # AEDA (Autonomous Engineering Department Army)
 
-For **autonomous department orchestration**, **feature or outcome delivery**, **capability discovery**, **dynamic consultation**, or **provider-backed run reconciliation**, use the **`/aeda`** skill, **`/aeda-orchestrate`**, **`/aeda-resume`**, or **`/aeda-status`** so AEDA doctrine loads intentionally.
+Use AEDA for department orchestration across several engineering capabilities.
 
-AEDA is a Cursor Agent Skill at `.agents/skills/aeda/`. It acts as the department control plane and delegates bounded capability work to AEA, APA, AIA, AVA, and other relevant tools without copying their doctrine.
+AEDA consults, decides, delegates, records useful context, reconciles handoffs,
+and continues toward the objective. It delegates substantive implementation and
+required independent verification to the appropriate tools or agents.
 
-AEDA uses `disable-model-invocation: true`, so its full department rules are not loaded for ordinary day-to-day tasks.
+Use the AEDA communication templates for concise, human-readable consultation,
+delegation, progress, handoff, and human-action records.
 
-Keep this rule lightweight. Load the Department Participation Contract only for AEDA-aware or AEDA-managed work, and discover detailed capability/provider references progressively. Progressive disclosure selects whole files: once selected, a reference must be read completely through end-of-file before AEDA performs any provider or workspace mutation.
+Do not use AEDA when one focused tool can complete the request independently.
 
-Do not use AEDA when one focused A*A tool can complete the request independently. Use AEA for epic decomposition, APA for planning, AIA for implementation, AVA for verification, ARCA for investigation, ATA for test assurance, and AJA for memory.
-
-If AJA is installed, meaningful AEDA platform changes or AEDA-managed repository implementation should update project memory under `/docs/memory/`.
+If AJA is installed, meaningful AEDA-managed repository implementation should
+update project memory under `/docs/memory/`.

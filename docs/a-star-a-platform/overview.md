@@ -61,19 +61,16 @@ Together they support a practical delivery loop:
 
 **AEDA is:**
 
-- an opt-in department control plane for provider-backed autonomous feature and outcome delivery
-- able to discover capabilities, form bounded consultations, delegate work, and reconcile asynchronous evidence
-- built around a department discovery loop above an adaptive engineering delivery loop
-- provider-agnostic, with the active provider serving as the operational source of truth
+- an opt-in orchestrator for autonomous feature and outcome delivery
+- able to discover capabilities, form bounded consultations, delegate work, and reconcile handoffs
+- able to record concise context wherever the work is being coordinated
 - autonomous within the requested goal and available authority, without routine approval pauses
-- fail-closed until its Runtime Prompt and action-triggered references have been read completely through end-of-file
 
 **AEDA is not:**
 
 - a replacement for AEA, APA, AIA, AVA, or other capability doctrine
 - an implementation or self-verification provider that may silently perform managed capability work itself
 - an always-on context payload for ordinary engineering tasks
-- an executable orchestration service or production provider adapter in v1
 - permission to perform unauthorized destructive, release, or deployment actions
 
 Use AEDA when the question is:
@@ -506,7 +503,7 @@ The parent Agent delegates work. Subagents do not chat to each other directly; o
 
 In this repo:
 
-- AEDA has no dedicated specialist family in v1; it discovers and convenes existing A*A tools and specialists by capability
+- AEDA has no dedicated specialist family; it discovers and convenes existing A*A tools and specialists by capability
 - AEA architecture specialists use `aea-*` handles
 - APA planning specialists use `apa-*` handles
 - AIA implementation specialists use `aia-*` handles
@@ -555,25 +552,21 @@ Use AEDA when a feature or outcome should progress autonomously across planning,
 
 Example:
 
-`/aeda-orchestrate Deliver Feature X using the active provider as operational state. Discover and consult the capabilities needed, continue without routine approval pauses, and stop only for completion or a genuine human/manual blocker.`
+`/aeda-orchestrate Deliver Feature X. Discover and consult the capabilities needed, delegate bounded work, record useful handoffs, continue without routine approval pauses, and stop only for completion or a genuine human blocker.`
 
-Resume an existing provider-backed run with:
+Resume an existing run from its recorded context with:
 
 `/aeda-resume`
 
-Inspect it without new delivery mutations with:
+Inspect it without starting new work with:
 
 `/aeda-status`
 
-AEDA v1 defines provider-neutral doctrine and contracts. Linear direct mention is the initial activation test entry only. A future provider adapter may activate and persist a run, but provider-specific APIs and executable background scheduling are outside the v1 platform artifacts.
-
-AEDA bootstraps deterministic capability discovery from the [Capability Manifest and Discovery Protocol](../../.agents/skills/aeda/references/AEDA%20Capability%20Manifest%20and%20Discovery%20Protocol.md) and [Initial Capability Registry](../../.agents/skills/aeda/references/AEDA%20Initial%20Capability%20Registry.md). Its provider-neutral v1 data contracts are defined by the [Core Record Schemas](../../.agents/skills/aeda/references/AEDA%20Core%20Record%20Schemas.md), [Ownership and Mutation Boundaries](../../.agents/skills/aeda/references/AEDA%20Ownership%20and%20Mutation%20Boundaries.md), and [Provider Adapter Contract](../../.agents/skills/aeda/references/AEDA%20Provider%20Adapter%20Contract.md). The registry covers shipped A*A tools and specialist families and marks product-signal, portfolio-prioritization, release-management, and customer-outcome-validation gaps as unavailable.
-
-The [AEDA Conformance Pack](../../.agents/skills/aeda/references/AEDA%20Conformance%20Pack.md) supplies provider-neutral, machine-readable normative scenarios and an evidence report contract. Contract/static conformance can be evaluated in v1. Runtime-engine, provider-adapter, and department end-to-end profiles remain future and uncertified because v1 ships no executable engine or production adapter.
+AEDA discovers capabilities using the [Capability Manifest and Discovery Protocol](../../.agents/skills/aeda/references/AEDA%20Capability%20Manifest%20and%20Discovery%20Protocol.md) and [Initial Capability Registry](../../.agents/skills/aeda/references/AEDA%20Initial%20Capability%20Registry.md). It records consultations, delegations, progress, handoffs, and human requests using the [Communication Templates](../../.agents/skills/aeda/references/AEDA%20Communication%20Templates.md).
 
 AEDA remains opt-in. Ordinary AEA, APA, AIA, AVA, and other focused tasks should use their own doctrine without loading the full department context.
 
-Before any provider or workspace mutation, AEDA completes its activation preflight, records a reference-load manifest, and classifies every delivery stage in a capability matrix. Substantive implementation and required independent verification are delegated to conforming capability providers; missing providers create explicit gaps or gates rather than solo execution.
+AEDA delegates substantive implementation and required independent verification to the appropriate tools or agents. It asks for human action only when a genuine authority, policy, destructive-action, high-impact decision, credential, or manual-environment blocker exists.
 
 ---
 
