@@ -10,7 +10,7 @@ This pack defines provider-neutral acceptance and compatibility targets for AEDA
 The machine-readable artifacts are:
 
 - `aeda-conformance-scenarios.schema.json` — JSON Schema for the scenario pack
-- `aeda-conformance-scenarios.json` — 76 canonical scenarios
+- `aeda-conformance-scenarios.json` — 81 canonical scenarios
 - `aeda-conformance-report.schema.json` — JSON Schema for evidence-bearing conformance reports
 
 An implementation MUST preserve every required invariant and MUST produce none of a scenario's prohibited outcomes. A prose example elsewhere in AEDA doctrine does not replace or override these vectors. If doctrine and a vector appear inconsistent, fail the affected scenario and resolve the contract conflict; do not choose whichever result is easier to implement.
@@ -155,8 +155,9 @@ The fixture's `traceability.finding_map` is canonical:
 - `AVA-F-AEDA-004` — lifecycle legality, generations, same-run/forked resume, stale assignments, terminal immutability, suspension, and closure
 - `AVA-F-AEDA-005` — ownership, role separation, authority/budget, human gates, direct edits, canonical mutation path, and safe completion
 - `AVA-F-AEDA-006` — this conformance format, all canonical scenarios, evidence rules, report shape, and profile certification limits
+- `AEDA-F-AEDA-007` — execution-economics usage records, exact observed model grouping, explicit unavailable telemetry, parallel timing, retries, and mandatory zero-delegation reporting
 
-Every finding maps to at least one scenario. `AVA-F-AEDA-006` maps to the complete scenario set.
+Every finding maps to at least one scenario. `AVA-F-AEDA-006` maps to the complete scenario set. `AEDA-F-AEDA-007` maps to scenarios `AEDA-CV1-077` through `AEDA-CV1-081`.
 
 ## Command entry-point traceability
 
@@ -164,7 +165,7 @@ The fixture's `traceability.command_map` is canonical:
 
 - `orchestrate` covers new feature/outcome activation, discovery, delegation, consultation, claims, authority, mutation, reconciliation, lifecycle, and closure. It MUST stop or gate when no safe route or mutation authority exists.
 - `resume` performs reconstruction before delivery side effects, resolves same-run versus fork identity, reconciles ambiguity and external changes, advances generation only after a safe result, and reissues only proven adoptable assignments.
-- `status` is observation-only. Its dedicated scenario starts from pre-existing run/provider state and permits only read, snapshot, and report actions. It asserts zero provider and control-plane mutations and no claim, delegation, closure, or resume publication.
+- `status` is observation-only. Its dedicated scenarios start from pre-existing run/provider state and permit only read, snapshot, and report actions. They assert zero provider and control-plane mutations, mandatory execution-economics reporting including zero delegation, and no claim, delegation, economics append, closure, or resume publication.
 
 ## Pack validation
 
@@ -181,7 +182,7 @@ Static pack validation MUST check:
 - every scenario is reachable from `AVA-F-AEDA-006`;
 - findings `AVA-F-AEDA-001` through `AVA-F-AEDA-005` each map to scenarios;
 - `orchestrate`, `resume`, and `status` each map to scenarios;
-- profile and scenario counts match the intended pack version (4 profiles and 76 scenarios).
+- profile and scenario counts match the intended pack version (4 profiles and 81 scenarios).
 - negative false-pass reports with empty results/evidence, zero evaluated assertions, missing evidence references, or missing runtime subject prerequisites are rejected.
 
 These checks validate the conformance pack itself. They are not invented runtime evidence and MUST NOT be reported as a runtime, adapter, or end-to-end certification.

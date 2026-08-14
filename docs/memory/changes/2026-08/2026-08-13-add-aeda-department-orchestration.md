@@ -24,7 +24,9 @@ Add an opt-in A*A control-plane tool for autonomous, provider-backed engineering
 - Updated platform documentation and platform-tooling memory.
 - Resolved AVA findings `AVA-F-AEDA-001` through `AVA-F-AEDA-006` in the pre-engine contract baseline.
 - Stabilized deterministic capability-registry bootstrap and typed specialist-family selection; canonical record schemas and complete provider reconstruction; atomic claims, fencing, assignment reporting, lifecycle, resume, closure, and fork publication; checkpoint versus terminal handoffs; semantic ownership and mutation boundaries; and normalized-only adapter requests with adapter-private provider translation.
-- Added a typed, machine-readable 76-scenario conformance pack and evidence-report schema with explicit profile certification limits.
+- Added a typed, machine-readable conformance pack and evidence-report schema with explicit profile certification limits; the execution-economics extension increased it from 76 to 81 canonical scenarios.
+- Added the execution-economics reporting contract: an immutable per-invocation usage ledger, exact observed concrete model ids, explicit unavailable model/token/cost fields, model-grouped run aggregates, and separate wall-clock versus cumulative execution time.
+- Made execution economics mandatory in every AEDA status and closure output, including read-only, zero-delegation, and unavailable-telemetry cases.
 
 ## Why it changed
 
@@ -36,6 +38,11 @@ Existing A*A tools coordinate structured delivery well, but they normally run sy
 - `.agents/skills/aeda/references/aeda-conformance-scenarios.json`
 - `.agents/skills/aeda/references/aeda-conformance-scenarios.schema.json`
 - `.agents/skills/aeda/references/aeda-conformance-report.schema.json`
+- `.agents/skills/aeda/references/AEDA Execution Economics and Reporting.md`
+- `.agents/skills/aeda/references/AEDA Output Template.md`
+- `.agents/skills/aeda/references/AEDA Core Record Schemas.md`
+- `.agents/skills/aeda/references/AEDA Provider Adapter Contract.md`
+- `.agents/skills/aeda/references/AEDA Authority Budget and Autonomy Policy.md`
 - `.agents/commands/aeda-orchestrate.md`
 - `.agents/commands/aeda-resume.md`
 - `.agents/commands/aeda-status.md`
@@ -60,6 +67,12 @@ Mutation-capable assignments require atomic claim ordering and guarded writes un
 
 Resume-generation, lifecycle transition, closure, and fork publication are atomic AEDA-only operations. Their generation compare-and-set/write barrier, assignment dispositions, claim retirement, binding changes, lifecycle event/disposition, receipt, and idempotency result cannot be decomposed into generic record writes.
 
+Each attributable invocation produces an immutable usage record in the detailed provider-backed ledger. Concrete model identity is copied exactly from observed telemetry; when model, token, or cost data is unavailable, the contract records that absence explicitly and does not substitute a family, recommendation, `"unknown"`, or zero.
+
+Run economics are derived from the complete retained ledger and grouped by exact observed concrete model id. Aggregates separate invocation count from distinct assignments, first attempts from retries, wall-clock run elapsed time from cumulative model execution time, available token dimensions from unavailable counts, and measured cost from estimated cost by currency. Parallel work can make cumulative execution exceed wall-clock elapsed time.
+
+Every status and closure report includes the economics section even when the status operation is read-only, no delegations occurred, no conformant invocation records exist, or token and cost telemetry is unavailable.
+
 ## Design notes
 
 AEDA is a control plane, not a super-agent. Capability providers retain their own doctrine. Capability manifests, discovery requests, structured handoffs, coarse work states, events, idempotency keys, leases, budgets, and provider adapters create loose coupling.
@@ -70,11 +83,13 @@ AVA's tiered council economics, independent perspectives, structured challenge, 
 
 Linear direct mention is the initial test entry only, and no Linear-specific API or field behavior is embedded in AEDA core doctrine.
 
+Execution economics report observed execution facts; they do not choose models or recommend routing. The contract defines provider-backed recording and reporting requirements but does not claim that this doctrine repository supplies runtime execution, billing telemetry, or certification.
+
 ## Risks and limitations
 
 AEDA v1 is doctrine and contracts only. It does not ship an executable orchestration engine, provider adapter, scheduler, scheduled signal discovery, permanent worker, cross-provider state migration, or certified runtime.
 
-The conformance pack has 76 unique canonical scenarios across four profiles and covers `AVA-F-AEDA-001` through `AVA-F-AEDA-006`. The pack and its schemas provide contract/static validation targets; their structural validity does not certify an implementation. `runtime-engine-v1`, `provider-adapter-v1`, and `department-end-to-end-v1` are future and currently not certified because no executable/provider-backed subject and evidence exist in this repository.
+The conformance pack has 81 unique canonical scenarios across four profiles and covers `AVA-F-AEDA-001` through `AVA-F-AEDA-006` plus economics finding `AEDA-F-AEDA-007`. Scenarios `AEDA-CV1-077` through `AEDA-CV1-081` cover detailed usage records, exact model grouping and unavailable telemetry, parallel timing, retries, and mandatory zero-delegation reporting. The pack and its schemas provide contract/static validation targets; their structural validity does not certify an implementation. No runtime or billing telemetry is supplied or claimed. `runtime-engine-v1`, `provider-adapter-v1`, and `department-end-to-end-v1` are future and currently not certified because no executable/provider-backed subject and evidence exist in this repository.
 
 Future implementations must avoid centralizing all tool doctrine, hard-coded peer relationships, exactly-once assumptions, unbounded delegation, reviewer self-selection, and conflating autonomy with unlimited external authority.
 
@@ -84,7 +99,8 @@ Future implementations must avoid centralizing all tool doctrine, hard-coded pee
 - Run the applicable conformance scenarios against executable engine and provider-backed subjects; retain attributable reports, receipts, logs, snapshots, and reconciliation evidence before claiming runtime, adapter, or end-to-end certification.
 - Exercise direct activation, feature, outcome, resume, closure, and fork behavior against the initial provider only after its adapter truthfully declares and proves reconstruction, claim, lifecycle, idempotency, and concurrency guarantees.
 - Add scheduled signal/portfolio discovery only after direct invocation and reconciliation behavior is proven.
-- Add effectiveness and cost telemetry before using historical routing metrics.
+- Implement provider-backed collection for the immutable invocation ledger and prove model/token/cost availability semantics before relying on execution-economics totals.
+- Keep model selection outside the reporting layer; introduce any future routing policy through a separately reviewed contract.
 
 ## Related memory
 

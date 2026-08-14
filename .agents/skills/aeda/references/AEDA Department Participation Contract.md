@@ -111,6 +111,8 @@ An AEDA-managed tool must:
 22. Treat adapter persistence as transport success only. A receipt proves the named effect; it does not approve a decision, evidence, verification, work completion, or run closure.
 23. Return canonical ids for any requested human gate, but never author its approval. A gate resolution must be a separate first-class record from the authorized human/policy/system owner with exact authority and evidence.
 24. On a lifecycle quiescence request or any `stale_generation`/`run_not_active` result, stop admitting new writes immediately and report every in-flight operation/idempotency key. Do not publish a handoff, release a claim, or retry after closure unless a current active-generation envelope is issued.
+25. For each invocation, return the exact concrete model identifier, start/end/duration, terminal outcome, retry relation, and only the token/cost telemetry actually exposed by the host or capability provider. Mark missing values unavailable; never infer them or imply that Cursor exposes billing/token telemetry.
+26. Reference every corresponding immutable `invocation_usage` record from the checkpoint or terminal handoff. Usage telemetry reports execution facts only and MUST NOT select, recommend, escalate, or automatically route a model.
 
 ## Consultation behavior
 
@@ -153,6 +155,7 @@ checkpoint_report:
   remaining_scope: []
   evidence_refs: []
   artifact_refs: []
+  invocation_usage_refs: []
   mutation_receipt_refs: []
   blockers: []
   resume_condition:
@@ -181,6 +184,7 @@ handoff:
   decision_refs: []
   assumption_refs: []
   consultation_refs: []
+  invocation_usage_refs: []
   mutation_receipt_refs: []
   newly_discovered_work_ids: []
   residual_risks: []
@@ -199,6 +203,7 @@ Reporting invariants:
 - One assignment produces exactly one terminal handoff whose disposition exactly matches `completed`, `failed`, `cancelled`, or `superseded` assignment status. A retry reconciles to that handoff rather than publishing a competing terminal result.
 - Checkpoints and handoffs are persisted through `assignment.report_checkpoint` and `assignment.close` (or an atomic run lifecycle operation), returned by `record.get/list`, and included in every complete provider snapshot for the run; an assignment projection or event naming a missing report makes reconstruction incomplete.
 - Every external mutation MUST have a referenced mutation receipt. An ambiguous operation is reported as a blocker or residual risk with reconciliation evidence, never as a completed mutation.
+- Every invocation included in the reported interval MUST have a referenced usage record matching the run, assignment, attempt, capability provider, concrete member, and effective instance. Missing token or cost telemetry remains explicit in that record and does not prevent truthful assignment reporting.
 - Every assignment-produced mutation receipt MUST record the current run id/generation and claim guard. A receipt under a stale generation, closed run, stale/expired/incomparable fence, or different assignment is conflicting evidence and cannot support `completed`.
 - `completed` means the bounded assignment completed; it does not imply work or run completion.
 - Newly discovered work is reported by id and does not silently expand the assignment.

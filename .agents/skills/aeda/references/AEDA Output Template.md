@@ -42,6 +42,15 @@ Use this template for AEDA status and completed, suspended, blocked, failed, can
 - Meaningful dissent:
 - Tools and specialists used:
 
+## Execution economics
+- Run wall-clock elapsed:
+- Delegations:
+- Invocations:
+- By concrete model:
+  - `<exact observed model id>` — invocations; distinct assignments; retries; cumulative execution time; available input/output/other tokens and unavailable counts; measured cost totals by currency; estimated cost totals by currency; unavailable-cost count
+- Unavailable concrete-model identifiers:
+- Telemetry availability/source/limits:
+
 ## Ownership and authority
 - Material record owners/acceptors:
 - Proposal/execution/verification/approval separation:
@@ -131,6 +140,23 @@ For assignment reporting, name `assignment.report_checkpoint` or `assignment.clo
 
 State whether reconstruction used a full, complete incremental, or best-effort snapshot; include the reconciliation status and opaque watermark when available. Preserve direct/manual provider edits as external facts and state whether each material edit was accepted, explicitly superseded through an authorized write, or left conflicted. A best-effort, conflicted, or indeterminate view MUST NOT be described as safely resumed.
 
+### Execution economics
+
+This section is REQUIRED in every status and closure report. It is never omitted for zero delegation, zero conformant invocation records, read-only status, or unavailable token/cost telemetry.
+
+Summarize `AEDA Execution Economics and Reporting.md` by exact observed `concrete_model_id`. Keep the detailed per-invocation ledger provider-backed. Distinguish:
+
+- run wall-clock elapsed from cumulative model execution time, which may be greater under parallelism;
+- invocation count from distinct assignment count;
+- first attempts from retries;
+- available token totals from per-dimension unavailable counts;
+- measured cost from estimated cost and both from unavailable cost; and
+- absent concrete-model telemetry from an invented `"unknown"` model group.
+
+For zero delegation, report `Delegations: 0`, the actual invocation count, and either empty model aggregates or the observed control-plane model aggregate. For unavailable cost or tokens, state `Unavailable` and the attributable source/limit; never render unknown as `0`. Do not imply Cursor or another host exposes billing/token telemetry without evidence. This reporting contract does not select, recommend, escalate, or route models.
+
+Read-only status reconstructs the ledger and computes the summary without `record.append`, budget mutation, delegation, claim, or lifecycle publication.
+
 ### Next action
 
 Use exactly one primary disposition:
@@ -182,6 +208,7 @@ For an intermediate provider update, use:
 - Completed:
 - Current:
 - Evidence:
+- Execution economics:
 - Blocker/human gate:
 - Next eligible action:
 ```

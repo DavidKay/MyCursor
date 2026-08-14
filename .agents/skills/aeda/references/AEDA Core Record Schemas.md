@@ -30,7 +30,7 @@ The keywords **MUST**, **MUST NOT**, **REQUIRED**, **OPTIONAL**, and **MAY** are
 
 Core record ids use `<namespace>:<opaque>` and MUST match `^[a-z][a-z0-9-]{1,31}:[A-Za-z0-9._~/-]{1,240}$`. Reserved namespaces are:
 
-- `run:`, `work:`, `relationship:`, `assignment:`, `attempt:`, `checkpoint:`, `handoff:`, `event:`, `evidence:`, `artifact:`, `consultation:`, `response:`, `decision:`, `gate:`, `gate-resolution:`, `claim:`, `reconciliation:`, `disposition:`, `receipt:`, `idempotency-result:`, `request:`, `profile:`, `budget:`, `snapshot:`, `snapshot-manifest:`, `registry-binding:`, and `tombstone:`.
+- `run:`, `work:`, `relationship:`, `assignment:`, `attempt:`, `usage:`, `economics:`, `checkpoint:`, `handoff:`, `event:`, `evidence:`, `artifact:`, `consultation:`, `response:`, `decision:`, `gate:`, `gate-resolution:`, `claim:`, `reconciliation:`, `disposition:`, `receipt:`, `idempotency-result:`, `request:`, `profile:`, `budget:`, `snapshot:`, `snapshot-manifest:`, `registry-binding:`, and `tombstone:`.
 - `correlation_id` and `causation_id` use `correlation:` and `event:` respectively.
 - Native provider ids remain in `provider_ref.native_record_id`; they MUST NOT be reused as an AEDA core id without a namespace.
 
@@ -59,6 +59,7 @@ Capability-provider and operational-provider identities are intentionally differ
 13. The checkpoint-report/terminal-handoff split, complete assignment/claim outcome matrix, and atomic assignment reporting operations are pre-engine v1 baseline requirements. Earlier `partial`, `blocked`, or `no_action` handoffs are checkpoint evidence, not terminal handoffs; they MUST be reconstructed as checkpoint reports before resume or closure.
 14. The normalized-only caller operation request and `advisory`/`none` assignment-write prohibition are pre-engine v1 provider-boundary baseline requirements. Earlier requests containing caller-supplied native mutation input are invalid rather than compatible extensions, and externally asserted single-writer ownership does not activate assignment mutation authority.
 15. Typed specialist-family members, concrete member dispatch, deterministic independence metadata, and split contract-owner/seed-custody provenance are pre-engine v1 registry stabilization requirements. Earlier family routes that name only a family provider are incomplete dispatch evidence and MUST be re-resolved against their historical registry snapshot before execution; stable provider, capability, and member id values are unchanged.
+16. Execution-economics records, exact observed model identity, explicit unavailable telemetry, retry links, model-grouped aggregation, and separate wall-clock/cumulative execution time are pre-engine v1 reporting requirements. Earlier summaries without the detailed ledger remain historical narrative only and MUST NOT be reconstructed by inventing token, model, or billing values.
 
 ## Shared embedded objects
 
@@ -357,6 +358,73 @@ Invariants: assignment, run, work, capability, capability provider, and concrete
 
 Valid: `{schema_version: 1, assignment_attempt_id: attempt:42/api/2, assignment_id: assignment:42/api, assignment_attempt_number: 2, run_id: run:42, run_generation: 2, work_id: work:42/api, capability_id: implementation.api-contracts, capability_provider_id: specialist-family.aia.implementation, specialist_family_member_id: aia-api-and-contract-implementation-engineer, effective_instance_id: instance:aia-api/2, independence_evaluation: {requirement: none, result: not_required, compared_author_actor_ids: [], compared_executor_actor_ids: [], compared_prior_member_ids: [], compared_prior_effective_instance_ids: [], matched_conflict_keys: [], required_separation_tags: [], rationale: "No separation requested"}, expected_output: "Canonical contracts", authority_profile_id: profile:42, delegated_authority: [], registry_snapshot_id: snapshot:abc, claim_guard: {claim_id: claim:42/api/2, run_id: run:42, run_generation: 2, assignment_id: assignment:42/api, fencing_token: "epoch:000043"}, idempotency_key: dispatch-42-api-2, envelope_digest: sha256-envelope, issued_by: {kind: tool, id: aeda}, issued_at: "2026-08-13T10:05:00Z", supersedes_assignment_attempt_id: attempt:42/api/1}`
 Invalid: `{schema_version: 1, assignment_attempt_id: attempt:42/api/2, assignment_id: assignment:42/api, assignment_attempt_number: 1, run_generation: 2}` — inconsistent attempt number and missing reconstruction-critical binding data.
+
+### Execution economics
+
+`AEDA Execution Economics and Reporting.md` is canonical for collection, aggregation, budget interpretation, and human reporting.
+
+```yaml
+invocation_usage:
+  schema_version: 1
+  invocation_usage_id: Ref<InvocationUsage>
+  run_id: Ref<Run>
+  assignment_id: Ref<Assignment>?
+  assignment_attempt_id: Ref<AssignmentAttempt>?
+  capability_id: CapabilityId?
+  capability_provider_id: string
+  specialist_family_member_id: string?
+  effective_instance_id: string
+  concrete_model_id: string | null
+  invocation_ordinal: integer
+  started_at: timestamp
+  ended_at: timestamp
+  elapsed_milliseconds: integer
+  terminal_outcome: succeeded | failed | cancelled | timed_out | interrupted | ambiguous | unknown
+  retry_of_invocation_usage_id: Ref<InvocationUsage>?
+  telemetry:
+    source: host | capability_provider | operational_provider | user | other
+    source_ref: string
+    availability: measured | partial | unavailable
+    confidence: high | medium | low | unavailable
+  tokens: {input: integer | null, output: integer | null, other: integer | null}
+  cost:
+    availability: measured | estimated | unavailable
+    amount: number | null
+    currency: string | null
+    basis: string
+    source: string
+  recorded_at: timestamp
+
+run_execution_economics:
+  schema_version: 1
+  run_execution_economics_id: Ref<RunExecutionEconomics>
+  run_id: Ref<Run>
+  provider_snapshot_id: Ref<ProviderSnapshot>
+  observed_state_digest: string
+  period_started_at: timestamp
+  period_ended_at: timestamp
+  run_wall_clock_elapsed_milliseconds: integer
+  delegation_count: integer
+  invocation_count: integer
+  model_aggregates:
+    - concrete_model_id: string
+      invocation_count: integer
+      distinct_assignment_count: integer
+      retry_count: integer
+      cumulative_execution_milliseconds: integer
+      available_tokens: {input: integer, output: integer, other: integer}
+      unavailable_token_counts: {input: integer, output: integer, other: integer}
+      measured_cost_totals: [{amount: number, currency: string}]
+      estimated_cost_totals: [{amount: number, currency: string}]
+      unavailable_cost_count: integer
+  unavailable_model_identifier_count: integer
+  recorded_at: timestamp
+```
+
+Invariants: both record kinds are immutable and belong to one run. Delegated invocation usage supplies assignment and attempt together; undelegated control-plane usage supplies neither. Route identity, concrete model field, ordinal, time, outcome, retry relation, telemetry provenance, all token dimensions, and cost availability are REQUIRED. A non-null model id is copied exactly from attributable telemetry; unavailable model identity is null and counted, never replaced by a family name, `"unknown"`, or recommendation. Nullable token/cost values mean unavailable and MUST NOT be coerced to zero. Measured or estimated cost requires amount and uppercase ISO 4217 currency; unavailable cost requires both null. Retry links are acyclic and preserve run and delegated assignment identity. Aggregate records are derived from the complete retained usage ledger at the referenced provider snapshot, group by exact non-null concrete model id, separate measured from estimated cost and currencies, and count every unavailable value. Cumulative execution time is the sum of invocation elapsed time and MAY exceed run wall-clock elapsed under parallelism. Status may compute the same shape without persisting it and remains read-only.
+
+Valid usage: `{schema_version: 1, invocation_usage_id: usage:42/api/1, run_id: run:42, assignment_id: assignment:42/api, assignment_attempt_id: attempt:42/api/1, capability_id: implementation.api-contracts, capability_provider_id: specialist-family.aia.implementation, specialist_family_member_id: aia-api-and-contract-implementation-engineer, effective_instance_id: instance:aia-api/1, concrete_model_id: "vendor/model-2026-08-01", invocation_ordinal: 1, started_at: "2026-08-13T09:05:00Z", ended_at: "2026-08-13T09:05:02Z", elapsed_milliseconds: 2000, terminal_outcome: succeeded, telemetry: {source: host, source_ref: execution:42/api/1, availability: partial, confidence: high}, tokens: {input: 1200, output: 300, other: null}, cost: {availability: unavailable, amount: null, currency: null, basis: "Host exposed no billing telemetry", source: execution:42/api/1}, recorded_at: "2026-08-13T09:05:03Z"}`  
+Invalid usage: `{schema_version: 1, invocation_usage_id: usage:42/api/1, run_id: run:42, concrete_model_id: "recommended-model", tokens: {input: 0}, cost: {availability: unavailable, amount: 0}}` — the route, timing, outcome, telemetry, and remaining dimensions are missing, the model is not an observed concrete id, and unavailable cost cannot be zero.
 
 ### Assignment execution envelope
 
@@ -691,6 +759,7 @@ checkpoint_report:
   remaining_scope: string[]
   evidence_refs: Ref<Evidence>[]
   artifact_refs: Ref<Artifact>[]
+  invocation_usage_refs: Ref<InvocationUsage>[]
   mutation_receipt_refs: Ref<MutationReceipt>[]
   blockers: string[]
   resume_condition: string?
@@ -699,7 +768,7 @@ checkpoint_report:
   reported_at: timestamp
 ```
 
-Invariants: checkpoint numbers start at `1`, increase by exactly one per assignment, and are never reused; all identity, capability-provider, and concrete-member fields match the current assignment and attempt. The disposition/status mapping is exact: `progress → active`, `partial → partial`, `waiting → waiting`, `blocked → blocked`, and `no_action → waiting`. `blocked` and `no_action` require `claim_action: release` and a precise `resume_condition`; `progress` requires `retain`; `partial` and `waiting` may retain only when `next_review_at` is present, precedes the provider renewal-window boundary, and the participant can continue safely without external authority or manual action. Otherwise they require `release` and a resume condition. `retain` requires the same active claim/attempt to remain current; `release` terminalizes only the claim as `released`, not the assignment. Each external mutation is receipted. Checkpoint publication, assignment status, optional claim release, event, receipt, and idempotency result are one `assignment.report_checkpoint` effect.
+Invariants: checkpoint numbers start at `1`, increase by exactly one per assignment, and are never reused; all identity, capability-provider, and concrete-member fields match the current assignment and attempt. `invocation_usage_refs` names every invocation included in this reported execution interval; each referenced record matches the run, assignment, attempt, route, and concrete member. The disposition/status mapping is exact: `progress → active`, `partial → partial`, `waiting → waiting`, `blocked → blocked`, and `no_action → waiting`. `blocked` and `no_action` require `claim_action: release` and a precise `resume_condition`; `progress` requires `retain`; `partial` and `waiting` may retain only when `next_review_at` is present, precedes the provider renewal-window boundary, and the participant can continue safely without external authority or manual action. Otherwise they require `release` and a resume condition. `retain` requires the same active claim/attempt to remain current; `release` terminalizes only the claim as `released`, not the assignment. Each external mutation is receipted. Checkpoint publication, assignment status, optional claim release, event, receipt, and idempotency result are one `assignment.report_checkpoint` effect.
 
 ### Terminal handoff
 
@@ -722,6 +791,7 @@ handoff:
   decision_refs: Ref<Decision>[]
   assumption_refs: string[]
   consultation_refs: Ref<Consultation>[]
+  invocation_usage_refs: Ref<InvocationUsage>[]
   mutation_receipt_refs: Ref<MutationReceipt>[]
   newly_discovered_work_ids: Ref<Work>[]
   residual_risks: string[]
@@ -732,9 +802,9 @@ handoff:
   recorded_at: timestamp
 ```
 
-Invariants: the handoff MUST match exactly one delegation envelope and attempt; run/generation/work/capability/provider/concrete-member MUST match. Its disposition MUST exactly equal the assignment's terminal status. Each side effect MUST have a mutation receipt; `completed` requires no unresolved assignment blocker and maps the active claim to `completed`; `failed`, `cancelled`, and `superseded` map the active claim to `released`. A `superseded` handoff requires the assignment projection's named successor. One assignment produces exactly one terminal handoff, immutable after publication. `assignment.close` or an atomic run lifecycle operation publishes the handoff, terminal assignment projection, claim terminalization, terminal event, receipt, and idempotency result together. Exact retry returns that same effect; a competing handoff id/content is an idempotency conflict. A terminal handoff closes only the assignment and grants no work/run closure, decision, verification acceptance, approval, or human-gate resolution.
+Invariants: the handoff MUST match exactly one delegation envelope and attempt; run/generation/work/capability/provider/concrete-member MUST match. `invocation_usage_refs` names every invocation included in the terminal execution interval; each referenced record matches the run, assignment, attempt, route, and concrete member. Its disposition MUST exactly equal the assignment's terminal status. Each side effect MUST have a mutation receipt; `completed` requires no unresolved assignment blocker and maps the active claim to `completed`; `failed`, `cancelled`, and `superseded` map the active claim to `released`. A `superseded` handoff requires the assignment projection's named successor. One assignment produces exactly one terminal handoff, immutable after publication. `assignment.close` or an atomic run lifecycle operation publishes the handoff, terminal assignment projection, claim terminalization, terminal event, receipt, and idempotency result together. Exact retry returns that same effect; a competing handoff id/content is an idempotency conflict. A terminal handoff closes only the assignment and grants no work/run closure, decision, verification acceptance, approval, or human-gate resolution.
 
-Valid: `{schema_version: 1, handoff_id: handoff:42/api, run_id: run:42, run_generation: 1, work_id: work:42/api, assignment_id: assignment:42/api, assignment_attempt_id: attempt:42/api/1, capability_id: implementation.api-contracts, capability_provider_id: specialist-family.aia.implementation, specialist_family_member_id: aia-api-and-contract-implementation-engineer, disposition: completed, summary: "Contracts defined", evidence_refs: [], artifact_refs: [artifact:42/diff], decision_refs: [], assumption_refs: [], consultation_refs: [], mutation_receipt_refs: [], newly_discovered_work_ids: [], residual_risks: [], blockers: [], recommended_next_capability_ids: [verification.contracts], tools_and_specialists_used: [aia-api-and-contract-implementation-engineer], authored_by: {kind: agent, id: aia-api-and-contract-implementation-engineer}, recorded_at: "2026-08-13T09:40:00Z"}`  
+Valid: `{schema_version: 1, handoff_id: handoff:42/api, run_id: run:42, run_generation: 1, work_id: work:42/api, assignment_id: assignment:42/api, assignment_attempt_id: attempt:42/api/1, capability_id: implementation.api-contracts, capability_provider_id: specialist-family.aia.implementation, specialist_family_member_id: aia-api-and-contract-implementation-engineer, disposition: completed, summary: "Contracts defined", evidence_refs: [], artifact_refs: [artifact:42/diff], decision_refs: [], assumption_refs: [], consultation_refs: [], invocation_usage_refs: [usage:42/api/1], mutation_receipt_refs: [], newly_discovered_work_ids: [], residual_risks: [], blockers: [], recommended_next_capability_ids: [verification.contracts], tools_and_specialists_used: [aia-api-and-contract-implementation-engineer], authored_by: {kind: agent, id: aia-api-and-contract-implementation-engineer}, recorded_at: "2026-08-13T09:40:00Z"}`  
 Invalid: `{schema_version: 1, handoff_id: handoff:other, run_id: run:42, work_id: work:42/api, assignment_id: assignment:99, disposition: completed}` — assignment mismatch and missing required traceability.
 
 ### Reconciliation and disposition
@@ -829,10 +899,10 @@ snapshot_completeness_manifest:
 `CanonicalRecordKind` is:
 
 ```yaml
-CanonicalRecordKind: activation_attempt | run | work | work_relationship | assignment | assignment_attempt | checkpoint_report | handoff | consultation | consultation_response | decision | human_gate | human_gate_resolution | evidence | artifact | authority_profile | budget | registry_binding | registry_snapshot | capability_manifest | capability_request | capability_resolution | capability_health | registry_tombstone | event | mutation_receipt | operation_idempotency_result | claim | provider_snapshot | snapshot_completeness_manifest | reconciliation | disposition | record_tombstone
+CanonicalRecordKind: activation_attempt | run | work | work_relationship | assignment | assignment_attempt | invocation_usage | run_execution_economics | checkpoint_report | handoff | consultation | consultation_response | decision | human_gate | human_gate_resolution | evidence | artifact | authority_profile | budget | registry_binding | registry_snapshot | capability_manifest | capability_request | capability_resolution | capability_health | registry_tombstone | event | mutation_receipt | operation_idempotency_result | claim | provider_snapshot | snapshot_completeness_manifest | reconciliation | disposition | record_tombstone
 ```
 
-The REQUIRED resume domain set is every value above except `capability_manifest`, `capability_health`, and `registry_tombstone`, whose historical data is retrieved and digest-verified through the required `registry_binding` and `registry_snapshot` domains. For resume or closure, `required_record_kinds` MUST equal this set exactly; a request may add optional registry domains but neither caller nor adapter may narrow the required set. A domain remains required even when it contains zero records; its coverage entry then has `record_count: 0` and still carries completeness proof. `provider_snapshot` and `snapshot_completeness_manifest` coverage include all prior records but exclude the snapshot and manifest currently being constructed to avoid self-reference.
+The REQUIRED resume domain set is every value above except `capability_manifest`, `capability_health`, and `registry_tombstone`, whose historical data is retrieved and digest-verified through the required `registry_binding` and `registry_snapshot` domains. For resume or closure, `required_record_kinds` MUST equal this set exactly; a request may add optional registry domains but neither caller nor adapter may narrow the required set. A domain remains required even when it contains zero records; its coverage entry then has `record_count: 0` and still carries completeness proof. `invocation_usage` is the detailed reconstructable ledger; `run_execution_economics` contains immutable published snapshots and may be recomputed report-locally from a complete ledger without mutation. `provider_snapshot` and `snapshot_completeness_manifest` coverage include all prior records but exclude the snapshot and manifest currently being constructed to avoid self-reference.
 
 Valid provider snapshot: `{schema_version: 1, snapshot_id: snapshot:provider/42/close, run_id: run:42, operational_provider_id: "local-repository:mycursor", capture_kind: full, snapshot_token: "snapshot-rev:9", watermark: "change:120", generation_write_token: "generation-write:42/1/19", observed_state_digest: sha256-abc, completeness_manifest_id: snapshot-manifest:provider/42/close, captured_at: "2026-08-13T09:45:00Z"}`  
 Invalid provider snapshot: `{schema_version: 1, snapshot_id: snapshot:provider/42/close, run_id: run:42, capture_kind: incremental}` — missing provider identity, watermark, generation-write token, digest, and capture time.
@@ -1116,13 +1186,13 @@ budget:
   run_id: Ref<Run>
   consultation: {max_requests: integer, max_participants_per_council: integer, max_waves: integer}
   delegation: {max_depth: integer, max_parallel_work: integer}
-  execution: {deadline: timestamp?, token_or_cost_limit: number?}
+  execution: {deadline: timestamp?, token_or_cost_limit: number?, usage_basis: (input_tokens | output_tokens | total_tokens | cost)?, currency: string?, allow_estimates: boolean?}
   mutation: {max_provider_writes: integer}
   consumed: BudgetUsage
   remaining: BudgetUsage
 ```
 
-Invariants: prohibitions override grants; profile expiry cannot exceed its parent delegation expiry; consumed and remaining MUST be internally consistent with configured maxima; `token_or_cost` is null only when no corresponding limit exists; financial, release, and destructive limits are represented by canonical grants/prohibitions, not free-form authority strings.
+Invariants: prohibitions override grants; profile expiry cannot exceed its parent delegation expiry; consumed and remaining MUST be internally consistent with configured maxima; `token_or_cost` is null only when no corresponding limit exists; financial, release, and destructive limits are represented by canonical grants/prohibitions, not free-form authority strings. `usage_basis` is REQUIRED exactly when `token_or_cost_limit` is present. `currency` is REQUIRED exactly for `usage_basis: cost` and MUST be an uppercase ISO 4217 code; it is absent for token bases. `allow_estimates` defaults to false and never authorizes an estimate without an attributable basis/source. `token_or_cost` is a configured budget basis, not a fabricated usage value: only compatible measured facts or policy-authorized estimates/reservations consume it. Unavailable telemetry never becomes zero and cannot prove remaining budget.
 
 Valid authority: `{schema_version: 1, authority_profile_id: profile:42, run_id: run:42, objective_scope_id: "run/run:42", grants: [{action_id: provider.work.read, scope_id: "provider/local-repository:mycursor/project/mycursor/work/*", delegable: true}], prohibitions: [{action_id: release.publish, scope_id: "run/run:42", delegable: false}], human_gate_conditions: [], granted_by: {kind: human, id: user:owner}, granted_at: "2026-08-13T09:00:00Z"}`  
 Invalid authority: `{schema_version: 1, authority_profile_id: profile:42, run_id: run:42, allowed_actions: [do-anything], provider_scopes: ["*"]}` — free-form actions/scopes are prohibited.  

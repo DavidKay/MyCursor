@@ -37,8 +37,9 @@ Load AEDA references progressively after AEDA is explicitly invoked:
 8. `references/AEDA Work State and Event Model.md` — load when creating, resuming, reconciling, or persisting a department run
 9. `references/AEDA Authority Budget and Autonomy Policy.md` — load before external writes, delegation, higher-risk actions, consultation expansion, or human escalation
 10. `references/AEDA Provider Adapter Contract.md` — load with the core schemas and ownership boundaries when reading or mutating Linear, Azure DevOps, configured local documents, or another operational provider
-11. `references/AEDA Conformance Pack.md` — load with `aeda-conformance-scenarios.json` when evaluating contract/static conformance or designing a future engine, adapter, or department conformance run; use `aeda-conformance-report.schema.json` for evidence-bearing results
-12. `references/AEDA Output Template.md` — load before producing status, closure, blocked, failure, or conformance output
+11. `references/AEDA Execution Economics and Reporting.md` — load before collecting invocation usage, interpreting execution-budget consumption, or producing any status/closure report; never infer unavailable model, token, or billing data
+12. `references/AEDA Conformance Pack.md` — load with `aeda-conformance-scenarios.json` when evaluating contract/static conformance or designing a future engine, adapter, or department conformance run; use `aeda-conformance-report.schema.json` for evidence-bearing results
+13. `references/AEDA Output Template.md` — load before producing status, closure, blocked, failure, or conformance output
 
 ## Activation modes
 
@@ -127,7 +128,10 @@ Use the AEDA Output Template and include:
 - material record owners, role separation, and unresolved ownership conflicts
 - evidence and artifact status
 - provider mutations and idempotency/reconciliation status
+- execution economics grouped by exact observed concrete model, including wall-clock versus cumulative execution time, retry and assignment counts, available usage/cost totals, explicit unavailable counts, and zero-delegation cases
 - human gates, if any
 - next eligible actions or closure reason
 - tools and specialists used, or None
 - AJA memory status when repository implementation changed
+
+Model selection, model recommendation, escalation policy, and automatic model routing are outside execution-economics reporting. Do not imply that Cursor or another host exposes token or billing telemetry unless the invocation supplied attributable evidence.

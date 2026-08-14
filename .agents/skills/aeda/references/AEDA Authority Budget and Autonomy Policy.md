@@ -174,6 +174,9 @@ budget:
   execution:
     deadline:
     token_or_cost_limit:
+    usage_basis: input_tokens | output_tokens | total_tokens | cost
+    currency:
+    allow_estimates:
   mutation:
     max_provider_writes:
   consumed:
@@ -181,6 +184,17 @@ budget:
 ```
 
 Budgets control cost and coordination noise. They do not replace risk judgment.
+
+Execution consumption follows `AEDA Execution Economics and Reporting.md`:
+
+- consume a token-based limit only from exposed token dimensions that match the configured basis;
+- consume a cost-based limit only from measured charges or an explicitly permitted estimate/reservation in the same currency and basis;
+- count every retry invocation independently when compatible usage is available;
+- keep measured and estimated consumption distinguishable in supporting records;
+- carry prior consumption and unknown-data flags across resume; and
+- never treat unavailable token or billing telemetry as zero or as proof that budget remains.
+
+If enforcing a hard execution limit requires unavailable telemetry, AEDA MUST stop additional budgeted execution, apply a separately authorized conservative reservation, or open a precise human gate. It MUST NOT invent usage, price data, currency conversion, or host billing support.
 
 ## Risk-based consultation tiers
 
@@ -273,4 +287,5 @@ Human-facing status must disclose:
 - human gates
 - contested decisions
 - residual risk
+- execution economics grouped by exact observed concrete model, including unavailable telemetry and zero-delegation cases
 - why AEDA continued, stopped, or escalated

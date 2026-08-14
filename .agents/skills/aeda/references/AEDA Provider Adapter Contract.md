@@ -151,7 +151,7 @@ Read-only adapters remain valid but must prevent AEDA from claiming writes occur
   - output: `{activation: activation_attempt}`
 - `state.snapshot`
   - input: `{run_id: Ref<Run>, since_watermark: string?, include_terminal_history: boolean, required_record_kinds: CanonicalRecordKind[]?}`
-  - output: `{snapshot: provider_snapshot, completeness_manifest: snapshot_completeness_manifest, records: {run: run, activation_attempts: activation_attempt[], work: work[], work_relationships: work_relationship[], assignments: assignment[], assignment_attempts: assignment_attempt[], checkpoint_reports: checkpoint_report[], handoffs: handoff[], consultations: consultation[], consultation_responses: consultation_response[], decisions: decision[], human_gates: human_gate[], human_gate_resolutions: human_gate_resolution[], evidence: evidence[], artifacts: artifact[], authority_profiles: authority_profile[], budgets: budget[], registry_bindings: registry_binding[], registry_snapshots: registry_snapshot[], capability_manifests: capability_manifest[], capability_requests: capability_request[], capability_resolutions: capability_resolution[], capability_health: capability_health[], registry_tombstones: registry_tombstone[], events: event[], mutation_receipts: mutation_receipt[], operation_idempotency_results: operation_idempotency_result[], claims: claim[], provider_snapshots: provider_snapshot[], snapshot_completeness_manifests: snapshot_completeness_manifest[], reconciliations: reconciliation[], dispositions: disposition[], record_tombstones: record_tombstone[]}, native_versions: NativeVersionEvidence[]}`; pagination applies to the whole manifest-bound snapshot
+  - output: `{snapshot: provider_snapshot, completeness_manifest: snapshot_completeness_manifest, records: {run: run, activation_attempts: activation_attempt[], work: work[], work_relationships: work_relationship[], assignments: assignment[], assignment_attempts: assignment_attempt[], invocation_usage: invocation_usage[], run_execution_economics: run_execution_economics[], checkpoint_reports: checkpoint_report[], handoffs: handoff[], consultations: consultation[], consultation_responses: consultation_response[], decisions: decision[], human_gates: human_gate[], human_gate_resolutions: human_gate_resolution[], evidence: evidence[], artifacts: artifact[], authority_profiles: authority_profile[], budgets: budget[], registry_bindings: registry_binding[], registry_snapshots: registry_snapshot[], capability_manifests: capability_manifest[], capability_requests: capability_request[], capability_resolutions: capability_resolution[], capability_health: capability_health[], registry_tombstones: registry_tombstone[], events: event[], mutation_receipts: mutation_receipt[], operation_idempotency_results: operation_idempotency_result[], claims: claim[], provider_snapshots: provider_snapshot[], snapshot_completeness_manifests: snapshot_completeness_manifest[], reconciliations: reconciliation[], dispositions: disposition[], record_tombstones: record_tombstone[]}, native_versions: NativeVersionEvidence[]}`; pagination applies to the whole manifest-bound snapshot
 - `work.get`
   - target: required
   - input: `{}`
@@ -184,7 +184,7 @@ Read-only adapters remain valid but must prevent AEDA from claiming writes occur
   - output: `{record_kind: run | assignment | consultation | budget, record: JsonObject, provider_ref: ProviderRef}` plus mutation receipt
 - `record.append`
   - target: required
-  - input: `{record_kind: activation_attempt | run | work_relationship | assignment | assignment_attempt | event | evidence | artifact | consultation | consultation_response | decision | human_gate | human_gate_resolution | authority_profile | budget | registry_binding | registry_snapshot | capability_manifest | capability_request | capability_resolution | capability_health | registry_tombstone | provider_snapshot | snapshot_completeness_manifest | reconciliation | disposition, record: JsonObject}`
+  - input: `{record_kind: activation_attempt | run | work_relationship | assignment | assignment_attempt | invocation_usage | run_execution_economics | event | evidence | artifact | consultation | consultation_response | decision | human_gate | human_gate_resolution | authority_profile | budget | registry_binding | registry_snapshot | capability_manifest | capability_request | capability_resolution | capability_health | registry_tombstone | provider_snapshot | snapshot_completeness_manifest | reconciliation | disposition, record: JsonObject}`
   - output: `{record_ref: string}` plus mutation receipt
 - `marker.get`
   - input: `{marker_kind: run | assignment | idempotency | reconciliation, marker_key: string}`
@@ -280,6 +280,8 @@ The adapter itself emits and durably retains `mutation_receipt` and `operation_i
 | work relationship | `state.snapshot`, `work.get`, `record.get/list` | `relationship.create`; deletion is a retained `record_tombstone` |
 | assignment | `state.snapshot`, `record.get/list` | initial `record.append`; ordinary current projection via CAS `record.put`; generation-bound stale/terminal classification only inside the corresponding atomic `run.*` operation |
 | assignment attempt | `state.snapshot`, `record.get/list` | immutable `record.append` before dispatch/reissue |
+| invocation usage | `state.snapshot`, `record.get/list` | immutable typed `record.append` after terminal observation; exact replay resolves by stable record id/idempotency key |
+| run execution economics | `state.snapshot`, `record.get/list` | immutable typed `record.append` only on a mutation-capable orchestration/closure path after its referenced complete snapshot; read-only status computes but does not append |
 | checkpoint report | `state.snapshot`, `record.get/list` | only atomic `assignment.report_checkpoint` or an embedded atomic lifecycle effect |
 | terminal handoff | `state.snapshot`, `record.get/list` | only atomic `assignment.close` or an embedded atomic lifecycle effect |
 | consultation | `state.snapshot`, `record.get/list` | initial `record.append`; current projection via CAS `record.put` |
@@ -296,7 +298,7 @@ The adapter itself emits and durably retains `mutation_receipt` and `operation_i
 | mutation receipt and operation-idempotency result | `state.snapshot`, `record.get/list` | adapter-emitted and atomically retained by the corresponding mutation/idempotency path; never caller-authored |
 | record tombstone | `state.snapshot`, `record.get/list` | adapter-emitted when a provider deletion/merge is observed; never used to erase immutable history |
 
-An adapter that cannot provide both the read and write path required by a record domain MUST omit the corresponding action from its manifest and reject dependent mutations. A read-only adapter may reconstruct records but cannot claim they were persisted. A write-capable AEDA run MUST NOT rely on a domain that the active provider cannot retain and reconstruct.
+An adapter that cannot provide both the read and write path required by a record domain MUST omit the corresponding action from its manifest and reject dependent mutations. A read-only adapter may reconstruct records and support a report-local economics summary but cannot claim a ledger or aggregate was persisted. A write-capable AEDA run MUST NOT rely on a domain that the active provider cannot retain and reconstruct.
 
 ## Canonical operation envelopes
 
@@ -558,7 +560,7 @@ AEDA may hold an in-memory normalized projection during a run, but it must:
 
 - reconstruct from a full or proven-complete incremental provider snapshot before acting
 - persist meaningful state through the provider
-- require the complete canonical reconstruction-domain manifest, including checkpoint reports, terminal handoffs, gates/approvals, attempts, registry bindings, idempotency results, tombstones, and native versions
+- require the complete canonical reconstruction-domain manifest, including checkpoint reports, terminal handoffs, attempts, invocation usage and published economics snapshots, gates/approvals, registry bindings, idempotency results, tombstones, and native versions
 - reconcile external edits
 - retain snapshot ids, digests, mapping versions, native version tokens, and watermarks used for lifecycle decisions
 - avoid relying on conversation memory as durable state
@@ -656,7 +658,7 @@ On restart or explicit resume:
 1. create a new activation attempt and identify the requested run;
 2. perform only reconstruction reads plus control-plane writes needed to preserve activation/reconciliation evidence;
 3. resume incrementally only when watermark continuity and completeness are proven; otherwise read full state;
-4. validate the snapshot completeness manifest and reconstruct every required record domain, including native versions, tombstones/supersession, attempts, checkpoint reports, terminal handoffs, gates/approvals, registry bindings/snapshots, authority/budgets, events, idempotency results, receipts, dispositions, assignments, claims, and authoritative time;
+4. validate the snapshot completeness manifest and reconstruct every required record domain, including native versions, tombstones/supersession, attempts, invocation usage and published economics snapshots, checkpoint reports, terminal handoffs, gates/approvals, registry bindings/snapshots, authority/budgets, events, idempotency results, receipts, dispositions, assignments, claims, and authoritative time;
 5. do not mutate claims, create/delegate work, or replay delivery effects while reconciliation is conflicted/indeterminate or any ambiguous operation remains;
 6. after a consistent/reconciled result, classify every cached non-terminal assignment and every active prior-generation claim without mutating them; and
 7. submit one `run.resume_generation` CAS that atomically retires prior-generation active claims, marks every adoptable assignment `stale` (or terminalizes it), binds the new registry/authority/budget, publishes exactly generation `N + 1`, and appends `run.resumed`; only the winning caller may then acquire new-generation claims and reissue adopted assignments with new attempt ids.
@@ -710,5 +712,6 @@ An adapter is conformant when:
 - caller-facing requests contain normalized intent only; native mutation payloads are adapter-private, and returned native observations are redacted evidence that cannot be replayed as caller input
 - local-document state is explicit and scoped, and AJA memory is never treated as live orchestration state
 - native links and identities remain traceable
+- invocation usage and published execution-economics snapshots are retained and reconstructable without fabricating unavailable model, token, or cost telemetry; read-only status performs no append
 - secrets are never persisted in work records
 - provider-specific behavior does not leak into AEDA core doctrine

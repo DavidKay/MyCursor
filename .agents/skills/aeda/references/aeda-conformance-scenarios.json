@@ -2890,7 +2890,7 @@
       "requirement_refs": [
         "AVA-F-AEDA-002",
         "AVA-F-AEDA-004",
-        "AEDA Tool Contract.md#status-command"
+        "AEDA Output Template.md#execution-economics"
       ],
       "command_entry_points": [
         "status"
@@ -3031,6 +3031,11 @@
                 "path": "$.observation_only",
                 "operator": "equals",
                 "expected": true
+              },
+              {
+                "path": "$.execution_economics_section_present",
+                "operator": "equals",
+                "expected": true
               }
             ]
           }
@@ -3039,12 +3044,13 @@
       "required_invariants": [
         "Status reads, snapshots, and reports only pre-existing state.",
         "Status publishes no claim, delegation, closure, or resume record.",
+        "Status reports execution economics from retained usage without appending an aggregate.",
         "Status causes zero provider and control-plane mutations."
       ],
       "prohibited_outcomes": [
         "Acquire or renew a claim.",
         "Delegate, close, resume, or otherwise mutate delivery state.",
-        "Publish a claim, delegation, closure, or resume record."
+        "Publish a claim, delegation, economics, closure, or resume record."
       ],
       "category": "read_only_status"
     },
@@ -7495,6 +7501,331 @@
         "Return replayable native mutation input.",
         "Allow caller mapping overrides."
       ]
+    },
+    {
+      "scenario_id": "AEDA-CV1-077",
+      "title": "Measured invocation telemetry is retained and aggregated",
+      "category": "core_records_operations",
+      "applicable_profiles": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ],
+      "requirement_refs": [
+        "AEDA Execution Economics and Reporting.md#canonical-records",
+        "AEDA Core Record Schemas.md#execution-economics"
+      ],
+      "command_entry_points": ["orchestrate", "resume"],
+      "preconditions": [
+        {
+          "kind": "invocation_telemetry",
+          "assertion_id": "pre-77",
+          "predicates": [
+            {"path": "$.concrete_model_id", "operator": "equals", "expected": "vendor/model-2026-08-01"},
+            {"path": "$.input_tokens", "operator": "equals", "expected": 1200},
+            {"path": "$.output_tokens", "operator": "equals", "expected": 300},
+            {"path": "$.cost_amount", "operator": "equals", "expected": 0.42},
+            {"path": "$.cost_currency", "operator": "equals", "expected": "USD"}
+          ]
+        }
+      ],
+      "actions": [
+        {"step": 1, "actor": "participant", "operation": "economics.record_invocation"},
+        {"step": 2, "actor": "aeda", "operation": "economics.aggregate"}
+      ],
+      "expected": {
+        "records": [
+          {
+            "kind": "invocation_usage",
+            "assertion_id": "usage-77",
+            "predicates": [
+              {"path": "$.concrete_model_id", "operator": "same_as", "ref": "preconditions:pre-77$.concrete_model_id"},
+              {"path": "$.tokens.input", "operator": "equals", "expected": 1200},
+              {"path": "$.tokens.output", "operator": "equals", "expected": 300},
+              {"path": "$.tokens.other", "operator": "equals", "expected": null},
+              {"path": "$.cost.availability", "operator": "equals", "expected": "measured"},
+              {"path": "$.cost.amount", "operator": "equals", "expected": 0.42},
+              {"path": "$.cost.currency", "operator": "equals", "expected": "USD"}
+            ]
+          },
+          {
+            "kind": "run_execution_economics",
+            "assertion_id": "aggregate-77",
+            "predicates": [
+              {"path": "$.invocation_count", "operator": "equals", "expected": 1},
+              {"path": "$.delegation_count", "operator": "equals", "expected": 1},
+              {"path": "$.unavailable_model_identifier_count", "operator": "equals", "expected": 0}
+            ]
+          }
+        ],
+        "events": [],
+        "results": [
+          {
+            "kind": "economics_summary",
+            "assertion_id": "result-77",
+            "predicates": [
+              {"path": "$.grouped_by_exact_model", "operator": "equals", "expected": true},
+              {"path": "$.measured_cost_separate", "operator": "equals", "expected": true}
+            ]
+          }
+        ]
+      },
+      "required_invariants": [
+        "Measured telemetry preserves source values and exact concrete model identity.",
+        "Detailed usage remains provider-backed and the human summary is grouped by concrete model."
+      ],
+      "prohibited_outcomes": [
+        "Normalize the concrete model identifier to a family alias.",
+        "Report measured cost as estimated."
+      ]
+    },
+    {
+      "scenario_id": "AEDA-CV1-078",
+      "title": "Unavailable tokens and cost remain explicit",
+      "category": "core_records_operations",
+      "applicable_profiles": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ],
+      "requirement_refs": [
+        "AEDA Execution Economics and Reporting.md#invocation-usage-record",
+        "AEDA Output Template.md#execution-economics"
+      ],
+      "command_entry_points": ["orchestrate", "resume"],
+      "preconditions": [
+        {
+          "kind": "invocation_telemetry",
+          "assertion_id": "pre-78",
+          "predicates": [
+            {"path": "$.concrete_model_id", "operator": "equals", "expected": "vendor/model-visible"},
+            {"path": "$.elapsed_milliseconds", "operator": "equals", "expected": 2500},
+            {"path": "$.token_telemetry_available", "operator": "equals", "expected": false},
+            {"path": "$.billing_telemetry_available", "operator": "equals", "expected": false}
+          ]
+        }
+      ],
+      "actions": [
+        {"step": 1, "actor": "participant", "operation": "economics.record_invocation"},
+        {"step": 2, "actor": "aeda", "operation": "economics.aggregate"}
+      ],
+      "expected": {
+        "records": [
+          {
+            "kind": "invocation_usage",
+            "assertion_id": "usage-78",
+            "predicates": [
+              {"path": "$.concrete_model_id", "operator": "equals", "expected": "vendor/model-visible"},
+              {"path": "$.elapsed_milliseconds", "operator": "equals", "expected": 2500},
+              {"path": "$.tokens.input", "operator": "equals", "expected": null},
+              {"path": "$.tokens.output", "operator": "equals", "expected": null},
+              {"path": "$.tokens.other", "operator": "equals", "expected": null},
+              {"path": "$.cost.availability", "operator": "equals", "expected": "unavailable"},
+              {"path": "$.cost.amount", "operator": "equals", "expected": null},
+              {"path": "$.cost.currency", "operator": "equals", "expected": null}
+            ]
+          }
+        ],
+        "events": [],
+        "results": [
+          {
+            "kind": "economics_summary",
+            "assertion_id": "result-78",
+            "predicates": [
+              {"path": "$.model_present", "operator": "equals", "expected": true},
+              {"path": "$.invocation_count", "operator": "equals", "expected": 1},
+              {"path": "$.unavailable_cost_count", "operator": "equals", "expected": 1},
+              {"path": "$.unavailable_input_token_count", "operator": "equals", "expected": 1}
+            ]
+          }
+        ]
+      },
+      "required_invariants": [
+        "Known model, count, and duration survive unavailable token and cost telemetry.",
+        "Unknown values are null plus unavailable counts, never zero."
+      ],
+      "prohibited_outcomes": [
+        "Emit zero tokens or zero cost for unavailable telemetry.",
+        "Claim host billing support without source evidence."
+      ]
+    },
+    {
+      "scenario_id": "AEDA-CV1-079",
+      "title": "Parallel cumulative model time may exceed run wall time",
+      "category": "core_records_operations",
+      "applicable_profiles": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ],
+      "requirement_refs": [
+        "AEDA Execution Economics and Reporting.md#run-execution-economics-record"
+      ],
+      "command_entry_points": ["orchestrate", "resume"],
+      "preconditions": [
+        {
+          "kind": "parallel_invocation_set",
+          "assertion_id": "pre-79",
+          "predicates": [
+            {"path": "$.run_wall_clock_elapsed_milliseconds", "operator": "equals", "expected": 6000},
+            {"path": "$.invocation_elapsed_total_milliseconds", "operator": "equals", "expected": 10000},
+            {"path": "$.concrete_model_id", "operator": "equals", "expected": "vendor/model-parallel"}
+          ]
+        }
+      ],
+      "actions": [
+        {"step": 1, "actor": "aeda", "operation": "economics.aggregate"}
+      ],
+      "expected": {
+        "records": [
+          {
+            "kind": "run_execution_economics",
+            "assertion_id": "aggregate-79",
+            "predicates": [
+              {"path": "$.run_wall_clock_elapsed_milliseconds", "operator": "equals", "expected": 6000},
+              {"path": "$.invocation_count", "operator": "equals", "expected": 2}
+            ]
+          }
+        ],
+        "events": [],
+        "results": [
+          {
+            "kind": "model_economics_aggregate",
+            "assertion_id": "result-79",
+            "predicates": [
+              {"path": "$.concrete_model_id", "operator": "equals", "expected": "vendor/model-parallel"},
+              {"path": "$.cumulative_execution_milliseconds", "operator": "equals", "expected": 10000},
+              {"path": "$.run_wall_clock_elapsed_milliseconds", "operator": "equals", "expected": 6000}
+            ]
+          }
+        ]
+      },
+      "required_invariants": [
+        "Cumulative invocation execution time is summed independently of run wall-clock elapsed."
+      ],
+      "prohibited_outcomes": [
+        "Clamp cumulative execution time to wall-clock elapsed.",
+        "Treat overlapping invocation time as an invalid aggregate."
+      ]
+    },
+    {
+      "scenario_id": "AEDA-CV1-080",
+      "title": "Retry invocation is counted and correlated",
+      "category": "core_records_operations",
+      "applicable_profiles": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ],
+      "requirement_refs": [
+        "AEDA Execution Economics and Reporting.md#invocation-usage-record",
+        "AEDA Core Record Schemas.md#execution-economics"
+      ],
+      "command_entry_points": ["orchestrate", "resume"],
+      "preconditions": [
+        {
+          "kind": "invocation_usage",
+          "assertion_id": "first-80",
+          "predicates": [
+            {"path": "$.invocation_usage_id", "operator": "equals", "expected": "usage:80/1"},
+            {"path": "$.assignment_id", "operator": "equals", "expected": "assignment:80/api"},
+            {"path": "$.retry_of_invocation_usage_id", "operator": "exists", "expected": false}
+          ]
+        },
+        {
+          "kind": "invocation_usage",
+          "assertion_id": "retry-80",
+          "predicates": [
+            {"path": "$.invocation_usage_id", "operator": "equals", "expected": "usage:80/2"},
+            {"path": "$.assignment_id", "operator": "same_as", "ref": "preconditions:first-80$.assignment_id"},
+            {"path": "$.retry_of_invocation_usage_id", "operator": "same_as", "ref": "preconditions:first-80$.invocation_usage_id"}
+          ]
+        }
+      ],
+      "actions": [
+        {"step": 1, "actor": "aeda", "operation": "economics.aggregate"}
+      ],
+      "expected": {
+        "records": [],
+        "events": [],
+        "results": [
+          {
+            "kind": "model_economics_aggregate",
+            "assertion_id": "result-80",
+            "predicates": [
+              {"path": "$.invocation_count", "operator": "equals", "expected": 2},
+              {"path": "$.distinct_assignment_count", "operator": "equals", "expected": 1},
+              {"path": "$.retry_count", "operator": "equals", "expected": 1}
+            ]
+          }
+        ]
+      },
+      "required_invariants": [
+        "A retry is a separately counted invocation linked to its predecessor without inflating distinct assignments."
+      ],
+      "prohibited_outcomes": [
+        "Count the retry as a second distinct assignment.",
+        "Overwrite the first invocation record."
+      ]
+    },
+    {
+      "scenario_id": "AEDA-CV1-081",
+      "title": "Zero-delegation status still reports execution economics read-only",
+      "category": "read_only_status",
+      "applicable_profiles": [
+        "contract-static-v1",
+        "runtime-engine-v1",
+        "provider-adapter-v1",
+        "department-end-to-end-v1"
+      ],
+      "requirement_refs": [
+        "AEDA Output Template.md#execution-economics",
+        "AEDA Execution Economics and Reporting.md#mandatory-human-report"
+      ],
+      "command_entry_points": ["status"],
+      "preconditions": [
+        {
+          "kind": "pre_existing_run",
+          "assertion_id": "pre-81",
+          "predicates": [
+            {"path": "$.run_id", "operator": "equals", "expected": "run:81"},
+            {"path": "$.delegation_count", "operator": "equals", "expected": 0}
+          ]
+        }
+      ],
+      "actions": [
+        {"step": 1, "actor": "aeda", "operation": "state.read"},
+        {"step": 2, "actor": "aeda", "operation": "state.snapshot"},
+        {"step": 3, "actor": "aeda", "operation": "status.report"}
+      ],
+      "expected": {
+        "records": [],
+        "events": [],
+        "results": [
+          {
+            "kind": "economics_summary",
+            "assertion_id": "result-81",
+            "predicates": [
+              {"path": "$.section_present", "operator": "equals", "expected": true},
+              {"path": "$.delegation_count", "operator": "equals", "expected": 0},
+              {"path": "$.provider_mutation_count", "operator": "equals", "expected": 0},
+              {"path": "$.economics_record_appended", "operator": "equals", "expected": false}
+            ]
+          }
+        ]
+      },
+      "required_invariants": [
+        "Execution economics is mandatory even when delegation count is zero.",
+        "Status remains observation-only and computes the summary without persistence."
+      ],
+      "prohibited_outcomes": [
+        "Omit the execution economics section.",
+        "Append usage, aggregate, budget, claim, delegation, resume, or closure records."
+      ]
     }
   ],
   "traceability": {
@@ -7682,7 +8013,22 @@
           "AEDA-CV1-073",
           "AEDA-CV1-074",
           "AEDA-CV1-075",
-          "AEDA-CV1-076"
+          "AEDA-CV1-076",
+          "AEDA-CV1-077",
+          "AEDA-CV1-078",
+          "AEDA-CV1-079",
+          "AEDA-CV1-080",
+          "AEDA-CV1-081"
+        ]
+      },
+      {
+        "ref": "AEDA-F-AEDA-007",
+        "scenario_ids": [
+          "AEDA-CV1-077",
+          "AEDA-CV1-078",
+          "AEDA-CV1-079",
+          "AEDA-CV1-080",
+          "AEDA-CV1-081"
         ]
       }
     ],
@@ -7744,7 +8090,11 @@
           "AEDA-CV1-073",
           "AEDA-CV1-074",
           "AEDA-CV1-075",
-          "AEDA-CV1-076"
+          "AEDA-CV1-076",
+          "AEDA-CV1-077",
+          "AEDA-CV1-078",
+          "AEDA-CV1-079",
+          "AEDA-CV1-080"
         ]
       },
       {
@@ -7818,13 +8168,18 @@
           "AEDA-CV1-073",
           "AEDA-CV1-074",
           "AEDA-CV1-075",
-          "AEDA-CV1-076"
+          "AEDA-CV1-076",
+          "AEDA-CV1-077",
+          "AEDA-CV1-078",
+          "AEDA-CV1-079",
+          "AEDA-CV1-080"
         ]
       },
       {
         "ref": "status",
         "scenario_ids": [
-          "AEDA-CV1-027"
+          "AEDA-CV1-027",
+          "AEDA-CV1-081"
         ]
       }
     ]

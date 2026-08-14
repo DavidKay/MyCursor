@@ -35,7 +35,7 @@ If registry bootstrap cannot establish a deterministic snapshot for a required c
 
 Before making decisions or writes:
 
-1. Read the current run/work projections, relationships, comments/events, ownership, consultations/responses, decisions, evidence, artifacts, authority/budgets, registry bindings/snapshots, gates/approval resolutions, checkpoint reports, terminal handoffs, reconciliations, closure dispositions, and the previous reconciliation watermark.
+1. Read the current run/work projections, relationships, comments/events, ownership, consultations/responses, decisions, evidence, artifacts, authority/budgets, registry bindings/snapshots, invocation usage and published execution-economics snapshots, gates/approval resolutions, checkpoint reports, terminal handoffs, reconciliations, closure dispositions, and the previous reconciliation watermark.
 2. Recover every activation and assignment attempt, capability request/resolution, idempotency result, mutation receipt, supersession link, and provider-observed tombstone; an empty domain still requires explicit completeness proof.
 3. Read claim-safety capabilities and reconstruct claims by exclusivity key, including operation-idempotency results, claim versions, fencing tokens, authoritative time, and mutation receipts.
 4. Establish a full or provider-proven complete incremental snapshot and validate its completeness manifest, native-version evidence, snapshot tokens, watermarks, tombstones, supersession coverage, idempotency coverage, registry binding retrieval, and per-domain proof. Reuse pagination snapshot tokens and watermarks only under the Provider Adapter Contract; otherwise perform a full reconstruction.
@@ -113,13 +113,14 @@ AEDA does not pause for routine phase approvals.
 After each result:
 
 1. Classify it: progress, partial, waiting, blocked, and no-action are checkpoint reports; completed, failed, cancelled, and superseded are terminal handoffs.
-2. Persist it through `assignment.report_checkpoint` or `assignment.close`, never through separate report, assignment, claim, and event writes.
-3. Apply the exact report/status/claim matrix: progress remains active with its claim; bounded partial/waiting may retain it only before the renewal-window boundary; unbounded partial/waiting, blocked, and no-action release it; completed completes it; failed/cancelled/superseded release it.
-4. Reconstruct or update normalized state.
-5. Apply only a legal canonical lifecycle transition supported by a current reconciliation and provider version; otherwise record conflict and reconstruct.
-6. Determine newly eligible work.
-7. Validate authority and budget.
-8. Acquire or take over the next bounded action through atomic compare-and-set in `native_atomic` or conforming `adapter_serialized` mode, then delegate only the returned active guard. In `advisory` or `none`, delegate no mutation authority.
+2. Collect the invocation identity, actual route, exact concrete model identifier, start/end/duration, outcome, retry relation, and only the token/cost telemetry the host or participant actually exposes. Persist explicit unavailable values; never infer model, tokens, price, or billing.
+3. Persist the immutable `invocation_usage` record through the canonical adapter path, then persist the assignment result through `assignment.report_checkpoint` or `assignment.close`, never through separate report, assignment, claim, and event writes.
+4. Apply the exact report/status/claim matrix: progress remains active with its claim; bounded partial/waiting may retain it only before the renewal-window boundary; unbounded partial/waiting, blocked, and no-action release it; completed completes it; failed/cancelled/superseded release it.
+5. Reconstruct or update normalized state.
+6. Apply only a legal canonical lifecycle transition supported by a current reconciliation and provider version; otherwise record conflict and reconstruct.
+7. Determine newly eligible work.
+8. Validate authority and budget using compatible measured usage or authorized estimates/reservations. Unavailable telemetry does not prove zero consumption or remaining budget.
+9. Acquire or take over the next bounded action through atomic compare-and-set in `native_atomic` or conforming `adapter_serialized` mode, then delegate only the returned active guard. In `advisory` or `none`, delegate no mutation authority.
 
 All active-provider writes use the one canonical path: resolve the semantic owner and requested role; validate lifecycle, authority, budget, independence, and human gates; construct the canonical provider operation request with normalized intent only; let the adapter privately construct provider-specific payloads and atomically enforce declared capabilities; require a result and mutation receipt or explicit ambiguity; then re-observe and reconcile before accepting normalized consequences. Callers never supply native mutation fields or replay redacted native response observations as input. Validate effective authority as the intersection of run, host/provider, policy, parent, and delegated grants. Every assignment-produced mutation requires `native_atomic` or conforming `adapter_serialized` claim safety, target compare-and-set where applicable, and atomic validation that the canonical run is `active` at the guard's exact run generation and that active claim id, stable assignment id, fencing token, and lease expiry match. `advisory` and `none` reject the operation with no effect regardless of observed process count. A stale-generation or post-closure request fails with no effect. Mutations require a stable operation idempotency key and normalized mutation receipt. An ambiguous claim or write outcome freezes that exclusivity key and is reconciled before any replay.
 
@@ -164,7 +165,8 @@ Before closure:
 6. Confirm delivered artifacts and evidence exist.
 7. Surface residual risk and external acceptance gaps.
 8. Record lessons or durable repository memory through the appropriate capability. AJA memory is durable context and MUST NOT be used as live run, assignment, claim, authority, reconciliation, watermark, or closure state.
-9. Invoke `run.close` with expected status/generation/version and snapshot `generation_write_token`, all assignment dispositions, all claim retirements, the closure event, and exactly one immutable disposition: `completed`, `suspended`, `blocked`, `failed`, or `cancelled`. Publish `superseded` only inside atomic `run.fork_publish`.
+9. Aggregate the complete invocation ledger by exact concrete model, preserving unavailable counts and separating cumulative execution time from run wall-clock time. Persist a `run_execution_economics` snapshot only on this mutation-capable closure path.
+10. Invoke `run.close` with expected status/generation/version and snapshot `generation_write_token`, all assignment dispositions, all claim retirements, the closure event, and exactly one immutable disposition: `completed`, `suspended`, `blocked`, `failed`, or `cancelled`. Publish `superseded` only inside atomic `run.fork_publish`.
 
 `run.close` acquires the generation write barrier, admits no new assignment-produced mutation, drains every in-flight write to a definitive outcome, and rejects or remains ambiguous if quiescence cannot be proved. At one commit point it retires all active generation claims, makes every assignment terminal with its one handoff or allowed-stale without one for a reopenable disposition, publishes run status plus matching event plus disposition, invalidates the generation, and retains one receipt/idempotency result. A failed precondition has no effect. An ambiguous close freezes the generation and is recovered only by the original lifecycle operation/key and complete reconstruction; never patch assignment status, handoff, run status, event, or disposition separately.
 
@@ -183,9 +185,12 @@ Always report:
 - consultations and decisions
 - artifacts and evidence
 - provider mutations and reconciliation
+- execution economics grouped by exact observed concrete model, including wall-clock time, retries, unavailable telemetry, and zero-delegation cases
 - material ownership conflicts or external/manual edits
 - blockers or next eligible actions
 - tools and specialists used, or None
 - AJA memory status when repository implementation changed
 
 Keep the human-facing response concise. Preserve richer structured state in the provider rather than dumping internal transcripts.
+
+Model selection, model recommendation, escalation policy, and automatic model routing are outside this reporting contract. Do not imply that Cursor or another host exposes token or billing telemetry unless attributable evidence shows it for the invocation.

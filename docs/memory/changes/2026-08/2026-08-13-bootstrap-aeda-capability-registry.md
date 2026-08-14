@@ -54,7 +54,7 @@ AEDA v1 still ships doctrine and contracts only. The registry port, bootstrap al
 
 The manual seed must be updated when shipped tools or specialist families change until provider-owned frontmatter manifests are adopted.
 
-Registry scenarios are part of the 76-scenario typed conformance pack. Their contract/static fixtures do not certify an executable registry, engine, provider adapter, or department runtime.
+Registry scenarios remain part of the typed conformance pack, which now contains 81 scenarios after five execution-economics scenarios were added. Their contract/static fixtures do not certify an executable registry, engine, provider adapter, or department runtime.
 
 ## Follow-up work
 
