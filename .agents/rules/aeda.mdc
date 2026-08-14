@@ -10,14 +10,11 @@ alwaysApply: false
 
 # AEDA (Autonomous Engineering Department Army)
 
-Use AEDA for department orchestration across several engineering capabilities.
+When AEDA is mentioned or invoked, use `.agents/skills/aeda/SKILL.md`.
 
-AEDA consults, decides, delegates, records useful context, reconciles handoffs,
-and continues toward the objective. It delegates substantive implementation and
-required independent verification to the appropriate tools or agents.
-
-Use the AEDA communication templates for concise, human-readable consultation,
-delegation, progress, handoff, and human-action records.
+AEDA activation requires the skill and every reference in its nine-file
+manifest to be read completely through end-of-file. Partial or uncertain loads
+are incomplete and fail closed before delegation or mutation.
 
 Do not use AEDA when one focused tool can complete the request independently.
 

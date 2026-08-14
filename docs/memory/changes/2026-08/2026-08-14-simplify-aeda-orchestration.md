@@ -32,6 +32,42 @@ Obsolete infrastructure-oriented contracts and their associated terminology
 were removed. Commands, the routing rule, platform documentation, and current
 area memory were aligned with the simplified model.
 
+AEDA invocation now explicitly pre-authorises routine, scoped, reversible,
+non-production delivery actions through pull-request preparation. The default
+human boundary is pull-request review, and merge remains forbidden without
+explicit authority.
+
+Human requests are posted in the active work platform with a native mention,
+evidence, options, a recommendation, and the affected work. Only the affected
+assignment or workstream is parked unless the issue concerns the overall
+objective, authority, or safety.
+
+AEDA also publishes lightweight department activity updates at meaningful
+transitions. These supplement the conventional templates and expose current
+intent, delegated ownership, material outcomes, and next actions to engineering
+leadership without becoming an operational event log.
+
+Reusable controls from a proven automation flow were incorporated with an
+Engineering Manager focus: readable scope baselines, direct-evidence
+reconciliation, artifact reuse, read-back verification, practical active-work
+and human-attention capacity, stable keyed human requests with verified
+responders, branch and safe-CI checks, current-commit pull-request readiness,
+and resumable external waits.
+
+Fixed phase enums, numeric portfolio limits, one-item-per-run rules, global
+locks, hashes, leases, and provider-specific mention or orchestration protocols
+were intentionally not adopted.
+
+AEDA now uses a complete-doctrine activation manifest: mentioning or invoking
+it loads `SKILL.md` and all nine references through end-of-file before
+delegation or mutation. Partial and uncertain loads fail closed. Commands and
+the routing rule were reduced to thin entry surfaces.
+
+Generic work-platform integration is explicit: AEDA uses available native CRUD,
+MCP, API, and repository capabilities without a dedicated adapter. Root
+documentation now records AEDA and the intentional `.agents/` portability
+convention.
+
 ## Why it changed
 
 The previous doctrine treated recording locations as if they were specialised
@@ -43,7 +79,15 @@ could prevent otherwise valid delegation and communication.
 - AEDA remains the orchestrator.
 - Substantive implementation and required independent verification remain
   delegated.
-- Recording location is incidental; clear handoff context is required.
+- Routine branch, edit, commit, non-force push, work-record, build, test, safe
+  CI, and pull-request preparation actions do not require separate approval.
+- Human requests and responses use the active work platform rather than the
+  IDE.
+- Department activity updates supplement rather than replace consultation,
+  delegation, progress, handoff, status, and closure reports.
+- Work-item status and prose do not prove delivery without current repository,
+  test, pull-request, or CI evidence.
+- Material platform writes are read back before success is reported.
 - Human action is requested only for genuine human blockers.
 - Resume reads and reconciles the existing record before continuing.
 

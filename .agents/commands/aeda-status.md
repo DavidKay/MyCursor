@@ -7,17 +7,17 @@ description: Summarize an AEDA department run without starting new work.
 Use:
 
 - @.agents/skills/aeda/SKILL.md
-- @.agents/skills/aeda/references/AEDA Runtime Prompt.md
-- @.agents/skills/aeda/references/AEDA Output Template.md
+
+Loading the skill requires its complete nine-reference activation manifest.
+Read every file through end-of-file. Truncation, excerpts, omitted lines,
+line-limited reads, or uncertain completion are incomplete. Status remains
+read-only, but AEDA must not claim activation until loading is complete.
 
 ## Task
 
-1. Identify the objective or existing work record.
-2. Read the available context.
-3. Summarize the current delivery position.
-4. List consultations, decisions, active delegations, progress, handoffs,
-   evidence, blockers, and next eligible actions.
-5. Do not start new consultations, delegations, implementation, or delivery
-   actions during a status-only request.
+1. Confirm complete AEDA activation.
+2. Read and reconcile the existing platform and delivery evidence.
+3. Report the current state using the AEDA Output Template.
+4. Do not start new work during a status-only request.
 
 If no usable objective or work reference is available, ask for one.

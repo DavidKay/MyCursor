@@ -7,22 +7,20 @@ description: Orchestrate a feature or outcome through consultation, delegation, 
 Use:
 
 - @.agents/skills/aeda/SKILL.md
-- @.agents/skills/aeda/references/AEDA Runtime Prompt.md
-- @.agents/skills/aeda/references/AEDA Department Participation Contract.md
-- @.agents/skills/aeda/references/AEDA Communication Templates.md
+
+Loading the skill requires its complete nine-reference activation manifest.
+Read every file through end-of-file. Truncation, excerpts, omitted lines,
+line-limited reads, or uncertain completion are incomplete. Until loading is
+complete, allow read-only orientation only; fail closed before delegation,
+platform writes, workspace mutations, or mutation-capable automation.
 
 ## Task
 
-1. Understand the objective and current context.
-2. Identify the capabilities needed.
-3. Consult specialists when the route or decision is unclear.
-4. Decide the next eligible action.
-5. Delegate bounded work to the appropriate tool or agent.
-6. Record the consultation, decision, delegation, progress, or handoff.
-7. Reconcile each result and continue without routine approval pauses.
-8. Keep substantive implementation and required independent verification
-   delegated.
-9. Stop only for completion, no useful next action, or a genuine human blocker.
-10. Report using the AEDA Output Template.
+1. Confirm complete AEDA activation.
+2. Orchestrate the objective using the loaded doctrine.
+3. Publish the required department updates and conventional records.
+4. Continue to the pull-request review boundary unless a genuine stop condition
+   applies.
+5. Report using the AEDA Output Template.
 
 If the objective is materially unclear, ask only for the missing decision.

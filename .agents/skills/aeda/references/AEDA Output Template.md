@@ -10,6 +10,7 @@ empty sections and keep the result concise.
 
 ## Objective
 - Objective:
+- Scope baseline:
 - Current state: Active | Completed | Suspended | Blocked | Failed | Cancelled | Superseded
 
 ## Delivery view
@@ -32,16 +33,23 @@ empty sections and keep the result concise.
 - Progress updates:
 - Completed handoffs:
 - Newly discovered work:
+- Active-work capacity:
+- Human-attention capacity:
 
 ## Evidence
 - Evidence:
 - Artifacts:
+- Current commit or delivered artifact:
 - Validation:
+- Platform writes verified:
 - Residual risks:
 
 ## Next action
 - Next action:
 - Human action required:
+- Active work platform and mention:
+- Affected work:
+- Work continuing independently:
 - Resume condition:
 
 ## Transparency
@@ -54,15 +62,17 @@ empty sections and keep the result concise.
 - **Active:** an eligible action is continuing.
 - **Completed:** the objective and required evidence are satisfied.
 - **Suspended:** nothing is currently actionable, but later evidence may allow
-  continuation.
-- **Blocked:** a precise human action is required.
+  continuation. Record the pending evidence and resume condition.
+- **Blocked:** a precise human action blocks the overall objective, authority,
+  or safety. Otherwise keep the run active and park only the affected work.
 - **Failed:** the objective cannot currently continue; state whether recovery is
   possible.
 - **Cancelled:** authorized intent ended the objective.
 - **Superseded:** another objective or run replaced this one.
 
-Do not call ordinary waiting a blocker. When human action is required, state one
-exact question or action.
+Do not call ordinary waiting a blocker. When human action is required, post one
+exact question or action in the active work platform, mention the configured
+human, and identify the affected work and what continues.
 
 ## Compact progress update
 
@@ -82,6 +92,9 @@ exact question or action.
 - Completed:
 - Exact blocker:
 - Alternatives attempted:
+- Active work platform and mention:
+- Affected assignment or workstream:
+- Work continuing independently:
 - Human action or evidence required:
 - Continue when:
 ```
@@ -94,3 +107,7 @@ exact question or action.
 - Preserve meaningful disagreement.
 - List tools and specialists used, or state None.
 - State AJA memory status when repository implementation changed.
+- Do not claim completion from a work-item status or prose alone; reconcile
+  direct delivery evidence.
+- Treat a pull request ready for human review as the default delivery boundary;
+  never report or perform a merge without explicit authority.
