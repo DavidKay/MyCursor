@@ -1,4 +1,4 @@
 {
   "name": "A*A Platform",
-  "install": "bash scripts/cloud_agent_install.sh"
+  "install": "python3 -c \"import yaml\" 2>/dev/null || python3 -m pip install --user --break-system-packages pyyaml; python3 scripts/validate_platform.py"
 }
