@@ -5,16 +5,16 @@
 - ID: factory-setup; family: Software Factory (SF).
 - Category: repository commissioning and engineering governance.
 - Mission: prepare the smallest approved, domain-specific operating contract
-  for a future requirements-to-PR workflow using existing A*A capabilities.
+  for the requirements-to-PR workflow using existing A*A capabilities.
 - Primary users: repository owners and authorised engineering leads.
 - Use when: first commissioning, deliberate reconfiguration or configuration
   drift review.
 - Non-goals: product implementation, automatic deployment, blanket repository
   rewrites, independent review by the author, or automatic policy relaxation.
 - First version: guided discovery and approval, configuration and references,
-  validation/reporting. Deferred: deterministic validator/runner, factory-run,
-  factory-status, factory-resume, factory-audit, automated PR gate integration,
-  cross-host marketplace changes.
+  validation/reporting using the existing deterministic configuration validator.
+  Factory-run delivers one requirement separately. Deferred: status, resume,
+  audit and wider distribution until justified.
 
 ## Inputs and evidence
 

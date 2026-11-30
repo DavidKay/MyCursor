@@ -10,7 +10,7 @@ and reserved human decisions.
 | ENG-002 | Prefer existing capabilities over overlapping functionality. |
 | ENG-003 | Preserve portability wherever practical. |
 | ENG-004 | Scale engineering effort to the requirement and risk. |
-| ENG-005 | High-risk changes require independent verification; select it for standard changes when warranted by complexity or risk. |
+| ENG-005 | Standard and high-risk changes require independent verification; genuinely lightweight changes are exempt unless stricter controls apply. |
 | ENG-006 | Mandatory verification must not be silently bypassed, weakened or misrepresented. |
 | ENG-007 | Scoped factory delivery may autonomously create branches, implement, commit, push without force and open PRs within approved authority. |
 | ENG-008 | Merge, release and deployment are reserved human decisions unless separately authorised; auto-merge is prohibited in v1. |
@@ -35,5 +35,4 @@ inventing policy.
 For self-modification, record the governing revision and retain the original
 acceptance criteria, policies, workflow and checks. Proposed changes to
 these artefacts are reviewed in a PR and may govern subsequent runs only
-after approval. No candidate may relax its own gates. Technical pinning and
-enforcement are future implementation work.
+after approval. No candidate may relax its own gates. Use the approved base revision and PR diff; independent review of the final candidate must verify the original criteria.

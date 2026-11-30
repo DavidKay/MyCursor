@@ -1,9 +1,9 @@
-# Factory Configuration Contract (v1, proposed manual validation)
+# Factory Configuration Contract (v1)
 
 The product repository owns .factory/factory.yaml and any referenced documents.
 The plugin owns shared defaults; the product owner approves refinements.
-A future run must pin the approved configuration and relevant factory version
-at its start. A run must not modify its own governing baseline to pass a gate.
+A run must identify the approved base revision and use its contract and workflow
+throughout. A run must not modify its own governing baseline to pass a gate.
 
 ## Minimum contract
 
@@ -36,7 +36,8 @@ Profiles: prototype, production, high-risk. Apply higher-risk rules to
 sensitive components via referenced policies, not by silently lowering controls.
 status is draft or commissioned. An owner-approved configuration with no
 unresolved mandatory decisions and structurally valid references may be
-commissioned; this is not a claim that delivery works. An empty checks list
+commissioned; factory-run must reject drafts even if structurally valid.
+Commissioned status is not a claim that delivery works. An empty checks list
 is acceptable only in a draft or if the owner explicitly documents why
 there are no applicable executable checks and what alternative evidence is
 mandatory. Production/high-risk missing verification must be escalated.
@@ -51,7 +52,9 @@ A genuine conflict blocks rather than silently choosing the weaker rule.
 
 Each verification check declares a unique id, an executable argument list
 (argv, not an interpolated shell string), repo-relative cwd, and required
-boolean. Example only:
+boolean. A required check applies to every run; a check with required: false
+can still be mandatory when an approved policy or standard makes it applicable.
+Example only:
 
 ```yaml
 verification:
@@ -68,8 +71,8 @@ commands may run; argv is not itself a security boundary. Inspect command
 behaviour for destructive, publishing, network or live-system effects.
 Use the host’s appropriate execution controls. independent_review may be true
 (always independent), false (unless the profile or policy requires it), or
-risk-based (required for high-risk changes; selected for standard changes
-when warranted). Self-review cannot satisfy independent review. High-risk work
+risk-based (required for standard and high-risk changes; lightweight changes
+are exempt unless stricter policy applies). Self-review cannot satisfy independent review. High-risk work
 requires independent review and explicit human decisions at critical boundaries. A check cannot be removed mid-run to obtain a passing
 outcome.
 

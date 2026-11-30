@@ -23,6 +23,10 @@ verification:
         - scripts/validate_platform.py
       cwd: .
       required: true
+    - id: python-unit-tests
+      argv: [python, -B, -m, unittest, discover, -s, tests]
+      cwd: .
+      required: false # Mandatory when Python tooling or its tests are affected; see verification standard.
 
   independent_review: risk-based
 

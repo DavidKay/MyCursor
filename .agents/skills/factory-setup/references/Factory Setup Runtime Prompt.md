@@ -51,15 +51,14 @@ Do not copy the entire A*A platform into .factory/.
 
 ## 5. Validate
 
-Read back each changed file, check YAML parsing where a parser is available,
-required fields, unique check IDs, referenced paths within the repo, approved
-authority and risk consistency. Check configured commands are explicit and
+Read back each changed file and run the existing deterministic configuration
+validator from the A*A checkout against the target repository. Review approved
+authority, policy and risk consistency separately. Check configured commands are explicit and
 non-publishing; do not run them without agreed permission. If permission is
 given, execute only safe agreed baseline checks and report command, exit code,
 and evidence; distinguish pre-existing failures from introduced changes.
 An unavailable required check or unresolved mandatory decision prevents
-commissioned status. Do not claim schema enforcement where only manual
-review exists. Review the final diff; record AJA memory if available and
+commissioned status. Structural validation alone does not establish readiness. Review the final diff; record AJA memory if available and
 meaningful. No automatic commits, push, merge or deployment during setup.
 
 ## 6. Report
