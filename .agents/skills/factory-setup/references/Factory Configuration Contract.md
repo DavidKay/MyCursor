@@ -77,5 +77,7 @@ for draft PR requires branch, commit and push permissions; host capabilities
 and authorisation still apply. auto_merge must be false in v1. Deployment
 and release are outside scope.
 
-No schema validator or runtime enforcement exists in this slice; these are
-documented contracts for human/agent review and later deterministic tooling.
+The [configuration validation guide](../../../../docs/a-star-a-platform/software-factory.md#validate-a-factory-configuration)
+documents the standalone v1 validator. Human review still establishes owner
+approval, readiness, policy conflicts and any exception for missing checks.
+The validator reports policy gaps that require that review.

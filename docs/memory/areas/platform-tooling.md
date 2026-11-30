@@ -41,7 +41,10 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Factory setup is opt-in commissioning, not implementation or orchestration.
 - Shared doctrine lives in .agents/skills/factory-setup/; approved product configuration lives under .factory/.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
-- A*A capabilities retain ownership; factory-run and deterministic enforcement are deferred. Dogfood MyCursor with a pinned governing version.
+- A*A capabilities retain ownership. The standalone `scripts/validate_factory.py`
+  checks v1 configuration in any supplied repository. Use the platform
+  validator for A*A package integrity. Runtime enforcement and factory-run
+  are deferred. Dogfood MyCursor with a pinned governing version.
 
 - MyCursor's production contract in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
   allows scoped delivery through draft PR creation and requires platform
@@ -134,6 +137,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-validate-factory-configuration.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-commission-my-cursor-factory.md`
 
