@@ -48,8 +48,11 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   applicable architecture and policy before implementation. The commissioned
   contract must already be committed on the delivery base. Select applicable
   functional checks before coding; structural checks cannot substitute. Use
-  direct host checks and a concise PR
-  record rather than a bespoke evidence runner.
+  direct host checks and a concise PR record rather than a bespoke evidence runner.
+  Factory-run has one self-contained, explicit-invocation skill and thin command.
+  Actual exit codes and approved success criteria govern check outcomes; a
+  failed or incomplete mandatory check blocks readiness. Authorised blocked
+  drafts are labelled [BLOCKED]; no future-CI substitution.
 - MyCursor uses risk-based review: independent review is required for standard
   and high-risk changes; lightweight work is exempt unless stricter policy
   applies. Python unit tests are mandatory when Python tooling or tests are
@@ -138,6 +141,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-harden-factory-run-gates.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-close-factory-required-gaps.md`
 - `docs/memory/changes/2026-11/2026-11-30-simplify-software-factory.md`

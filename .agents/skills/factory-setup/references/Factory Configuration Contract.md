@@ -64,6 +64,11 @@ Where component-specific checks are needed, specify the applicability rule and
 exact command or deterministic selection rule in the referenced verification
 standard; register stable commands here when practical. Missing applicable
 mandatory functional checks block readiness even if structural checks pass.
+Define how each mandatory check executes and what constitutes success; its
+actual exit code and applicable success criteria determine the outcome. A failed
+restore, incomplete run or unavailable result cannot pass. If CI is the approved
+execution source, define that explicitly and require its result for the final
+candidate. Do not substitute future CI or narrower checks for missing evidence.
 Example only:
 
 ```yaml

@@ -145,7 +145,7 @@ through your normal review process before using it as the governing baseline.
 ## 4. Deliver a requirement
 
 In a commissioned repository, explicitly select
-[factory-run](.agents/skills/factory-run/SKILL.md).
+[factory-run](.agents/skills/factory-run/SKILL.md) (Cursor: `/factory-run` where exposed).
 
 For example, in Codex with the skill available:
 
@@ -165,8 +165,9 @@ You can also supply a product specification, issue or bounded requirement.
 The factory reads the approved product contract, understands the applicable
 domain and architecture, classifies the change, implements it, verifies it and
 prepares a PR when authorised. Independent review is required according to the
-governing configuration and risk. Missing mandatory evidence blocks a readiness
-claim. You review and decide whether to merge.
+governing configuration and risk. Every mandatory check must actually pass, with exit codes and evidence
+recorded. Missing or failed mandatory evidence blocks readiness; an authorised
+blocked draft is labelled [BLOCKED]. You review and decide whether to merge.
 
 ## Configuration
 
