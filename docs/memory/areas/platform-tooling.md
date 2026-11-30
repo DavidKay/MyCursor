@@ -41,21 +41,14 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Factory setup is opt-in commissioning, not implementation or orchestration.
 - Shared doctrine lives in .agents/skills/factory-setup/; approved product configuration lives under .factory/.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
-- A*A capabilities retain ownership. The standalone `scripts/validate_factory.py`
-  checks v1 configuration in any supplied repository. Use the platform
-  validator for A*A package integrity. The verification runner records
-  mandatory-check evidence from a pinned baseline against an exact committed
-  candidate. The explicit factory-run skill coordinates bounded delivery
-  through human PR review. SF-005 exercises the merged skill on a small
-  Windows evidence-guide fix.
-
-- MyCursor's production contract in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
-  allows scoped delivery through draft PR creation and requires platform
-  validation, applicable acceptance and regression checks, and independent
-  review for substantive work. It caps rework at two attempts. The contract
-  becomes governing after human merge.
-- v1 independent_review is true for all factory runs; trivial focused
-  workflows remain exempt as documented in the verification standard.
+- A*A capabilities retain ownership. `scripts/validate_factory.py` checks
+  configuration; the platform validator checks A*A package integrity.
+  Factory-run uses host and Git capabilities, direct approved checks, and a
+  concise PR record rather than a bespoke snapshot and evidence runner.
+- MyCursor uses risk-based review: independent review is required for high-risk
+  changes and selected for standard changes when warranted. Required checks,
+  the two-attempt rework limit, and human merge decisions remain in force.
+  Governance changes take effect only after approval for subsequent runs.
 
 ## AEDA conventions
 

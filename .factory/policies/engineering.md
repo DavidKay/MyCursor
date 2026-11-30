@@ -10,7 +10,7 @@ and reserved human decisions.
 | ENG-002 | Prefer existing capabilities over overlapping functionality. |
 | ENG-003 | Preserve portability wherever practical. |
 | ENG-004 | Scale engineering effort to the requirement and risk. |
-| ENG-005 | Substantive changes require independent verification; trivial focused work is exempt as described in the verification standard. |
+| ENG-005 | High-risk changes require independent verification; select it for standard changes when warranted by complexity or risk. |
 | ENG-006 | Mandatory verification must not be silently bypassed, weakened or misrepresented. |
 | ENG-007 | Scoped factory delivery may autonomously create branches, implement, commit, push without force and open PRs within approved authority. |
 | ENG-008 | Merge, release and deployment are reserved human decisions unless separately authorised; auto-merge is prohibited in v1. |

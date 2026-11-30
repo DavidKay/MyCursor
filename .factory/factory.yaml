@@ -24,7 +24,7 @@ verification:
       cwd: .
       required: true
 
-  independent_review: true
+  independent_review: risk-based
 
 execution:
   max_rework_attempts: 2

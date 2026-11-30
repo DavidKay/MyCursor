@@ -152,7 +152,9 @@ class Validation:
             self.check_delivery(fields["delivery"])
 
     def check_verification(self, data: dict, profile: str | None, status: str | None) -> None:
-        verification = self.fields(data, "verification", checks=list, independent_review=bool)
+        verification = self.fields(data, "verification", checks=list, independent_review=(bool, str))
+        if isinstance(verification.get("independent_review"), str) and verification["independent_review"] != "risk-based":
+            self.error("verification.independent_review", "expected boolean or risk-based")
         if profile == "high-risk" and verification.get("independent_review") is False:
             self.error("verification.independent_review", "must be true for the high-risk profile")
 

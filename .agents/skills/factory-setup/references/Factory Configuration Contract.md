@@ -66,10 +66,12 @@ verification:
 Never assume this command applies to a repository. Only owner-approved
 commands may run; argv is not itself a security boundary. Inspect command
 behaviour for destructive, publishing, network or live-system effects.
-Use a bounded execution environment. independent_review specifies a
-separate reviewer when true; self-review cannot satisfy it. High-risk work
-requires independent review and explicit human decisions at critical
-boundaries. A check cannot be removed mid-run to obtain a passing outcome.
+Use the host’s appropriate execution controls. independent_review may be true
+(always independent), false (unless the profile or policy requires it), or
+risk-based (required for high-risk changes; selected for standard changes
+when warranted). Self-review cannot satisfy independent review. High-risk work
+requires independent review and explicit human decisions at critical boundaries. A check cannot be removed mid-run to obtain a passing
+outcome.
 
 execution.max_rework_attempts is a non-negative integer, a proposed default
 of two. Delivery flags are explicit booleans defaulting to false. Permission
