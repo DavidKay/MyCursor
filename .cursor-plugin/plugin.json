@@ -17,8 +17,7 @@
     "aea",
     "apa",
     "aia",
-    "ava",
-    "acea"
+    "ava"
   ],
   "skills": ".agents/skills",
   "rules": ".agents/rules",
