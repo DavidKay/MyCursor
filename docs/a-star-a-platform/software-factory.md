@@ -141,8 +141,9 @@ Supply enough context to identify the intended change and its outcome. The
 skill uses the approved pinned contract, the host's existing A*A capabilities,
 and the standalone validator and evidence runner above. It reaches a PR for
 human review or reports the unmet gate. Required independent review and
-verification must match the exact final commit. The contract and host govern
-delivery permissions.
+verification must match the exact final commit. When the candidate changes
+how a required check works, readiness still depends on trusted evidence for
+the original criteria. The contract and host govern delivery permissions.
 
 This is an interactive skill. Persistent execution, resumability and wider
 host distribution are later work.

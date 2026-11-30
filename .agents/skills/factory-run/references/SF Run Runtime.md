@@ -50,6 +50,16 @@
    to run selected baseline checks and verify the saved evidence. Missing,
    failed, unavailable, timed-out, skipped or stale required checks block
    readiness. Host permission and isolation requirements still apply.
+
+   A pinned argv can still execute check code from the candidate. Inspect the
+   diff for changes to required check implementations, fixtures, imports or
+   configuration that could weaken the governing criteria. A pass produced
+   by those changes is supplementary. Require trusted evidence that the
+   original check or an owner-approved equivalent tests the exact candidate
+   against the same criteria. Use the governing implementation with candidate
+   inputs when supported. A baseline-only run or a modified candidate snapshot
+   cannot establish that evidence. If the original criteria cannot be
+   verified, block readiness and keep the original contract in force.
 3. Record acceptance and regression outcomes with direct evidence. When the
    contract requires independent review, give AVA or the independent
    reviewer the original requirement, governing commit, exact candidate,

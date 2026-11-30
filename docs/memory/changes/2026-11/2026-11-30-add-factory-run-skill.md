@@ -9,7 +9,8 @@ platform supplies the existing engineering capabilities.
 ## What changed
 
 The factory-run skill keeps the approved product contract and trusted A*A
-tooling fixed through implementation, checks and independent review. It uses
+tooling fixed through implementation, checks and independent review. Changes
+to a required check still need evidence for the original criteria. It uses
 the existing standalone scripts for exact-revision evidence and the host's
 Git and PR capabilities for authorised delivery. It records blockers and
 stops at human review. Meaningful changes use the existing AJA memory.
