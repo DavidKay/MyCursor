@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -92,10 +93,10 @@ elif action == 'fail':
         path = self.repo / ".factory" / "factory.yaml"
         path.write_text(yaml.safe_dump(self.config), encoding="utf-8")
 
-    def cli(self, mode, *args):
+    def cli(self, mode, *args, git=None):
         return subprocess.run(
-            [sys.executable, str(CLI), mode, str(self.repo), "--baseline", self.baseline,
-             "--candidate", self.candidate, *args],
+            [sys.executable, str(CLI), mode, str(self.repo), "--git", git or shutil.which("git"),
+             "--baseline", self.baseline, "--candidate", self.candidate, *args],
             cwd=self.root, env={**os.environ, "SF_TEST_SECRET": "fixture credential"},
             capture_output=True, text=True, encoding="utf-8", timeout=25,
         )
@@ -185,6 +186,59 @@ elif action == 'fail':
         entry = json.loads(result.stdout)["checks"][0]
         self.assertEqual(entry["status"], "unavailable")
         self.assertIn("cwd", entry["reason"])
+
+    def test_preflight_does_not_invoke_candidate_selected_git_filter(self):
+        (self.repo / ".gitattributes").write_text("README.md filter=fixture\n", encoding="utf-8")
+        self.baseline = self.candidate = self.commit("select a Git filter")
+        passing = self.run_checks("required")
+        self.assertEqual(passing.returncode, 0, passing.stderr + passing.stdout)
+        evidence = self.save(passing.stdout)
+        script = self.root / "filter.py"
+        marker = self.root / "filter-ran"
+        script.write_text(
+            f"import sys; from pathlib import Path; Path({str(marker)!r}).touch(); "
+            "sys.stdout.buffer.write(sys.stdin.buffer.read())",
+            encoding="utf-8",
+        )
+        self.git("config", "filter.fixture.clean", f'"{Path(sys.executable).as_posix()}" "{script.as_posix()}"')
+        metadata = (self.repo / "README.md").stat()
+        os.utime(self.repo / "README.md", (metadata.st_atime, metadata.st_mtime + 2))
+        skipped = self.run_checks()
+        self.assertEqual(skipped.returncode, 1, skipped.stderr)
+        self.assertFalse(marker.exists())
+        self.assertEqual(self.cli("verify", evidence).returncode, 0)
+        self.assertFalse(marker.exists())
+
+    def test_refuses_git_from_candidate_or_relative_path(self):
+        placeholder = self.repo / "git.exe"
+        placeholder.touch()
+        for path in ("git.exe", str(placeholder)):
+            with self.subTest(path=path):
+                result = self.cli("run", git=path)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("trusted Git", result.stderr)
+
+    def test_evidence_requires_runtime_metadata(self):
+        passing = self.run_checks("required")
+        self.assertEqual(passing.returncode, 0, passing.stderr + passing.stdout)
+        original = json.loads(passing.stdout)
+        self.assertEqual(len(original["checks"][0]["program"]["sha256"]), 64)
+        for field, replacement in (
+            ("platform", None), ("timeout_seconds", True), ("started_at", False),
+            ("finished_at", ["not a timestamp"]),
+        ):
+            with self.subTest(field=field):
+                evidence = json.loads(passing.stdout)
+                evidence[field] = replacement
+                self.assertEqual(self.cli("verify", self.save(json.dumps(evidence))).returncode, 1)
+        for field, replacement in (
+            ("started_at", True), ("finished_at", "2000-01-01T00:00:00+00:00"),
+            ("output", {"complete": True}), ("program", None),
+        ):
+            with self.subTest(check_field=field):
+                evidence = json.loads(passing.stdout)
+                evidence["checks"][0][field] = replacement
+                self.assertEqual(self.cli("verify", self.save(json.dumps(evidence))).returncode, 1)
 
     def test_rejects_wrong_candidate_and_unknown_selection(self):
         self.assertEqual(self.run_checks("not-from-baseline").returncode, 1)

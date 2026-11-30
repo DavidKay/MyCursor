@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -85,7 +86,12 @@ def execute(repository: Repository, candidate: str, check: dict, tool: Path | No
         return {"status": "unavailable", "reason": "approved cwd is unavailable in the candidate"}
     private = scratch / "process"
     private.mkdir()
-    return run_check(check["argv"], tool, cwd, private, timeout)
+    fingerprint = hashlib.sha256()
+    with tool.open("rb") as executable:
+        for chunk in iter(lambda: executable.read(65536), b""):
+            fingerprint.update(chunk)
+    program = {"filename": tool.name, "sha256": fingerprint.hexdigest()}
+    return {**run_check(check["argv"], tool, cwd, private, timeout), "program": program}
 
 
 def mandatory_passed(entries: list[dict]) -> bool:
@@ -109,10 +115,9 @@ def run(args: argparse.Namespace, repository: Repository, checks: list[dict], co
     for check in checks:
         entry = {
             **describe(check), "started_at": None, "finished_at": None, "exit_code": None, "output": None,
-            "status": "not-run", "reason": "check was not explicitly selected",
+            "program": None, "status": "not-run", "reason": "check was not explicitly selected",
         }
         if check["id"] in selected:
-            repository.require_current(args.candidate)
             entry.update(started_at=now())
             with tempfile.TemporaryDirectory(prefix="factory-check-") as temporary:
                 try:
@@ -138,6 +143,61 @@ def unique_json_object(pairs: list[tuple[str, object]]) -> dict:
     return obj
 
 
+def timestamps(record: dict) -> tuple[datetime, datetime]:
+    values = []
+    for label in ("started_at", "finished_at"):
+        value = record.get(label)
+        if not isinstance(value, str):
+            raise ValueError(f"missing or invalid {label} timestamp in evidence")
+        date = datetime.fromisoformat(value)
+        if date.utcoffset() != timezone.utc.utcoffset(None):
+            raise ValueError(f"{label} must be UTC in evidence")
+        values.append(date)
+    start, end = values
+    if start > end:
+        raise ValueError("evidence timestamps are out of order")
+    return start, end
+
+
+def verify_details(entry: dict, scope: tuple[datetime, datetime]) -> None:
+    status = entry.get("status")
+    if not isinstance(status, str) or status not in STATUSES:
+        raise ValueError("invalid check outcome in evidence")
+    fields = ("started_at", "finished_at", "exit_code", "output", "program")
+    if any(field not in entry for field in fields):
+        raise ValueError("check outcome is missing runtime fields")
+    if status == "not-run":
+        if any(entry[field] is not None for field in fields):
+            raise ValueError("unselected check must not claim runtime data")
+        return
+
+    start, end = timestamps(entry)
+    if not scope[0] <= start <= end <= scope[1]:
+        raise ValueError("check timestamps fall outside the run")
+    output = entry["output"]
+    if output is not None and (
+        not isinstance(output, dict) or output.keys() != {"bytes", "complete", "text"}
+        or type(output.get("bytes")) is not int or output["bytes"] < 0
+        or type(output.get("complete")) is not bool or output.get("text") != "[redacted]"
+    ):
+        raise ValueError("invalid redacted output metadata in evidence")
+    program = entry["program"]
+    if program is not None and (
+        not isinstance(program, dict) or not isinstance(program.get("filename"), str) or not program["filename"]
+        or not isinstance(program.get("sha256"), str) or not re.fullmatch(r"[0-9a-f]{64}", program["sha256"])
+    ):
+        raise ValueError("invalid tool fingerprint in evidence")
+
+    if status in ("pass", "fail"):
+        if (
+            type(entry["exit_code"]) is not int or (entry["exit_code"] == 0) != (status == "pass")
+            or output is None or not output["complete"] or program is None
+        ):
+            raise ValueError("check outcome is incomplete or inconsistent")
+    elif entry["exit_code"] is not None:
+        raise ValueError("non-executed or timed-out check must not claim an exit code")
+
+
 def verify(args: argparse.Namespace, repository: Repository, checks: list[dict], contract_digest: str) -> int:
     evidence = json.loads(args.evidence.read_text(encoding="utf-8-sig"), object_pairs_hook=unique_json_object)
     expected = {
@@ -148,6 +208,12 @@ def verify(args: argparse.Namespace, repository: Repository, checks: list[dict],
         type(evidence.get(key)) is not type(value) or evidence[key] != value for key, value in expected.items()
     ):
         raise ValueError("evidence is invalid or stale for the candidate or governing baseline")
+    if (
+        not isinstance(evidence.get("platform"), str) or not evidence["platform"]
+        or type(evidence.get("timeout_seconds")) is not int or not 1 <= evidence["timeout_seconds"] <= 300
+    ):
+        raise ValueError("invalid platform or timeout metadata in evidence")
+    scope = timestamps(evidence)
     entries = evidence.get("checks")
     if not isinstance(entries, list) or len(entries) != len(checks):
         raise ValueError("evidence does not cover the governing checks")
@@ -156,18 +222,7 @@ def verify(args: argparse.Namespace, repository: Repository, checks: list[dict],
             type(entry.get(key)) is not type(value) or entry[key] != value for key, value in describe(check).items()
         ):
             raise ValueError("evidence check does not match the governing contract")
-        status = entry.get("status")
-        if not isinstance(status, str) or status not in STATUSES or "exit_code" not in entry:
-            raise ValueError("invalid check outcome in evidence")
-        if status in ("pass", "fail"):
-            if (
-                type(entry["exit_code"]) is not int or (entry["exit_code"] == 0) != (status == "pass")
-                or not entry.get("started_at") or not entry.get("finished_at")
-                or not isinstance(entry.get("output"), dict) or entry["output"].get("complete") is not True
-            ):
-                raise ValueError("check outcome is incomplete or inconsistent")
-        elif entry["exit_code"] is not None:
-            raise ValueError("non-executed or timed-out check must not claim an exit code")
+        verify_details(entry, scope)
     if not mandatory_passed(entries) or evidence.get("mandatory_checks_passed") is not True:
         raise ValueError("mandatory checks did not pass")
     repository.require_current(args.candidate)
@@ -182,6 +237,7 @@ def main() -> int:
     verify_parser = commands.add_parser("verify", help="check saved evidence against the current pins")
     for command in (run_parser, verify_parser):
         command.add_argument("repository", type=Path, help="Git checkout at the exact candidate commit")
+        command.add_argument("--git", type=Path, required=True, help="absolute path to the trusted Git executable")
         command.add_argument("--baseline", required=True, help="full approved governing commit ID")
         command.add_argument("--candidate", required=True, help="full candidate commit ID")
     run_parser.add_argument("--check", action="append", default=[], help="explicitly approve a baseline check ID")
@@ -193,7 +249,7 @@ def main() -> int:
         parser.error("--timeout must be from 1 to 300 seconds")
 
     try:
-        repository = Repository(args.repository)
+        repository = Repository(args.repository, args.git)
         repository.require_commit(args.baseline)
         repository.require_commit(args.candidate)
         repository.require_current(args.candidate)

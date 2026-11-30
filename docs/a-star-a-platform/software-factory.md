@@ -78,12 +78,13 @@ Run the validator's CLI tests with `python -B -m unittest discover -s tests`.
 ## Run approved checks and verify evidence
 
 Run the trusted `scripts/run_factory_checks.py` from a reviewed A*A revision
-with Git, Python 3.10 or later, and PyYAML. Use a clean Git checkout at the
-candidate commit. Supply the full owner-approved baseline and candidate
+with Git, Python 3.10 or later, and PyYAML. Pass the absolute path to trusted
+Git with `--git`. Use a clean Git checkout at the candidate commit. Supply the full owner-approved baseline and candidate
 commit IDs. The runner reads the contract from the pinned baseline and
 materialises exact committed files in a fresh temporary snapshot for each
 check. Checkout filters, untracked files, and Git archive export attributes
-do not enter the snapshot. Snapshots support portable regular-file trees.
+do not enter the snapshot. Checkout checks compare the index and file bytes,
+allowing CRLF conversion. Snapshots support portable regular-file trees.
 They exclude Git metadata, symlinks, and submodules.
 
 Use `--check` for each check explicitly approved and applicable to this
@@ -96,13 +97,14 @@ limited environment and a temporary home. Save the evidence outside the
 candidate checkout.
 
 ```sh
-python scripts/run_factory_checks.py run /path/to/candidate --baseline "$baseline" --candidate "$candidate" --check platform-validation --tool python=/path/to/trusted/python --timeout 60 > /path/to/evidence.json
-python scripts/run_factory_checks.py verify /path/to/candidate /path/to/evidence.json --baseline "$baseline" --candidate "$candidate"
+python scripts/run_factory_checks.py run /path/to/candidate --git /path/to/trusted/git --baseline "$baseline" --candidate "$candidate" --check platform-validation --tool python=/path/to/trusted/python --timeout 60 > /path/to/evidence.json
+python scripts/run_factory_checks.py verify /path/to/candidate /path/to/evidence.json --git /path/to/trusted/git --baseline "$baseline" --candidate "$candidate"
 ```
 
 The JSON records the exact revisions, baseline configuration digest, UTC
 timestamps, outcomes, exit codes, and the executable name and digest of the
-approved argv. The raw argv stays in the pinned baseline. Output is streamed
+approved argv, plus the bound executable's filename and SHA-256. The raw
+argv stays in the pinned baseline. Output is streamed
 and fully redacted. The evidence retains just its byte count and collection
 status. Results distinguish `pass`, `fail`, `unavailable`, `timeout` and
 `not-run`. A required check must pass for either command to return 0. Exit 1

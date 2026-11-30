@@ -51,7 +51,7 @@ def windows_job() -> None:
 def launch_on_windows(marker: Path, argv: list[str]) -> int:
     try:
         windows_job()
-        with subprocess.Popen(argv, stdin=subprocess.DEVNULL, shell=False) as process:
+        with subprocess.Popen(argv, executable=argv[0], stdin=subprocess.DEVNULL, shell=False) as process:
             marker.touch(exist_ok=False)
             return process.wait()
     except (OSError, ValueError):
@@ -77,7 +77,7 @@ def run_check(argv: list[str], executable: Path, cwd: Path, scratch: Path, timeo
         command = [sys.executable, "-I", "-S", str(Path(__file__).resolve()), str(marker), *command]
     try:
         process = subprocess.Popen(
-            command, cwd=cwd, env=check_environment(executable, scratch), shell=False,
+            command, executable=command[0], cwd=cwd, env=check_environment(executable, scratch), shell=False,
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
             start_new_session=os.name != "nt", bufsize=0,
         )
