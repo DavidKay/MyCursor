@@ -43,11 +43,11 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
 - A*A capabilities retain ownership; factory-run and deterministic enforcement are deferred. Dogfood MyCursor with a pinned governing version.
 
-- MyCursor's owner-approved commissioning proposal uses production profile,
-  routine scoped PR delivery, independent review for substantive work,
-  mandatory platform validation and applicable acceptance/regression evidence,
-  and two rework attempts. The .factory/ contract is draft pending required
-  checks and review; it does not imply factory-run is operational.
+- MyCursor's production contract in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
+  allows scoped delivery through draft PR creation and requires platform
+  validation, applicable acceptance and regression checks, and independent
+  review for substantive work. It caps rework at two attempts. The contract
+  becomes governing after human merge.
 - v1 independent_review is true for all factory runs; trivial focused
   workflows remain exempt as documented in the verification standard.
 

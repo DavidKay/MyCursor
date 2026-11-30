@@ -2,8 +2,8 @@
 
 ## Status
 
-Owner-approved configuration proposed in a commissioning PR; status draft
-pending mandatory validation and independent review.
+The owner-approved candidate in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
+sets status to commissioned. The contract becomes governing after human merge.
 
 ## Intent and affected areas
 
@@ -22,20 +22,27 @@ weakened by a candidate change.
 
 ## Design and limitations
 
-The v1 independent_review boolean is true for factory runs; trivial
-focused workflows are exempt from independent review under the standard.
-The setup is a bootstrap, not an operational factory-run. A local Git
-checkout attempt could not resolve github.com, so the existing validator
-could not be executed in this environment. Required independent review
-was not performed. Do not promote the configuration until the required
-checks and review have been demonstrated.
+The v1 setting `independent_review: true` applies to every factory run. The
+exemption covers trivial focused workflows outside factory runs.
+
+On Windows with Python 3.11.9 and PyYAML 6.0.3,
+`python scripts/validate_platform.py` exited 0 with zero errors on the base
+(`5ded918`, 112 checks) and initial draft (`a5f28ca`, 118 checks). A separate
+reviewer reproduced those results and checked the approved contract before
+promotion. The targeted YAML assertions verified the required fields, types,
+unique check ID, approved authority and budget, and containment of all five
+file references. PR #5 records validation and independent review of the final
+revision.
+
+The validator covers structural integrity. Host installation and workflow
+behaviour were outside this validation. Deterministic contract enforcement
+and the factory-run runtime are planned work.
 
 ## Follow-up
 
-Run baseline/candidate platform validation and independent review; approve
-the commissioning configuration. Implement deterministic configuration
-validation (SF-002), then verification execution/evidence (SF-003) and
-factory-run integration (SF-004).
+Human review and merge are the SF-001 boundary. Start SF-002, deterministic
+configuration validation, only after SF-001 is resolved and the owner
+authorises it separately.
 
 ## Related memory
 
