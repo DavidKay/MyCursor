@@ -187,6 +187,23 @@ elif action == 'fail':
         self.assertEqual(entry["status"], "unavailable")
         self.assertIn("cwd", entry["reason"])
 
+    def test_preflight_normalises_approved_text_but_detects_binary_changes(self):
+        (self.repo / ".gitattributes").write_text("exported.txt export-ignore\ntext.txt text\nraw.dat -text\n",
+                                                  encoding="utf-8")
+        text_path = self.repo / "text.txt"
+        binary_path = self.repo / "raw.dat"
+        text_path.write_bytes(b"a\nb")
+        binary_path.write_bytes(b"a\nb")
+        self.baseline = self.candidate = self.commit("configure text and binary rules")
+        text_path.write_bytes(b"a\r\nb")
+        passing = self.run_checks("required")
+        self.assertEqual(passing.returncode, 0, passing.stderr + passing.stdout)
+        saved = self.save(passing.stdout)
+        binary_path.write_bytes(b"a\r\nb")
+        stale = self.cli("verify", saved)
+        self.assertEqual(stale.returncode, 1, stale.stdout + stale.stderr)
+        self.assertIn("raw.dat", stale.stderr)
+
     def test_preflight_does_not_invoke_candidate_selected_git_filter(self):
         (self.repo / ".gitattributes").write_text("README.md filter=fixture\n", encoding="utf-8")
         self.baseline = self.candidate = self.commit("select a Git filter")

@@ -84,7 +84,8 @@ commit IDs. The runner reads the contract from the pinned baseline and
 materialises exact committed files in a fresh temporary snapshot for each
 check. Checkout filters, untracked files, and Git archive export attributes
 do not enter the snapshot. Checkout checks compare the index and file bytes,
-allowing CRLF conversion. Snapshots support portable regular-file trees.
+allowing CRLF conversion only for text paths where Git's attributes or
+configuration permit it. Snapshots support portable regular-file trees.
 They exclude Git metadata, symlinks, and submodules.
 
 Use `--check` for each check explicitly approved and applicable to this

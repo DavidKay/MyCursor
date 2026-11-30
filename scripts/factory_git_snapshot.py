@@ -18,6 +18,8 @@ def lf_chunks(file):
     """Normalise CRLF across chunk boundaries without buffering whole files."""
     tail = b""
     while chunk := file.read(65536):
+        if b"\0" in chunk:
+            raise ValueError("binary data cannot be normalised as text")
         chunk = tail + chunk
         tail = b"\r" if chunk.endswith(b"\r") else b""
         if tail:
@@ -54,13 +56,17 @@ class Repository:
         self.check_modes = os.name != "nt" and self.read(
             "config", "--type=bool", "--default=false", "--get", "core.filemode"
         ).strip() == b"true"
+        autocrlf = self.read("config", "--default=false", "--get", "core.autocrlf").strip().lower()
+        self.autocrlf = autocrlf in (b"true", b"yes", b"on", b"1", b"input")
+        self.text_paths = {}
 
     def command(self, *args: str) -> list[str]:
         return [str(self.git), "--no-optional-locks", "-c", "core.fsmonitor=false", "-C", str(self.root), *args]
 
-    def read(self, *args: str) -> bytes:
+    def read(self, *args: str, data: bytes | None = None) -> bytes:
         result = subprocess.run(
-            self.command(*args), executable=str(self.git), env=self.env, stdin=subprocess.DEVNULL,
+            self.command(*args), executable=str(self.git), env=self.env,
+            stdin=subprocess.DEVNULL if data is None else None, input=data,
             stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60,
         )
         if result.returncode:
@@ -108,11 +114,27 @@ class Repository:
         expected = {mode + b" " + oid + b" 0\t" + relative for mode, oid, relative, _ in tree}
         if index != expected or self.read("ls-files", "--others", "--exclude-standard", "-z"):
             raise SnapshotError("candidate checkout has staged or untracked changes")
+        if candidate not in self.text_paths:
+            self.text_paths[candidate] = self.crlf_paths([relative for _, _, relative, _ in tree])
         for mode, oid, relative, parts in tree:
-            if not self.matches_checkout(self.root.joinpath(*parts), mode, oid):
+            if not self.matches_checkout(
+                self.root.joinpath(*parts), mode, oid, relative in self.text_paths[candidate]
+            ):
                 raise SnapshotError(f"candidate checkout differs from the commit at {relative.decode()!r}")
 
-    def matches_checkout(self, path: Path, mode: bytes, oid: bytes) -> bool:
+    def crlf_paths(self, paths: list[bytes]) -> set[bytes]:
+        data = b"\0".join(paths) + b"\0" if paths else b""
+        parts = self.read("check-attr", "--cached", "-z", "--stdin", "text", "eol", data=data).split(b"\0")
+        attributes: dict[bytes, dict[bytes, bytes]] = {}
+        for path, name, value in zip(parts[0:-1:3], parts[1:-1:3], parts[2:-1:3], strict=True):
+            attributes.setdefault(path, {})[name] = value
+        return {
+            path for path, values in attributes.items() if values.get(b"text") != b"unset"
+            and (self.autocrlf or values.get(b"text") in (b"set", b"auto")
+                 or values.get(b"eol") in (b"lf", b"crlf"))
+        }
+
+    def matches_checkout(self, path: Path, mode: bytes, oid: bytes, allow_crlf: bool) -> bool:
         """Check raw blobs or CRLF equivalents without invoking Git's clean filters."""
         try:
             resolved = path.resolve(strict=True)
@@ -128,13 +150,15 @@ class Repository:
             with path.open("rb") as file:
                 if blob_id(iter(lambda: file.read(65536), b""), metadata.st_size, algorithm) == oid:
                     return True
+                if not allow_crlf:
+                    return False
                 file.seek(0)
                 normalised_size = sum(map(len, lf_chunks(file)))
                 if normalised_size == metadata.st_size:
                     return False
                 file.seek(0)
                 return blob_id(lf_chunks(file), normalised_size, algorithm) == oid
-        except (OSError, RuntimeError):
+        except (OSError, RuntimeError, ValueError):
             return False
 
     def materialise(self, revision: str, destination: Path) -> None:
