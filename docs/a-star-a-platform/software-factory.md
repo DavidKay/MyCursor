@@ -124,23 +124,29 @@ they require access controls for the network or host filesystem. The runner
 does not sandbox code, enforce a network policy, or replace CI and branch
 protection. Use trusted local Git metadata and a trusted runner.
 
-## Operation (planned, not implemented)
+## Run one bounded requirement
 
-One explicit factory-run invocation should resolve the approved configuration,
-scope a requirement, establish acceptance criteria, use APA/AEA if planning
-or decomposition is required, AIA for implementation, AVA for independent
-verification, AJA for durable memory, and AEDA for substantial multi-capability
-orchestration. Use ARCA if diagnosis requires it and ATA when testing handoff
-is appropriate. Reuse capability doctrine rather than duplicating it. Select
-only relevant capabilities to minimise cost.
+Open a commissioned repository in Codex with the trusted A*A skills and
+verification scripts available. Select [factory-run](../../.agents/skills/factory-run/SKILL.md)
+explicitly, for example:
 
-The intended loop is requirement -> readiness -> plan -> implement -> checks
--> independent review -> bounded rework or PR. Missing evidence, unavailable
-permissions, exceeded budgets or failed mandatory gates block readiness.
-No automatic merge or deployment. The host initially controls the workflow;
-add deterministic validation, recorded results, state and CI gates based on
-observed needs. A script or CLI may later enforce transitions, but a new
-orchestration service is not required now.
+```text
+Use $factory-run to fix the broken settings link on the help page.
+```
+
+If Codex lists the skill under the A*A namespace, select
+`$a-star:factory-run` from the skills picker.
+
+Supply enough context to identify the intended change and its outcome. The
+skill uses the approved pinned contract, the host's existing A*A capabilities,
+and the standalone validator and evidence runner above. It reaches a PR for
+human review or reports the unmet gate. Required independent review and
+verification must match the exact final commit. When the candidate changes
+how a required check works, readiness still depends on trusted evidence for
+the original criteria. The contract and host govern delivery permissions.
+
+This is an interactive skill. Persistent execution, resumability and wider
+host distribution are later work.
 
 ## Delivery roadmap
 
@@ -148,10 +154,10 @@ orchestration service is not required now.
 2. Commission MyCursor itself using the stable setup skill, with owner approval.
 3. Validate v1 configuration and record revision-bound evidence with the
    standalone commands.
-4. Implement factory-run as a thin integration over existing A*A capabilities;
-   demonstrate a bounded requirement-to-PR loop against MyCursor.
-5. Add status/resume/audit and compare a different product domain.
-6. Verify Cursor, Claude Code and Codex packaging/installation; introduce
+4. Use factory-run as the explicit entry point over existing A*A capabilities.
+5. Deliver a small MyCursor requirement as the first operational run.
+6. Add status/resume/audit and compare a different product domain.
+7. Verify Cursor, Claude Code and Codex packaging/installation; introduce
    thin host adapters without duplicating skills. Keep existing Cursor
    distribution intact. No marketplace publication or licence changes here.
 

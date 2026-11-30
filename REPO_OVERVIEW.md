@@ -8,4 +8,4 @@ The platform's portable agent artifacts live under `.agents/`. AEDA provides
 end-to-end engineering department orchestration and loads its complete skill
 doctrine before beginning orchestration or mutation.
 
-See [Software Factory](docs/a-star-a-platform/software-factory.md) for the opt-in repository commissioning layer.
+See [Software Factory](docs/a-star-a-platform/software-factory.md) for opt-in repository commissioning and bounded delivery.

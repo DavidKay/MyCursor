@@ -33,7 +33,7 @@ The platform provides complementary delivery, department-orchestration, and supp
 
 ## Software Factory
 
-[Software Factory](software-factory.md) is the opt-in product-specific operating layer over A*A. Use factory-setup to commission a repository before future factory-driven delivery; existing workflows remain independently usable.
+[Software Factory](software-factory.md) is the opt-in product-specific operating layer over A*A. Use factory-setup to commission a repository and [factory-run](../../.agents/skills/factory-run/SKILL.md) for bounded delivery. Existing workflows remain independently usable.
 
 ## Typical delivery loop
 

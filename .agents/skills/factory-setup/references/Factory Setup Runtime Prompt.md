@@ -66,6 +66,6 @@ meaningful. No automatic commits, push, merge or deployment during setup.
 
 Report repository, profile, status (draft or commissioned), sources, approved
 authority, generated/updated files, checks executed and results, checks not
-run, blockers, AJA status and specialists (or None). Point to future
-factory-run only as planned functionality until implemented. Existing A*A
-tools remain independently usable.
+run, blockers, AJA status and specialists (or None). Use factory-run
+separately for approved delivery in a commissioned repository. Existing
+A*A tools remain independently usable.

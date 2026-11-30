@@ -45,7 +45,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   checks v1 configuration in any supplied repository. Use the platform
   validator for A*A package integrity. The verification runner records
   mandatory-check evidence from a pinned baseline against an exact committed
-  candidate. Workflow enforcement and factory-run are deferred. Dogfood MyCursor with a pinned governing version.
+  candidate. The explicit factory-run skill coordinates bounded delivery
+  through human PR review. Its first operational MyCursor run is SF-005.
 
 - MyCursor's production contract in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
   allows scoped delivery through draft PR creation and requires platform
@@ -138,6 +139,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-add-factory-run-skill.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-record-factory-check-evidence.md`
 

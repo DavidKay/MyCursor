@@ -57,7 +57,7 @@ Together they support a practical delivery loop:
 
 ## Software Factory — requirements in, PR out
 
-The [Software Factory](software-factory.md) is the product-specific operating layer over A*A. Its opt-in factory-setup workflow discovers the repository, interviews its owner and generates approved .factory/ configuration. Existing AEDA, AIA, AVA and other responsibilities remain unchanged. A future factory-run will use these capabilities; it is not implemented yet.
+The [Software Factory](software-factory.md) is the product-specific operating layer over A*A. Its opt-in factory-setup workflow discovers the repository, interviews its owner and generates approved .factory/ configuration. Existing AEDA, AIA, AVA and other responsibilities remain unchanged. Select [factory-run](../../.agents/skills/factory-run/SKILL.md) explicitly to apply the approved contract to one requirement through human PR review.
 
 ## What these workflows are
 
