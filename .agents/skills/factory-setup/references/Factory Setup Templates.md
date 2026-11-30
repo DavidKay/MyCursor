@@ -23,21 +23,32 @@ a starting point, with discovered and approved values.
 ## Verification standard (if absent)
 
 - Check ID, purpose, command and environment
-- Required functional acceptance evidence
+- Required functional acceptance evidence and affected-component test selection
 - Independent review conditions
 - Failure/rework and escalation limits
 - Evidence location and known gaps
 
-## Delivery process (if needed)
+## Engineering process (if needed)
 
-- Requirement readiness and acceptance baseline
-- Applicable policies and capability selection
-- Implementation and deterministic verification
-- Independent review and bounded remediation
-- PR evidence and human review boundary
+- Trigger and scope (e.g. bug resolution or dependency change)
+- Requirement readiness and commissioned base prerequisite
+- Relevant steps (e.g. reproduce, establish cause, fix, regress)
+- Applicable checks, review and completion criteria
+
+## Output template (if needed)
+
+- Trigger and existing tool/work-platform conventions
+- Required fields (e.g. PR requirement, change, checks/results, review, gaps)
+- Reuse existing templates instead of introducing another reporting format
+
+## Reusable pattern (if needed)
+
+- Problem, applicability and constraints
+- Existing implementation reference or recommended solution
+- Alternatives, trade-offs and relevant verification
 
 ## Setup report
 
 Repository / revision; discovery sources; profile and reasons; approved
-contract and authority; changed paths; checks actually executed and results;
+contract and authority; included/omitted dimensions and reasons; changed paths; checks actually executed and results;
 unverified checks; unresolved decisions; status; AJA memory; specialists or None.

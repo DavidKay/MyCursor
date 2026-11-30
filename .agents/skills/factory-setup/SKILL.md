@@ -2,8 +2,8 @@
 name: factory-setup
 description: >-
   Commission or update a repository-specific Software Factory: discover the
-  product, interview its owner, establish approved engineering policies and
-  verification checks, and generate the minimal .factory/ artefacts needed
+  product, interview its owner, establish approved engineering policies, standards, processes, templates,
+  patterns and verification checks, and generate the minimal .factory/ artefacts needed
   for future requirements-to-PR delivery.
 disable-model-invocation: true
 ---
@@ -36,7 +36,9 @@ policy before any mutations.
 
 Discover → interview → propose → obtain explicit owner approval → generate →
 validate → report. Do not ask questions whose answers can be established from
-repository evidence. Never assume missing domain rules or elevated authority.
+repository evidence. Explicitly assess every configuration dimension; empty
+optional sections must be deliberate owner-approved decisions, not omissions.
+Never assume missing domain rules or elevated authority.
 
 AIA implements subsequent product changes; AVA independently reviews them;
 AEDA coordinates multi-capability delivery; AJA records durable changes when
