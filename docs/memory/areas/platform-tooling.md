@@ -30,7 +30,6 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - **ATA** prepares tester-facing assurance.
 - **AJA** maintains durable project memory.
 - **ARA** maintains explicit short-lived remembrance.
-- **ACEA** keeps communication and context proportional to value.
 - **AOA** onboards and validates A*A tools.
 - **ACA** audits platform context.
 - **ARRA** performs retrospectives.
@@ -43,12 +42,14 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
 - A*A capabilities retain ownership. `scripts/validate_factory.py` checks
   configuration; the platform validator checks A*A package integrity.
-  Factory-run uses host and Git capabilities, direct approved checks, and a
-  concise PR record rather than a bespoke snapshot and evidence runner.
-- MyCursor uses risk-based review: independent review is required for high-risk
-  changes and selected for standard changes when warranted. Required checks,
-  the two-attempt rework limit, and human merge decisions remain in force.
-  Governance changes take effect only after approval for subsequent runs.
+  Factory-run requires an approved commissioned base, product specification,
+  applicable architecture and policy. Use direct host checks and a concise PR
+  record rather than a bespoke evidence runner.
+- MyCursor uses risk-based review: independent review is required for standard
+  and high-risk changes; lightweight work is exempt unless stricter policy
+  applies. Python unit tests are mandatory when Python tooling or tests are
+  affected. Governance changes require independent review against the approved
+  base and only govern subsequent runs after approval and merge.
 
 ## AEDA conventions
 
@@ -105,8 +106,7 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Progressive reference loading remains the general convention; AEDA is an
   intentional full-doctrine exception because it coordinates delivery
   end-to-end.
-- Rules default to `alwaysApply: false`; ARA and ACEA are justified always-on
-  exceptions.
+- Rules default to `alwaysApply: false`; ARA is a justified always-on exception.
 - AEA specialists use `aea-*`.
 - APA specialists use `apa-*`.
 - AIA specialists use `aia-*`.
@@ -133,6 +133,9 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-close-factory-required-gaps.md`
+- `docs/memory/changes/2026-11/2026-11-30-simplify-software-factory.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-dogfood-factory-run.md`
 

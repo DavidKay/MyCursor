@@ -18,9 +18,8 @@ responsibilities.
 
 The [platform overview](../../docs/a-star-a-platform/overview.md) defines
 the existing architecture. The [Software Factory roadmap](../../docs/a-star-a-platform/software-factory.md)
-distinguishes available commissioning from planned delivery automation.
-The current distribution is Cursor-oriented; Claude Code and Codex are
-target harnesses, not verified distribution channels.
+describes commissioning and bounded host-led delivery. Cursor packaging and
+Codex skill metadata exist; full cross-harness distribution remains unverified.
 
 ## Invariants
 
@@ -37,9 +36,9 @@ target harnesses, not verified distribution channels.
 
 Commissioning discovers the repository, resolves material owner decisions,
 generates minimal approved artefacts, and records validation and blockers.
-Future factory operation should accept a requirement, establish acceptance
-criteria, select relevant capabilities, implement, verify and prepare a PR,
-or report a concrete blocker. No automatic merge or deployment. Do not
+Factory-run accepts a requirement, establishes acceptance
+criteria, selects relevant capabilities, implements, verifies and prepares a PR,
+or reports a concrete blocker. No automatic merge or deployment. Do not
 claim technical enforcement, cross-host compatibility or autonomous delivery
 until demonstrated.
 
