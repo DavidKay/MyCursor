@@ -1,0 +1,37 @@
+schema_version: 1
+status: draft
+profile: production
+
+domain:
+  specification: .factory/domain/specification.md
+  architecture: docs/a-star-a-platform/overview.md
+
+policies:
+  - .factory/policies/engineering.md
+
+standards:
+  - .factory/standards/verification.md
+
+processes: []
+templates: []
+
+verification:
+  checks:
+    - id: platform-validation
+      argv:
+        - python
+        - scripts/validate_platform.py
+      cwd: .
+      required: true
+
+  independent_review: true
+
+execution:
+  max_rework_attempts: 2
+
+delivery:
+  allow_branch: true
+  allow_commit: true
+  allow_push: true
+  allow_draft_pr: true
+  auto_merge: false
