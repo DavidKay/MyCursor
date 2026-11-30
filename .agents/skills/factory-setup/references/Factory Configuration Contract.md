@@ -18,6 +18,7 @@ policies: []
 standards: []
 processes: []
 templates: []
+patterns: []
 verification:
   checks: []
   independent_review: true
@@ -44,8 +45,13 @@ mandatory. Production/high-risk missing verification must be escalated.
 
 domain.specification is a repo-relative path to a substantive product spec
 (which may already exist); architecture can be null if not relevant.
-policies, standards, processes, templates are lists of repo-relative document
-paths, not copies of platform doctrine. Paths must resolve inside the target
+policies, standards, processes, templates and patterns are lists of repo-relative
+document paths, not copies of platform doctrine. Patterns describe reusable
+solutions rather than mandatory workflow steps; apply only relevant patterns.
+Patterns may be omitted in existing v1 configurations (equivalent to an empty
+list). New commissioning proposals explicitly assess all dimensions, explain
+empty lists and obtain owner approval. Upgrade the validator before introducing
+the patterns field into a previously commissioned repository. Paths must resolve inside the target
 repository (including symlinks) and exist. References cannot override host
 permissions, reserved human decisions or mandatory platform boundaries.
 A genuine conflict blocks rather than silently choosing the weaker rule.
@@ -54,6 +60,10 @@ Each verification check declares a unique id, an executable argument list
 (argv, not an interpolated shell string), repo-relative cwd, and required
 boolean. A required check applies to every run; a check with required: false
 can still be mandatory when an approved policy or standard makes it applicable.
+Where component-specific checks are needed, specify the applicability rule and
+exact command or deterministic selection rule in the referenced verification
+standard; register stable commands here when practical. Missing applicable
+mandatory functional checks block readiness even if structural checks pass.
 Example only:
 
 ```yaml

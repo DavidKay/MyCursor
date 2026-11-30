@@ -136,8 +136,10 @@ MyProduct/
   ...existing product source and documentation...
 ```
 
-Existing specifications, architecture documents, policies and standards can be
-referenced rather than duplicated. Commit the approved, validated configuration
+Existing specifications, architecture documents, policies, standards, processes,
+templates and patterns can be
+referenced rather than duplicated. The setup proposal must explain any omitted
+optional sections and identify how affected components are tested. Commit the approved, validated configuration
 through your normal review process before using it as the governing baseline.
 
 ## 4. Deliver a requirement

@@ -122,9 +122,12 @@ class Validation:
         return resolved
 
     def check_config(self, config: object) -> None:
+        # Existing v1 contracts may omit the optional patterns list.
+        if type(config) is dict:
+            config = {"patterns": [], **config}
         fields = self.fields(
             config, "", schema_version=int, status=str, profile=str, domain=dict,
-            policies=list, standards=list, processes=list, templates=list,
+            policies=list, standards=list, processes=list, templates=list, patterns=list,
             verification=dict, execution=dict, delivery=dict,
         )
         if "schema_version" in fields and fields["schema_version"] != 1:
@@ -138,7 +141,7 @@ class Validation:
             for name, value in domain.items():
                 if value is not None:
                     self.resolve_path(value, f"domain.{name}")
-        for key in ("policies", "standards", "processes", "templates"):
+        for key in ("policies", "standards", "processes", "templates", "patterns"):
             for index, value in enumerate(fields.get(key, [])):
                 self.resolve_path(value, f"{key}[{index}]")
 

@@ -4,7 +4,7 @@
 
 Software Factory is the product-specific operating layer over A*A. The
 shared A*A capabilities are the machinery; the commissioned repository
-provides the domain, authority, policies, standards, processes, templates and
+provides the domain, authority, policies, standards, processes, templates, patterns and
 verification contract. AEDA is an existing coordination capability, not a
 second factory engine.
 
@@ -17,7 +17,11 @@ Open a target repository in an agent host that has access to the A*A skills.
 Explicitly invoke factory-setup (Cursor command /factory-setup where commands
 are exposed, or explicitly select the skill in the host). Discover first,
 interview only for material decisions, propose configuration, get the owner's
-approval, generate the minimum artefacts and validate. MyCursor has been commissioned; second-product commissioning and full
+approval, generate the minimum artefacts and validate. Assess processes,
+templates and patterns explicitly; empty optional sections require a deliberate
+owner-approved decision. Establish affected-component functional checks, not
+just repository convention checks. Commit the approved contract on the delivery
+base before invoking factory-run. MyCursor has been commissioned; second-product commissioning and full
 cross-harness installation remain unverified.
 
 See the [skill](../../.agents/skills/factory-setup/SKILL.md) and
@@ -37,6 +41,7 @@ TargetRepository/
     standards/
     processes/
     templates/
+    patterns/
     verification/
 ```
 
@@ -56,6 +61,8 @@ argument arrays, paths and v1 authority rules. Paths inside the configuration
 must be repository-relative. Both slash styles are accepted as separators.
 The validator resolves symlinks and junctions before checking containment.
 The v1 parser reports YAML merge keys and unknown fields as unsupported.
+The optional patterns list defaults to empty for existing v1 contracts; update
+the validator before using this field.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -79,7 +86,8 @@ Run the validator's CLI tests with `python -B -m unittest discover -s tests`.
 
 Run configured required commands and applicable tests directly through the
 host, including checks made mandatory by applicable repository policy. Record the commands and
-outcomes in the PR; rerun affected checks after changes. A failed, unavailable
+outcomes in the PR; identify applicable functional checks before implementation
+and rerun affected checks after changes. A failed, unavailable
 or skipped mandatory check is not a pass. Git and the PR identify the base,
 candidate and diff; use a worktree when useful to isolate unrelated work.
 

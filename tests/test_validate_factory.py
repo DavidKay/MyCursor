@@ -76,6 +76,20 @@ class FactoryValidatorTests(unittest.TestCase):
         self.assertIn("readiness", result.stdout)
         self.assertFalse(marker.exists())
 
+    def test_optional_patterns_accept_valid_references_and_reject_invalid_values(self):
+        # Existing configurations without patterns remain valid.
+        self.assertEqual(self.validate().returncode, 0)
+        for value in ([], ["README.md"]):
+            with self.subTest(value=value):
+                self.config["patterns"] = value
+                self.assertEqual(self.validate().returncode, 0)
+        for value, field in (("README.md", "patterns"), (None, "patterns"),
+                             (["missing.md"], "patterns[0]"), (["../outside.md"], "patterns[0]"),
+                             ([False], "patterns[0]")):
+            with self.subTest(value=value):
+                self.config["patterns"] = value
+                self.assert_invalid(self.validate(), field)
+
     def test_draft_with_no_checks_is_structurally_valid(self):
         self.config["status"] = "draft"
         self.config["verification"]["checks"] = []
