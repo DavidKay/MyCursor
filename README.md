@@ -26,4 +26,6 @@ Software Factory is an opt-in operating layer over the existing A*A capabilities
 Use the [factory-setup skill](.agents/skills/factory-setup/SKILL.md) to commission
 a repository-specific .factory/ contract after owner approval. See the
 [Software Factory design and roadmap](docs/a-star-a-platform/software-factory.md).
-Delivery automation is planned; existing A*A workflows remain available.
+Use [factory-run](.agents/skills/factory-run/SKILL.md) for one bounded
+requirement in a commissioned repository. Existing A*A workflows remain
+available independently.

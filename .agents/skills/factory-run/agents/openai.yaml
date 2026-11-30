@@ -1,0 +1,6 @@
+interface:
+  display_name: "Software Factory Run"
+  short_description: "Deliver one requirement to a verified pull request"
+  default_prompt: "Use $factory-run to deliver this bounded requirement to a verified pull request."
+policy:
+  allow_implicit_invocation: false
