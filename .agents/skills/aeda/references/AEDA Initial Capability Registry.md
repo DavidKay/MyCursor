@@ -19,7 +19,6 @@ capability.
 | ARCA | Root-cause investigation and system explanation |
 | AJA | Durable repository memory |
 | ARA | Short-lived developer remembrance |
-| ACEA | Communication and context economy |
 | AOA | A*A tool onboarding and validation |
 | ACA | A*A context auditing |
 | ARRA | Retrospective refinement |

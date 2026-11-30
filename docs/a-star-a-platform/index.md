@@ -25,7 +25,6 @@ The platform provides complementary delivery, department-orchestration, and supp
 - **ATA**: post-delivery test assurance handoff for test engineers
 - **AJA**: durable project memory
 - **ARA**: short-lived explicit remembrance
-- **ACEA**: lean always-on communication and context-economy policy
 - **AOA**: guided onboarding for new A*A tools
 - **ACA**: context auditing for A*A platform artifacts
 - **ARRA**: retrospective refinement of completed A*A work
@@ -46,9 +45,8 @@ The platform provides complementary delivery, department-orchestration, and supp
 7. Use **ARCA** when failures need deeper root-cause investigation or system-learning support.
 8. Use **AJA** to record meaningful implementation or platform context.
 9. Use **ARA** only for explicit short-lived developer reminders.
-10. Prefer **ACEA** defaults for concise communication and proportional context loading throughout.
-11. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
-12. Use **AOA** when adding or validating new A*A tools.
+10. Use **ACA**, **ARRA**, or **ASRA** when the task is platform context auditing, retrospective improvement, or architecture-boundary refinement.
+11. Use **AOA** when adding or validating new A*A tools.
 
 ## Core locations
 

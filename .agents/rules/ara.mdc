@@ -15,7 +15,7 @@ For **developer-requested, short-lived conversational remembrance**, use the **`
 
 ARA is a Cursor Agent Skill at `.cursor/skills/ara/`. It uses `disable-model-invocation: true`, so it is included when explicitly invoked, not on every chat.
 
-Among A*A tool rules, ARA is an intentional always-on exception (alongside ACEA) so the remembrance-store check is not skipped.
+Among A*A tool rules, ARA is an intentional always-on exception so the remembrance-store check is not skipped.
 
 Before substantive agent work in this workspace, read `docs/ara/remembrance-store.md` and apply any active remembrances that are relevant to the current task. This lightweight store check is always-on; loading full ARA doctrine is only needed when the user asks for ARA, invokes `/ara`, or asks the agent to remember, recall, review, forget, edit, or promote something.
 
