@@ -18,6 +18,22 @@ def load_yaml(text: str) -> object:
     import yaml
 
     class UniqueKeyLoader(yaml.SafeLoader):
+        def construct_object(self, node, deep=False):
+            if not isinstance(node, yaml.ScalarNode):
+                return super().construct_object(node, deep=deep)
+
+            try:
+                # The safe null constructor otherwise discards any tagged text.
+                if node.tag == "tag:yaml.org,2002:null" and node.value not in ("", "~", "null", "Null", "NULL"):
+                    raise ValueError("invalid null spelling")
+                return super().construct_object(node, deep=deep)
+            except (AttributeError, IndexError, KeyError, OverflowError, ValueError) as error:
+                # Some PyYAML scalar constructors raise native exceptions for invalid values.
+                tag = node.tag.removeprefix("tag:yaml.org,2002:")
+                raise yaml.constructor.ConstructorError(
+                    None, None, f"invalid scalar for YAML tag {tag!r}", node.start_mark
+                ) from error
+
         def construct_mapping(self, node, deep=False):
             keys = set()
             for key_node, _ in node.value:

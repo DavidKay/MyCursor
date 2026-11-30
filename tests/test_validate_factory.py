@@ -112,6 +112,21 @@ class FactoryValidatorTests(unittest.TestCase):
             with self.subTest(field=field):
                 self.assert_invalid(self.validate(source), field)
 
+    def test_invalid_explicit_scalars_report_their_yaml_location(self):
+        for scalar in ("!!int ''", "!!float ''", "!!bool maybe", "!!timestamp nope"):
+            with self.subTest(scalar=scalar):
+                result = self.validate(f"schema_version: {scalar}\n")
+                self.assert_invalid(result, "invalid YAML", "line 1", scalar.split()[0][2:])
+
+    def test_explicit_null_rejects_junk_and_accepts_null(self):
+        source = yaml.safe_dump(self.config, sort_keys=False)
+        invalid = source.replace("architecture: null", "architecture: !!null bogus")
+        self.assert_invalid(self.validate(invalid), "invalid YAML", "null")
+
+        valid = source.replace("architecture: null", "architecture: !!null ''")
+        result = self.validate(valid)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_wrong_types_values_and_missing_fields(self):
         self.config["schema_version"] = True
         self.config["status"] = "approved"
