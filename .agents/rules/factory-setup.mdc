@@ -1,0 +1,11 @@
+---
+description: >-
+  Apply when the user explicitly requests Software Factory setup, commissioning,
+  recommissioning, reviewing .factory/factory.yaml, or /factory-setup;
+  repository-specific engineering policy, domain specification, verification
+  checks and authority discovery. Route to .agents/skills/factory-setup/.
+alwaysApply: false
+---
+
+Use the opt-in factory-setup skill for repository commissioning. Keep ordinary
+A*A workflows unchanged; do not load commissioning doctrine for every task.

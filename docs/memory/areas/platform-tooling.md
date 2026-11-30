@@ -36,6 +36,13 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - **ARRA** performs retrospectives.
 - **ASRA** reviews architecture boundaries.
 
+## Software Factory conventions
+
+- Factory setup is opt-in commissioning, not implementation or orchestration.
+- Shared doctrine lives in .agents/skills/factory-setup/; approved product configuration lives under .factory/.
+- Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
+- A*A capabilities retain ownership; factory-run and deterministic enforcement are deferred. Dogfood MyCursor with a pinned governing version.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -119,6 +126,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-add-software-factory-setup.md`
 
 - `docs/memory/changes/2026-08/2026-08-14-simplify-aeda-orchestration.md`
 - `docs/memory/changes/2026-05/2026-05-12-add-aoa-tool-onboarding.md`

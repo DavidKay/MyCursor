@@ -1,0 +1,81 @@
+# Factory Configuration Contract (v1, proposed manual validation)
+
+The product repository owns .factory/factory.yaml and any referenced documents.
+The plugin owns shared defaults; the product owner approves refinements.
+A future run must pin the approved configuration and relevant factory version
+at its start. A run must not modify its own governing baseline to pass a gate.
+
+## Minimum contract
+
+```yaml
+schema_version: 1
+status: draft
+profile: prototype
+domain:
+  specification: README.md
+  architecture: null
+policies: []
+standards: []
+processes: []
+templates: []
+verification:
+  checks: []
+  independent_review: true
+execution:
+  max_rework_attempts: 2
+delivery:
+  allow_branch: false
+  allow_commit: false
+  allow_push: false
+  allow_draft_pr: false
+  auto_merge: false
+```
+
+This is an illustrative starting template, not an approved configuration.
+Profiles: prototype, production, high-risk. Apply higher-risk rules to
+sensitive components via referenced policies, not by silently lowering controls.
+status is draft or commissioned. An owner-approved configuration with no
+unresolved mandatory decisions and structurally valid references may be
+commissioned; this is not a claim that delivery works. An empty checks list
+is acceptable only in a draft or if the owner explicitly documents why
+there are no applicable executable checks and what alternative evidence is
+mandatory. Production/high-risk missing verification must be escalated.
+
+domain.specification is a repo-relative path to a substantive product spec
+(which may already exist); architecture can be null if not relevant.
+policies, standards, processes, templates are lists of repo-relative document
+paths, not copies of platform doctrine. Paths must resolve inside the target
+repository (including symlinks) and exist. References cannot override host
+permissions, reserved human decisions or mandatory platform boundaries.
+A genuine conflict blocks rather than silently choosing the weaker rule.
+
+Each verification check declares a unique id, an executable argument list
+(argv, not an interpolated shell string), repo-relative cwd, and required
+boolean. Example only:
+
+```yaml
+verification:
+  checks:
+    - id: unit-tests
+      argv: [dotnet, test]
+      cwd: .
+      required: true
+  independent_review: true
+```
+
+Never assume this command applies to a repository. Only owner-approved
+commands may run; argv is not itself a security boundary. Inspect command
+behaviour for destructive, publishing, network or live-system effects.
+Use a bounded execution environment. independent_review specifies a
+separate reviewer when true; self-review cannot satisfy it. High-risk work
+requires independent review and explicit human decisions at critical
+boundaries. A check cannot be removed mid-run to obtain a passing outcome.
+
+execution.max_rework_attempts is a non-negative integer, a proposed default
+of two. Delivery flags are explicit booleans defaulting to false. Permission
+for draft PR requires branch, commit and push permissions; host capabilities
+and authorisation still apply. auto_merge must be false in v1. Deployment
+and release are outside scope.
+
+No schema validator or runtime enforcement exists in this slice; these are
+documented contracts for human/agent review and later deterministic tooling.
