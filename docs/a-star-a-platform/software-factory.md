@@ -102,6 +102,11 @@ python scripts/run_factory_checks.py run /path/to/candidate --git /path/to/trust
 python scripts/run_factory_checks.py verify /path/to/candidate /path/to/evidence.json --git /path/to/trusted/git --baseline "$baseline" --candidate "$candidate"
 ```
 
+Windows PowerShell 5.1 writes UTF-16LE with `>`. On the `run` command, use
+`| Out-File -FilePath 'C:/path/to/evidence.json' -Encoding utf8` in place of
+the redirect, then pass the same path to `verify`. The verifier accepts
+UTF-8 with or without a byte-order mark.
+
 The JSON records the exact revisions, baseline configuration digest, UTC
 timestamps, outcomes, exit codes, and the executable name and digest of the
 approved argv, plus the bound executable's filename and SHA-256. The raw
