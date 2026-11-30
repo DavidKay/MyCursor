@@ -19,3 +19,11 @@ review.
 
 A*A artifacts intentionally live under `.agents/` for portability across AI
 agent hosts rather than being tied to `.cursor/`.
+
+## Software Factory — requirements in, PR out
+
+Software Factory is an opt-in operating layer over the existing A*A capabilities.
+Use the [factory-setup skill](.agents/skills/factory-setup/SKILL.md) to commission
+a repository-specific .factory/ contract after owner approval. See the
+[Software Factory design and roadmap](docs/a-star-a-platform/software-factory.md).
+Delivery automation is planned; existing A*A workflows remain available.
