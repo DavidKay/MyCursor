@@ -22,7 +22,8 @@ a starting point, with discovered and approved values.
 
 ## Verification standard (if absent)
 
-- Check ID, purpose, command and environment
+- Check ID, purpose, command, working directory, environment and success criteria
+- Approved execution source (local or CI), actual exit code and required evidence
 - Required functional acceptance evidence and affected-component test selection
 - Independent review conditions
 - Failure/rework and escalation limits

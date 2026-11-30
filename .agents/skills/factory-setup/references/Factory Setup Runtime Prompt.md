@@ -72,10 +72,11 @@ Read back each changed file and run the existing deterministic configuration
 validator from the A*A checkout against the target repository. Review approved
 authority, policy and risk consistency separately. Check configured commands are explicit and
 non-publishing; do not run them without agreed permission. If permission is
-given, execute only safe agreed baseline checks and report command, exit code,
-and evidence; distinguish pre-existing failures from introduced changes.
-An unavailable required check or unresolved mandatory decision prevents
-commissioned status. Verify that optional omissions were approved and that
+given, execute only safe agreed baseline checks and report command, actual exit
+code and evidence; distinguish pre-existing failures from introduced changes.
+A failed, skipped or unavailable required baseline check or unresolved mandatory
+decision prevents commissioned status. Do not classify restore or environment
+failures as passes; document an approved alternative execution source if needed. Verify that optional omissions were approved and that
 functional test selection is actionable. Commissioning must be approved and
 committed on the intended delivery base before a separate factory-run begins. Structural validation alone does not establish readiness. Review the final diff; record AJA memory if available and
 meaningful. No automatic commits, push, merge or deployment during setup.

@@ -21,8 +21,11 @@ from the repository root. Run the configured `python-unit-tests` check
 or their dependencies are affected; the check is mandatory in that scope even
 though it is not required for every change. The configuration validator checks
 structure, not readiness. Platform validation checks repository structure, not all behaviour.
-Record commands, outcomes and meaningful gaps in the PR. Failed, unavailable or
-skipped mandatory checks are not passes and prevent a readiness claim. Rerun
+Record actual command exit codes, outcomes and meaningful gaps in the PR.
+The factory-run skill defines PASS, FAIL, BLOCKED and NOT APPLICABLE. Restore
+failures, unavailable results and passing narrower tests do not satisfy a
+mandatory check. Readiness requires passing all mandatory checks; any permitted
+blocked draft must be explicitly labelled [BLOCKED]. Rerun
 checks affected by later changes and reassess review of those changes.
 Independent review must be by someone distinct from the implementer; unresolved
 blocking findings prevent readiness. A draft PR may record a blocker.

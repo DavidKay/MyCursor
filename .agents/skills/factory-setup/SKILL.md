@@ -20,7 +20,9 @@ governing policies during a delivery run, or create a new A*A tool (use AOA).
 ## Doctrine
 
 Read all three required references completely through end-of-file before
-proposing a final contract or mutating the workspace:
+proposing a final contract or mutating the workspace. Owner approval and
+successful mandatory baseline validation are commissioning gates, not optional
+recommendations:
 
 1. [Factory Setup Tool Contract](references/Factory%20Setup%20Tool%20Contract.md)
 2. [Factory Setup Runtime Prompt](references/Factory%20Setup%20Runtime%20Prompt.md)

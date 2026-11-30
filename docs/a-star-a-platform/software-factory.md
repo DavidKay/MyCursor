@@ -84,18 +84,20 @@ Run the validator's CLI tests with `python -B -m unittest discover -s tests`.
 
 ## Run approved checks
 
-Run configured required commands and applicable tests directly through the
-host, including checks made mandatory by applicable repository policy. Record the commands and
-outcomes in the PR; identify applicable functional checks before implementation
-and rerun affected checks after changes. A failed, unavailable
-or skipped mandatory check is not a pass. Git and the PR identify the base,
+Run every configured required command and applicable policy-mandated test
+through the host. Record actual command exit codes and PASS, FAIL, BLOCKED or
+NOT APPLICABLE outcomes as defined by the factory-run skill. Only optional
+out-of-scope checks can be NOT APPLICABLE. A restore failure or absent result
+blocks readiness; future CI and passing narrower tests are not substitutes.
+Identify functional checks before implementation and rerun affected checks
+for the final candidate. Git and the PR identify the base,
 candidate and diff; use a worktree when useful to isolate unrelated work.
 
 ## Run one bounded requirement
 
 Open a commissioned repository in Codex with the trusted A*A skills and
 verification scripts available. Select [factory-run](../../.agents/skills/factory-run/SKILL.md)
-explicitly, for example:
+explicitly (Cursor: /factory-run where exposed), for example:
 
 ```text
 Use $factory-run to fix the broken settings link on the help page.
@@ -107,8 +109,9 @@ If Codex lists the skill under the A*A namespace, select
 Supply enough context to identify the intended change and its outcome. The
 skill validates the approved commissioned base, reads the domain specification
 and applicable architecture, policies and standards, and uses the host's
-existing capabilities. It reaches a PR for
-human review or reports the unmet gate. Risk-based independent review is mandatory for standard and high-risk changes;
+existing capabilities. Its complete execution doctrine is in the single skill.
+Only passing mandatory gates permit a READY claim; otherwise report BLOCKED
+or, where authorised, create a draft labelled [BLOCKED]. Risk-based independent review is mandatory for standard and high-risk changes;
 required review and checks must cover the final change. When the candidate changes
 how a required check works, readiness still depends on trusted evidence for
 the original criteria. The contract and host govern delivery permissions.
