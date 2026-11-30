@@ -43,6 +43,14 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs.
 - A*A capabilities retain ownership; factory-run and deterministic enforcement are deferred. Dogfood MyCursor with a pinned governing version.
 
+- MyCursor's production contract in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
+  allows scoped delivery through draft PR creation and requires platform
+  validation, applicable acceptance and regression checks, and independent
+  review for substantive work. It caps rework at two attempts. The contract
+  becomes governing after human merge.
+- v1 independent_review is true for all factory runs; trivial focused
+  workflows remain exempt as documented in the verification standard.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -126,6 +134,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-11/2026-11-30-commission-my-cursor-factory.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-add-software-factory-setup.md`
 
