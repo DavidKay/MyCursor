@@ -147,6 +147,16 @@ class FactoryValidatorTests(unittest.TestCase):
                 self.config["execution"]["max_rework_attempts"] = value
                 self.assert_invalid(self.validate(), "schema_version", "max_rework_attempts")
 
+    def test_risk_based_review_policy_and_invalid_values(self):
+        for profile in ("production", "high-risk"):
+            self.config["profile"] = profile
+            self.config["verification"]["independent_review"] = "risk-based"
+            result = self.validate()
+            self.assertEqual(result.returncode, 0, result.stderr)
+        for value in ("sometimes", 1, None):
+            self.config["verification"]["independent_review"] = value
+            self.assert_invalid(self.validate(), "independent_review")
+
     def test_rejects_invalid_authority(self):
         self.config["delivery"].update(allow_push=False, auto_merge=True)
         self.config["profile"] = "high-risk"

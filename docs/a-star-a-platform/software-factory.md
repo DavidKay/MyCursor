@@ -75,59 +75,13 @@ commands remain unexecuted.
 
 Run the validator's CLI tests with `python -B -m unittest discover -s tests`.
 
-## Run approved checks and verify evidence
+## Run approved checks
 
-Run the trusted `scripts/run_factory_checks.py` from a reviewed A*A revision
-with Git, Python 3.10 or later, and PyYAML. Pass the absolute path to trusted
-Git with `--git`. Use a clean Git checkout at the candidate commit. Supply the full owner-approved baseline and candidate
-commit IDs. The runner reads the contract from the pinned baseline and
-materialises exact committed files in a fresh temporary snapshot for each
-check. Checkout filters, untracked files, and Git archive export attributes
-do not enter the snapshot. Checkout checks compare the index and file bytes,
-allowing CRLF conversion only for text paths where Git's attributes or
-configuration permit it. Snapshots support portable regular-file trees.
-They exclude Git metadata, symlinks, and submodules.
-
-Use `--check` for each check explicitly approved and applicable to this
-exact candidate. Before selecting a check, review the configured command,
-its candidate code and dependencies for non-publishing behaviour. Bind each
-executable by absolute path outside the candidate using `--tool NAME=PATH`.
-On Windows, bind a native `.exe`. Use a trusted runtime with the dependencies
-already available outside the user-site package directory. The child gets a
-limited environment and a temporary home. Save the evidence outside the
-candidate checkout.
-
-```sh
-python scripts/run_factory_checks.py run /path/to/candidate --git /path/to/trusted/git --baseline "$baseline" --candidate "$candidate" --check platform-validation --tool python=/path/to/trusted/python --timeout 60 > /path/to/evidence.json
-python scripts/run_factory_checks.py verify /path/to/candidate /path/to/evidence.json --git /path/to/trusted/git --baseline "$baseline" --candidate "$candidate"
-```
-
-Windows PowerShell 5.1 writes UTF-16LE with `>`. On the `run` command, use
-`| Out-File -FilePath 'C:/path/to/evidence.json' -Encoding utf8` in place of
-the redirect, then pass the same path to `verify`. The verifier accepts
-UTF-8 with or without a byte-order mark.
-
-The JSON records the exact revisions, baseline configuration digest, UTC
-timestamps, outcomes, exit codes, and the executable name and digest of the
-approved argv, plus the bound executable's filename and SHA-256. The raw
-argv stays in the pinned baseline. Output is streamed
-and fully redacted. The evidence retains just its byte count and collection
-status. Results distinguish `pass`, `fail`, `unavailable`, `timeout` and
-`not-run`. A required check must pass for either command to return 0. Exit 1
-blocks the mandatory-check gate. Exit 2 reports invalid CLI usage or missing
-runner PyYAML.
-
-Evidence applies to the specified candidate and baseline only. Re-run checks
-after either changes. The `verify` command checks trusted local evidence
-against current pins and the governing check list. It cannot authenticate
-who ran the checks or establish review, approval, or overall PR readiness.
-
-Checks run without a command shell. Timeouts use a Windows Job Object or a
-POSIX process group. These mechanisms bound ordinary process trees. Run
-approved checks in a separately isolated, credential-free environment if
-they require access controls for the network or host filesystem. The runner
-does not sandbox code, enforce a network policy, or replace CI and branch
-protection. Use trusted local Git metadata and a trusted runner.
+Run the configured required commands and applicable tests directly through the
+host, using its permissions and execution controls. Record the commands and
+outcomes in the PR; rerun affected checks after changes. A failed, unavailable
+or skipped mandatory check is not a pass. Git and the PR identify the base,
+candidate and diff; use a worktree when useful to isolate unrelated work.
 
 ## Run one bounded requirement
 
@@ -144,9 +98,9 @@ If Codex lists the skill under the A*A namespace, select
 
 Supply enough context to identify the intended change and its outcome. The
 skill uses the approved pinned contract, the host's existing A*A capabilities,
-and the standalone validator and evidence runner above. It reaches a PR for
+and the standalone configuration validator above. It reaches a PR for
 human review or reports the unmet gate. Required independent review and
-verification must match the exact final commit. When the candidate changes
+verification must cover the final change. When the candidate changes
 how a required check works, readiness still depends on trusted evidence for
 the original criteria. The contract and host govern delivery permissions.
 
@@ -157,11 +111,10 @@ host distribution are later work.
 
 1. Guided factory-setup and manual configuration contract (this slice).
 2. Commission MyCursor itself using the stable setup skill, with owner approval.
-3. Validate v1 configuration and record revision-bound evidence with the
-   standalone commands.
+3. Validate configuration deterministically and record proportionate checks.
 4. Use factory-run as the explicit entry point over existing A*A capabilities.
 5. Deliver a small MyCursor requirement as the first operational run.
-6. Add status/resume/audit and compare a different product domain.
+6. Consider status/resume/audit only when a practical need emerges.
 7. Verify Cursor, Claude Code and Codex packaging/installation; introduce
    thin host adapters without duplicating skills. Keep existing Cursor
    distribution intact. No marketplace publication or licence changes here.
