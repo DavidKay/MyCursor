@@ -47,7 +47,8 @@ AEDA coordinates multi-capability delivery; AJA records durable changes when
 available. Do not load their doctrine or launch specialists merely to set up a
 factory. AOA owns platform-tool onboarding, not product commissioning.
 
-This version commissions configuration only. It does not execute the
-requirements-to-PR workflow, run a daemon, enforce policies technically, or
-promise independent verification. Report approved and unresolved decisions,
+This version commissions configuration only (schema version 2 for new
+contracts, including approved enforcement rules and the fixed runner asset in
+`assets/`). It does not execute the requirements-to-PR workflow, run a daemon,
+run the smoke test, or promise independent verification. Report approved and unresolved decisions,
 files, checks actually performed, limitations, and specialists used (or None).
