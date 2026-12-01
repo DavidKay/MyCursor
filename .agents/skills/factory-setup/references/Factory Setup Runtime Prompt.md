@@ -167,6 +167,20 @@ committed on the delivery base (default later). Setup never runs it.
    is a repository setting (for example no commits to main) or needs a threshold the
    owner has not stated in writing is `unenforced` with its reason; never invent a
    threshold or a proxy.
+2a. For each mechanical statement, before proposing a rule, count how many
+   tracked files already violate it. If the count is zero, write a plain rule.
+   If the count is greater than zero, do not write a plain rule. Show the owner
+   the count and offer: (i) a rule with a grandfather list, which fails only
+   when a changed file violates and the file is not listed; (ii) record the
+   statement as `unenforced` with the count as the reason; (iii) first reduce
+   the count to zero through an approved change outside setup. For (i): the
+   grandfather list is a text file under `.factory/enforce/grandfather/`, one
+   repository-relative path per line, `#` starts a comment; a missing list file
+   MUST make the rule return status `error` (exit 2), never `pass`; the rule
+   MUST ignore `.factory/enforce/fixtures/`; the list is created from the
+   current violators at setup time and may only shrink afterwards; adding a
+   path to it is a governance change. Record the count and list size in the
+   setup report.
 3. Propose one rule per mechanical statement, traceable to an approved document
    (`policy`, `policy_refs`); the owner approves each rule and its mode.
 4. Generate each approved rule to the script contract in the templates reference,
