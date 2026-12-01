@@ -11,6 +11,9 @@
   drift review.
 - Non-goals: product implementation, automatic deployment, blanket repository
   rewrites, independent review by the author, or automatic policy relaxation.
+  Also: no git hooks; no workflow generation without per-file owner approval; no
+  verifier-workflow generation; no running the smoke test (a factory-run does
+  that); no marking CI checks as required in repository settings.
 - First version: guided discovery and approval, configuration and references,
   validation/reporting using the existing deterministic configuration validator.
   Factory-run delivers one requirement separately. Deferred: status, resume,
@@ -39,8 +42,10 @@ No specialist subagent is required in v1.
 
 ## Outputs
 
-Versioned .factory/factory.yaml and only necessary referenced artefacts;
-existing product docs can be referenced instead of copied. A human-facing
+Versioned .factory/factory.yaml (schema version 2 for new commissioning) and only
+necessary referenced artefacts; existing product docs can be referenced instead
+of copied. Version 2 also outputs, when approved, enforcement rule scripts, their
+pass/fail fixtures and a verbatim copy of the fixed runner. A human-facing
 report lists discovered facts and sources, decisions, changes, validation,
 unverified items, blockers, AJA status and specialist names or None.
 If blocked, report exactly what is missing; do not label a draft commissioned.

@@ -47,7 +47,7 @@ TargetRepository/
 
 ## Validate a factory configuration
 
-Run the standalone v1 check from your A*A checkout with Python 3.10 or later
+Run the standalone check (schema version 1 or 2) from your A*A checkout with Python 3.10 or later
 and PyYAML available in that environment. Pass the target repository root as
 a relative or absolute path to read its `.factory/factory.yaml`.
 
@@ -80,7 +80,48 @@ configurations without a required executable check surface a verification gap.
 The validator reads the configuration and checks path metadata. Configured
 commands remain unexecuted.
 
-Run the validator's CLI tests with `python -B -m unittest discover -s tests`.
+### Schema version 2
+
+New contracts use `schema_version: 2`; version 1 contracts stay valid and are
+validated exactly as before (migration is never automatic). Version 2 adds
+required sections for CI checks, risk classes, enforcement, intake, verifier
+harnesses, acceptance tests, CI waiting and proof of operation; the field list
+is in the [configuration contract](../../.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md#schema-version-2).
+The validator checks the contract and referenced files only. It never runs a
+contract command or a rule script. It also warns, without changing the exit
+code, about blocking rules with no CI wiring (strength `local`), an unproven
+commissioned factory, a stale proof, empty CI checks, tracker `none` and a
+subagent-only verifier preference.
+
+### Enforcement rules
+
+Mechanically decidable policy statements become PowerShell 7 rule scripts under
+`.factory/enforce/rules/blocking/` or `.../advisory/`, each with pass and fail
+fixtures. One fixed runner, `.agents/skills/factory-setup/assets/Invoke-FactoryEnforcement.ps1`,
+is copied verbatim into the target repository. It runs every rule over the files
+changed between a base and candidate SHA and prints one JSON object (exit 0 no
+blocking failure, 1 a blocking rule failed, 2 error; an error is never a pass).
+`-SelfTest` runs the fixtures to catch a rule that always passes. Strength is
+reported, not claimed: `advisory`, `local` (blocking, not wired to CI) or `ci`
+(blocking and wired to a required CI check). Statements that need judgement are
+listed as `unenforced`. Git hooks are not used.
+
+### Running a v2 requirement
+
+`factory-run` resolves the ticket from the contract's tracker, checks it is ready,
+implements with a `Factory-Run:` trailer on every commit, runs the checks and the
+runner, computes the risk class (paths, ticket labels and verifier opinion only
+ever raise it; only a named human lowers it), starts a verifier through the first
+available harness that meets the class floor, waits for the required CI checks on
+the candidate SHA, and writes an evidence record into the PR. READY is a formula
+over those gates and never authorises a merge. A smoke test (a throwaway
+`factory-run`, owner-approved) proves a commissioned factory works end to end and
+is recorded in the `proven` section by a separate reviewed change. Harness
+availability is machine specific; only `cursor-agent` flags were verified (see the
+factory-run skill), and `codex` and `claude` are marked unusable until verified.
+
+Run the validator's CLI and runner tests with `python -B -m unittest discover -s tests`
+(the runner tests need `pwsh` 7+ and `git`; they are skipped without them).
 
 ## Run approved checks
 
@@ -123,11 +164,15 @@ host distribution are later work.
 
 1. Implemented: commissioning, MyCursor configuration, deterministic validation,
    host-led factory-run and the first operational run (SF-005, before SF-006 simplification).
-2. Next: commission a second product and demonstrate delivery and practical cost
+2. Implemented (unproven in a real repository): Software Factory v2 - schema 2,
+   enforcement rules and runner, intake, risk classes, verifier harnesses,
+   acceptance-test request, CI waiting, evidence record and smoke test. Next:
+   recommission with v2 in a real repository and run the smoke test.
+3. Next: commission a second product and demonstrate delivery and practical cost
    improvements with the simplified workflow. Use native usage reporting when available.
-3. Before wider distribution: verify Cursor, Claude Code and Codex installation
+4. Before wider distribution: verify Cursor, Claude Code and Codex installation
    and execution. Keep existing distribution intact.
-4. Defer status, resume, audit and further reusable definitions until justified.
+5. Defer status, resume, audit and further reusable definitions until justified.
 
 Dogfood the factory, but pin the governing version for each run. Proposed
 changes to factory policy, workflow or checks belong in a separately reviewed

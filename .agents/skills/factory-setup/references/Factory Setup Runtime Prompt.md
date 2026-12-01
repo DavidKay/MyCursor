@@ -89,3 +89,118 @@ checks executed and results, checks not run, blockers, AJA status and specialist
 (or None). Use factory-run
 separately for approved delivery in a commissioned repository. Existing
 A*A tools remain independently usable.
+
+## 7. Schema version 2 commissioning
+
+New contracts use schema version 2 (see the configuration contract). The
+invariants above still hold: read everything first, discover read-only,
+interview only about unresolved material decisions, propose, obtain explicit
+owner approval of the specific files and values before writing, no automatic
+commit, push, merge or deployment, never overwrite existing governance, never
+invent domain rules, tests, commands or evidence, never label a draft
+commissioned. Approval of the proposal covers running the proposed rule scripts
+read-only (7.2) and nothing else.
+
+### 7.1 Rounds (cover all, in order; skip questions discovery answers)
+
+For each round: discover, summarise what was found with sources, ask only what
+is unresolved, record the decision. Wording may vary; meaning must not.
+
+**R1 Product and governance.** As sections 1 to 3: specification, architecture,
+profile, policies, standards, processes, templates, patterns, mandatory checks,
+authority, rework budget.
+
+**R2 Intake.** Discover from `AGENTS.md`, README, `.github`, ticket-ID patterns in
+`git log -50 --format=%s` and `git branch -r`, and which tracker MCP servers or
+CLIs the host exposes. Ask: (1) which tracker holds the requirements: Linear,
+Azure DevOps, GitHub Issues or none (a missing tool on this machine is not an
+answer; the choice is the owner's); (2) the scope (Linear team key, ADO project,
+GitHub `owner/repo`); (3) the ticket-ID format, then derive `id_template` and show
+a worked example (`123` to `<result>`) for approval; (4) the exact risk-label text
+for lightweight, standard and high-risk, or none; (5) whether, after a run, the
+factory comments the PR link, comments the evidence summary, or moves ticket
+status (ask exact in-progress and in-review names); (6) Slack channel or none;
+(7) an extra definition-of-ready document or none. If the tracker is none, ask for
+and record the reason.
+
+**R3 Risk.** Discover sensitive paths from policy documents, `.github/workflows`,
+signing, installer and security directories and dependency baselines. Ask the owner
+to confirm or change the proposed path-to-class table, showing for each glob the
+matching file count from `git ls-files -- ":(glob)<glob>"`; the class when no rule
+matches (recommend `standard`); and who may lower a class (GitHub logins, or nobody).
+
+**R4 Enforcement.** Procedure 7.2. Ask the owner to approve each proposed rule with
+the policy statement text and ID, what the script detects, which files it reads,
+`blocking` or `advisory`, and one passing and one failing example. Ask separately
+whether CI should run the runner and under which check name.
+
+**R5 Harnesses.** Run each harness detection test on this machine and show the
+table, then say: "This shows what THIS machine has. Choose what the contract
+allows." Ask the preference order (recommend `[ci-job if registered, cloud-agent,
+cli-process, subagent]` filtered to what the owner accepts); acceptable CLIs
+(`codex`, `claude`, `cursor-agent`); for `ci-job` the workflow, check name and
+lenses; and per class the minimum independence (or none) and verifier count 0 to
+3. State the consequence: a class that requires review cannot have floor `none` or
+count 0. Recommended defaults, stated as recommendations only: lightweight
+`none`/0, standard `subagent`/1, high-risk `cli-process`/3.
+
+**R6 Acceptance tests.** Ask whether changes should ship with tests written by
+someone other than the implementer (`required`, `requested`, `not-applicable`) and
+the globs where they live (discover test directories first); for not-applicable ask
+for the reason.
+
+**R7 CI checks and waiting.** Discover workflow files and the job names they produce.
+Ask which check names must pass before READY, whether `skipped` is acceptable for
+each (default no), and event or polling wait with interval seconds (60 to 3600) and
+maximum seconds. Recommend `event`, 300, 5400, stated as recommendations. With no CI
+checks record `ci_checks_reason`.
+
+**R8 Proof.** Ask whether to run the smoke test now or later, after the contract is
+committed on the delivery base (default later). Setup never runs it.
+
+### 7.2 Generating enforcement rules
+
+1. Inventory every statement in `policies`, `standards` and any document the owner
+   names; keep the document's own ID, else `<file-stem>-<n>` in order of appearance.
+2. Classify each statement `mechanical` (two engineers would always agree on
+   pass/fail from the changed file contents alone) or `judgement`. A statement that
+   is a repository setting (for example no commits to main) or needs a threshold the
+   owner has not stated in writing is `unenforced` with its reason; never invent a
+   threshold or a proxy.
+3. Propose one rule per mechanical statement, traceable to an approved document
+   (`policy`, `policy_refs`); the owner approves each rule and its mode.
+4. Generate each approved rule to the script contract in the templates reference,
+   plus fixtures (at least one passing and one failing file) under
+   `.factory/enforce/fixtures/<id>/`. Copy the runner asset
+   `assets/Invoke-FactoryEnforcement.ps1` verbatim to `.factory/enforce/`; never edit it.
+5. Read back every generated script completely before running anything.
+6. Self-test with `Invoke-FactoryEnforcement.ps1 -Mode agent-preflight -SelfTest`; it
+   MUST exit 0. A failing rule is fixed or removed with owner agreement, never ignored.
+7. CI wiring only if the owner opted in at R4 and only for GitHub Actions: show the
+   exact workflow content and obtain per-file approval; the job name equals
+   `enforcement.ci_check_name`. For other CI providers ask the owner for the wiring
+   and generate nothing. Marking the check required in repository settings is an owner
+   action; never attempt it.
+8. List every statement not turned into a rule under `enforcement.unenforced`.
+
+### 7.3 Proposal, recommissioning and commissioning gate
+
+The proposal contains the complete proposed v2 `factory.yaml`; full content of
+every new file and a diff of every changed file; the rule table; the owner-action
+list; every deviation from recommended defaults; and the dimensions left empty with
+reasons. A general request to set up is not approval. For an existing factory show a
+diff and preserve owner customisations; a v1 contract becomes v2 only through an
+explicit approved proposal whose diff shows the new sections.
+
+Set `status: commissioned` only if: the validator exits 0 (report warnings); the
+runner self-test exits 0 (when rules exist); every `required: true` check was run
+with owner permission and passed (or the documented v1 exception applies); owner
+approval exists and is quoted in the report; and no mandatory decision is
+unresolved. Otherwise stay `draft`. `proven.state` is `unproven` at this point.
+
+### 7.4 Owner actions (list in the report; never perform)
+
+Mark each CI check that should gate merges as a required status check; commit the
+commissioned contract on the delivery base; install and authenticate any CLI named
+in `harnesses.cli` on each machine that runs factory-run; give the factory-run host
+tracker access.

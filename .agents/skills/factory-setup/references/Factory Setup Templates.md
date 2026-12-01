@@ -48,8 +48,129 @@ a starting point, with discovered and approved values.
 - Existing implementation reference or recommended solution
 - Alternatives, trade-offs and relevant verification
 
+## Schema version 2 contract skeleton
+
+Every field is REQUIRED unless a comment names the condition under which it is
+`null`. Fill with owner-approved values only.
+
+```yaml
+schema_version: 2
+status: draft                # draft | commissioned
+profile: prototype           # prototype | production | high-risk
+domain: {specification: <path>, architecture: null}   # architecture null if not relevant
+policies: []
+standards: []
+processes: []
+templates: []
+patterns: []
+verification:
+  checks: []                 # id, argv, cwd, required
+  ci_checks: []              # name, required, source: github-check-run, accept_conclusions (contains success)
+  ci_checks_reason: null     # non-empty string iff ci_checks is []
+  independent_review: risk-based   # true | false | risk-based; a class needing review cannot have floor none or count 0
+risk:
+  default_class: standard    # lightweight | standard | high-risk
+  path_rules: []             # id, class, globs
+  override_by: []            # GitHub logins; [] = nobody
+enforcement:
+  runner: .factory/enforce/Invoke-FactoryEnforcement.ps1
+  ci_ref: null               # workflow path; null iff ci_check_name is null
+  ci_check_name: null        # a required ci_checks entry when ci_ref is set
+  rules: []                  # id, policy, policy_refs, script, mode
+  unenforced: []             # policy, reason
+intake:
+  tracker: none              # linear | ado | github | none
+  reason: <why none>         # non-blank iff tracker is none; else null
+  scope: null                # non-null iff tracker is not none
+  id_template: null          # contains {n} once iff tracker is not none
+  risk_labels: null          # or {lightweight, standard, high-risk} distinct labels
+  definition_of_ready: null
+  link_back: []              # pr_link_comment | evidence_comment | status_transition; [] when none
+  status_names: null         # {in_progress, in_review} iff status_transition listed
+  notify: {kind: none, target: null}   # none | slack (target non-blank iff slack)
+harnesses:
+  verifier_preference: [subagent]      # ci-job | cloud-agent | cli-process | subagent
+  cli: []                    # codex | claude | cursor-agent; non-empty iff cli-process preferred
+  ci_job: null               # {workflow, check_name, lenses} iff ci-job preferred
+  independence_floor: {lightweight: none, standard: subagent, high-risk: subagent}
+  verifier_count: {lightweight: 0, standard: 1, high-risk: 1}
+acceptance_tests: {separate_author: not-applicable, paths: [], reason: <why>}  # reason null otherwise
+execution:
+  max_rework_attempts: 2
+  ci_wait: {mode: event, poll_interval_seconds: 300, max_wait_seconds: 5400}
+delivery: {allow_branch: false, allow_commit: false, allow_push: false, allow_draft_pr: false, auto_merge: false}
+proven: {state: unproven, last_run_date: null, run_ref: null, base_sha: null, max_age_days: 90}
+```
+
+## Enforcement rule script skeleton
+
+Every generated rule satisfies: `#requires -Version 7.0` (PowerShell 7+ only);
+parameters exactly `-RepositoryRoot` and `-ChangedFilesPath` (both mandatory; the
+file is UTF-8, LF, one repository-relative forward-slash path per line, deleted
+paths may appear and are skipped); checks only the listed files; read-only, no
+network, no other programs, no secrets; deterministic; under 120 seconds; exactly
+one compact JSON object on stdout `{"rule_id","status":"pass|fail|error","violations":[{"path","line","message"}],"message"}`
+(`violations` is `[]` on pass, `line` 0 when not applicable, `message` only on
+error); exit `0` pass, `1` fail, `2` error, agreeing with status (an error is
+never a pass); `rule_id` equals the file name stem and the contract `id`; every
+violation message names the policy statement; `Set-StrictMode -Version Latest` and
+`$ErrorActionPreference = 'Stop'`.
+
+```powershell
+#requires -Version 7.0
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)][string]$RepositoryRoot,
+    [Parameter(Mandatory)][string]$ChangedFilesPath
+)
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+$ruleId = '<rule-id>'
+try {
+    $changed = @(Get-Content -LiteralPath $ChangedFilesPath | Where-Object { $_ -match '<file pattern>' })
+    $violations = @()
+    foreach ($relative in $changed) {
+        $full = Join-Path $RepositoryRoot $relative
+        if (-not (Test-Path -LiteralPath $full)) { continue }   # deleted file: skip
+        $lineNumber = 0
+        foreach ($line in Get-Content -LiteralPath $full) {
+            $lineNumber++
+            if ($line -match '<violation pattern>') {
+                $violations += [ordered]@{ path = $relative; line = $lineNumber; message = '<what is prohibited> (<policy statement ID>).' }
+            }
+        }
+    }
+    $status = if ($violations.Count -eq 0) { 'pass' } else { 'fail' }
+    [ordered]@{ rule_id = $ruleId; status = $status; violations = $violations } | ConvertTo-Json -Depth 5 -Compress
+    exit $(if ($violations.Count -eq 0) { 0 } else { 1 })
+}
+catch {
+    [ordered]@{ rule_id = $ruleId; status = 'error'; violations = @(); message = $_.Exception.Message } | ConvertTo-Json -Depth 5 -Compress
+    exit 2
+}
+```
+
+## Enforcement fixtures layout
+
+```text
+.factory/enforce/
+  Invoke-FactoryEnforcement.ps1        # copied verbatim from assets/
+  rules/blocking/<rule-id>.ps1         # a failure blocks READY
+  rules/advisory/<rule-id>.ps1         # reported, never blocks
+  fixtures/<rule-id>/pass/             # at least one file the rule MUST accept
+  fixtures/<rule-id>/fail/             # at least one file the rule MUST reject
+```
+
+## Evidence block (PR description)
+
+Use the marker lines and required keys defined in the factory-run skill's
+`Factory Evidence Record.md`; do not copy the schema here.
+
 ## Setup report
 
 Repository / revision; discovery sources; profile and reasons; approved
 contract and authority; included/omitted dimensions and reasons; changed paths; checks actually executed and results;
 unverified checks; unresolved decisions; status; AJA memory; specialists or None.
+For v2 also: tracker and scope; ID template worked example; risk table; rules with
+strength; unenforced list; harness detection table for this machine; acceptance-test
+mode; CI checks and wait settings; owner actions; smoke-test status.
