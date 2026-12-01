@@ -115,6 +115,9 @@ error); exit `0` pass, `1` fail, `2` error, agreeing with status (an error is
 never a pass); `rule_id` equals the file name stem and the contract `id`; every
 violation message names the policy statement; `Set-StrictMode -Version Latest` and
 `$ErrorActionPreference = 'Stop'`.
+A rule that reads files containing text it prohibits (for example a fixture)
+MUST skip paths under `.factory/enforce/fixtures/`. A rule with a grandfather
+list MUST return status `error` (exit 2) when the list file is missing.
 
 ```powershell
 #requires -Version 7.0
@@ -131,6 +134,7 @@ try {
     $violations = @()
     foreach ($relative in $changed) {
         $full = Join-Path $RepositoryRoot $relative
+        if ($relative -replace '\\','/' -like '.factory/enforce/fixtures/*') { continue }
         if (-not (Test-Path -LiteralPath $full)) { continue }   # deleted file: skip
         $lineNumber = 0
         foreach ($line in Get-Content -LiteralPath $full) {
@@ -159,6 +163,7 @@ catch {
   rules/advisory/<rule-id>.ps1         # reported, never blocks
   fixtures/<rule-id>/pass/             # at least one file the rule MUST accept
   fixtures/<rule-id>/fail/             # at least one file the rule MUST reject
+  grandfather/<rule-id>.txt            # optional; existing violators this rule must not fail on
 ```
 
 ## Evidence block (PR description)
