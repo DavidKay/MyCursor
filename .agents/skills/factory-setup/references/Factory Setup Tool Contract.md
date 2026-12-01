@@ -52,15 +52,9 @@ If blocked, report exactly what is missing; do not label a draft commissioned.
 
 ## Platform artefacts and integration
 
-Skill, references, thin factory-setup command and opt-in rule live under
-.agents/; platform index, overview and memory document the change. This
-deliberately uses the current portable layout rather than AOA's historical
-.cursor/ examples. No specialist definitions or new external services.
-AIA/AVA/APA/AEA/AEDA remain owners of their established capabilities. AJA
-records meaningful repository changes if installed; use existing memory
-rather than duplicating it. ACA/ARRA may later inform configuration reviews.
-MCP is optional for discovery, never required for local setup. Future AEDA
-integration must preserve its authority and independent-verification boundaries.
+Skill, references, command and opt-in rule live under `.agents/`. No new
+services or specialist definitions. Do not load AIA/AVA/AEDA merely to
+commission. AJA records meaningful changes if installed. MCP is optional.
 
 ## Conformance
 

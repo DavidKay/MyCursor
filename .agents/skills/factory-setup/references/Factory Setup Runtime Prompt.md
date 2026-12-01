@@ -92,14 +92,9 @@ A*A tools remain independently usable.
 
 ## 7. Schema version 2 commissioning
 
-New contracts use schema version 2 (see the configuration contract). The
-invariants above still hold: read everything first, discover read-only,
-interview only about unresolved material decisions, propose, obtain explicit
-owner approval of the specific files and values before writing, no automatic
-commit, push, merge or deployment, never overwrite existing governance, never
-invent domain rules, tests, commands or evidence, never label a draft
-commissioned. Approval of the proposal covers running the proposed rule scripts
-read-only (7.2) and nothing else.
+New contracts use schema version 2 (configuration contract). Sections 1–6 still
+apply. Approval of the proposal covers running proposed rule scripts read-only
+(7.2) and nothing else.
 
 ### 7.1 Rounds (cover all, in order; skip questions discovery answers)
 
