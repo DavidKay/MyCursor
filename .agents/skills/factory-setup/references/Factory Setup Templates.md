@@ -1,8 +1,8 @@
 # Factory Setup Templates
 
 Prefer existing product documentation. Only generate the subset approved
-during commissioning. Use the example YAML in the configuration contract as
-a starting point, with discovered and approved values.
+during commissioning. Use this file's schema version 2 skeleton as a starting
+point, with discovered and approved values.
 
 ## Domain specification (if absent)
 

@@ -202,64 +202,6 @@ A v1 contract stays valid and the validator treats it exactly as before.
 `subagent` for standard and high-risk and `none` for lightweight, counts 0, 1, 1;
 acceptance tests `not-applicable`; no CI wait; `proven` `unproven`.
 
-### Example (illustrative only; never copy values into a real contract)
-
-```yaml
-schema_version: 2
-status: commissioned
-profile: production
-domain: {specification: docs/product-spec.md, architecture: docs/architecture.md}
-policies: [.factory/policies/engineering.md]
-standards: [.factory/standards/verification.md]
-processes: []
-templates: [.factory/templates/pull-request.md]
-patterns: []
-verification:
-  checks:
-    - {id: unit-tests, argv: [dotnet, test, src/App.sln], cwd: ., required: true}
-  ci_checks:
-    - {name: build-and-test, required: true, source: github-check-run, accept_conclusions: [success]}
-    - {name: factory-enforcement, required: true, source: github-check-run, accept_conclusions: [success]}
-  ci_checks_reason: null
-  independent_review: risk-based
-risk:
-  default_class: standard
-  path_rules:
-    - {id: pipeline-and-signing, class: high-risk, globs: [".github/workflows/**", "build/signing/**"]}
-    - {id: docs-only, class: lightweight, globs: ["docs/**"]}
-  override_by: [example-owner-login]
-enforcement:
-  runner: .factory/enforce/Invoke-FactoryEnforcement.ps1
-  ci_ref: .github/workflows/factory-enforcement.yml
-  ci_check_name: factory-enforcement
-  rules:
-    - id: no-nullable-enable
-      policy: .factory/policies/engineering.md
-      policy_refs: [ENG-004]
-      script: .factory/enforce/rules/blocking/no-nullable-enable.ps1
-      mode: blocking
-  unenforced:
-    - {policy: .factory/policies/engineering.md, reason: "ENG-002 requires human judgement."}
-intake:
-  tracker: linear
-  reason: null
-  scope: EXAMPLE
-  id_template: "EXAMPLE-{n}"
-  risk_labels: {lightweight: risk-low, standard: risk-medium, high-risk: risk-high}
-  definition_of_ready: null
-  link_back: [pr_link_comment, evidence_comment]
-  status_names: null
-  notify: {kind: none, target: null}
-harnesses:
-  verifier_preference: [cli-process, subagent]
-  cli: [codex, claude]
-  ci_job: null
-  independence_floor: {lightweight: none, standard: subagent, high-risk: cli-process}
-  verifier_count: {lightweight: 0, standard: 1, high-risk: 3}
-acceptance_tests: {separate_author: requested, paths: ["**/*.Tests/**", "tests/**"], reason: null}
-execution:
-  max_rework_attempts: 2
-  ci_wait: {mode: event, poll_interval_seconds: 300, max_wait_seconds: 5400}
-delivery: {allow_branch: true, allow_commit: true, allow_push: true, allow_draft_pr: true, auto_merge: false}
-proven: {state: unproven, last_run_date: null, run_ref: null, base_sha: null, max_age_days: 90}
-```
+Fill-in YAML (comments, no example product values) is in
+[Factory Setup Templates](Factory%20Setup%20Templates.md). Do not copy illustrative
+names from other documents into a real contract.
