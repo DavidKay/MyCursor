@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate a target repository's Software Factory configuration (schema v1 or v2)."""
+"""Validate a target repository's Software Factory configuration."""
 
 from __future__ import annotations
 
@@ -127,42 +127,6 @@ class Validation:
             return None
         return resolved
 
-    def check_config(self, config: object) -> None:
-        if type(config) is dict and type(config.get("schema_version")) is int and config["schema_version"] == 2:
-            self.check_config_v2(config)
-            return
-        # Existing v1 contracts may omit the optional patterns list.
-        if type(config) is dict:
-            config = {"patterns": [], **config}
-        fields = self.fields(
-            config, "", schema_version=int, status=str, profile=str, domain=dict,
-            policies=list, standards=list, processes=list, templates=list, patterns=list,
-            verification=dict, execution=dict, delivery=dict,
-        )
-        if "schema_version" in fields and fields["schema_version"] != 1:
-            self.error("schema_version", f"unsupported version {fields['schema_version']!r}; expected 1 or 2")
-        for key, options in (("status", STATUSES), ("profile", PROFILES)):
-            if key in fields and fields[key] not in options:
-                self.error(key, f"expected one of {', '.join(options)}")
-
-        if "domain" in fields:
-            domain = self.fields(fields["domain"], "domain", specification=str, architecture=(str, type(None)))
-            for name, value in domain.items():
-                if value is not None:
-                    self.resolve_path(value, f"domain.{name}")
-        for key in ("policies", "standards", "processes", "templates", "patterns"):
-            for index, value in enumerate(fields.get(key, [])):
-                self.resolve_path(value, f"{key}[{index}]")
-
-        if "verification" in fields:
-            self.check_verification(fields["verification"], fields.get("profile"), fields.get("status"))
-        if "execution" in fields:
-            execution = self.fields(fields["execution"], "execution", max_rework_attempts=int)
-            if execution.get("max_rework_attempts", 0) < 0:
-                self.error("execution.max_rework_attempts", "must be non-negative")
-        if "delivery" in fields:
-            self.check_delivery(fields["delivery"])
-
     def check_verification(
         self, data: dict, profile: str | None, status: str | None, **extra: type | tuple[type, ...]
     ) -> dict:
@@ -170,7 +134,7 @@ class Validation:
         if isinstance(verification.get("independent_review"), str) and verification["independent_review"] != "risk-based":
             self.error("verification.independent_review", "expected boolean or risk-based")
         if profile == "high-risk" and verification.get("independent_review") is False:
-            self.error("verification.independent_review", "must be true for the high-risk profile")
+            self.error("verification.independent_review", "cannot be false for the high-risk profile")
 
         ids = set()
         has_required = False
@@ -219,13 +183,11 @@ class Validation:
             allow_draft_pr=bool, auto_merge=bool,
         )
         if delivery.get("auto_merge"):
-            self.error("delivery.auto_merge", "must be false in schema v1")
+            self.error("delivery.auto_merge", "must be false")
         if delivery.get("allow_draft_pr"):
             for prerequisite in ("allow_branch", "allow_commit", "allow_push"):
                 if delivery.get(prerequisite) is False:
                     self.error("delivery.allow_draft_pr", f"requires delivery.{prerequisite}: true")
-
-    # ----- schema version 2 -------------------------------------------------
 
     def glob_ok(self, value: object, field: str) -> None:
         parts = value.split("/") if isinstance(value, str) else []
@@ -235,9 +197,9 @@ class Validation:
         ):
             self.error(field, f"invalid glob: {value!r}")
 
-    def check_config_v2(self, config: dict) -> None:
+    def check_config(self, config: object) -> None:
         fields = self.fields(
-            config, "", schema_version=int, status=str, profile=str, domain=dict,
+            config, "", status=str, profile=str, domain=dict,
             policies=list, standards=list, processes=list, templates=list, patterns=list,
             verification=dict, risk=dict, intake=dict, harnesses=dict,
             acceptance_tests=dict, execution=dict, delivery=dict, proven=dict,
@@ -268,7 +230,8 @@ class Validation:
         }
         review = verification.get("independent_review")
         review_classes = (
-            set(CLASSES) if review is True else {"standard", "high-risk"} if review == "risk-based" else set()
+            set(CLASSES) if review is True or profile == "high-risk"
+            else {"standard", "high-risk"} if review == "risk-based" else {"high-risk"}
         )
 
         if "risk" in fields:
@@ -276,7 +239,8 @@ class Validation:
         if "intake" in fields:
             self.check_intake(fields["intake"])
         if "harnesses" in fields:
-            self.check_harnesses(fields["harnesses"], profile, review_classes, required_ci)
+            self.check_harnesses(fields["harnesses"], profile, review_classes, required_ci,
+                                 verification.get("ci_checks", []))
         if "acceptance_tests" in fields:
             self.check_acceptance(fields["acceptance_tests"])
         if "execution" in fields:
@@ -292,7 +256,8 @@ class Validation:
         for index, value in enumerate(items or []):
             location = f"verification.ci_checks[{index}]"
             check = self.fields(
-                value, location, name=str, required=bool, source=str, accept_conclusions=list
+                value, location, name=str, required=bool, source=str,
+                app_id=int, workflow=(str, type(None)),
             )
             if "name" in check:
                 if not check["name"].strip() or "\0" in check["name"]:
@@ -302,16 +267,10 @@ class Validation:
                 names.add(check["name"])
             if "source" in check and check["source"] != "github-check-run":
                 self.error(f"{location}.source", "expected github-check-run")
-            if "accept_conclusions" in check:
-                accepted = check["accept_conclusions"]
-                if (
-                    "success" not in accepted
-                    or any(item not in ("success", "neutral", "skipped") for item in accepted)
-                ):
-                    self.error(
-                        f"{location}.accept_conclusions",
-                        "must contain success and only success, neutral, skipped",
-                    )
+            if "app_id" in check and check["app_id"] <= 0:
+                self.error(f"{location}.app_id", "expected a positive GitHub App ID")
+            if check.get("workflow") is not None:
+                self.resolve_path(check["workflow"], f"{location}.workflow")
         reason = verification.get("ci_checks_reason", MISSING)
         if items == []:
             if reason is None or (isinstance(reason, str) and not reason.strip()):
@@ -410,7 +369,8 @@ class Validation:
             if notify.get("kind") == "none" and notify.get("target") is not None:
                 self.error("intake.notify.target", "must be null when kind is none")
 
-    def check_harnesses(self, data: dict, profile: str | None, review: set, required_ci: set) -> None:
+    def check_harnesses(self, data: dict, profile: str | None, review: set, required_ci: set,
+                        ci_checks: list) -> None:
         harnesses = self.fields(
             data, "harnesses", verifier_preference=list, cli=list, ci_job=(dict, type(None)),
             independence_floor=dict, verifier_count=dict,
@@ -450,6 +410,13 @@ class Validation:
                 if "lenses" in job and (not job["lenses"] or any(l not in LENSES for l in job["lenses"])):
                     self.error("harnesses.ci_job.lenses", f"expected a non-empty subset of {', '.join(LENSES)}")
 
+        job = harnesses.get("ci_job")
+        if isinstance(job, dict) and isinstance(job.get("workflow"), str):
+            matching = [c for c in ci_checks if isinstance(c, dict)
+                        and c.get("name") == job.get("check_name")]
+            if len(matching) == 1 and matching[0].get("workflow") != job["workflow"]:
+                self.error("harnesses.ci_job.workflow", "must match the approved CI check workflow")
+
         best = max((HARNESS_LEVELS[h] for h in preferred), default=0)
         if "independence_floor" in harnesses:
             floors = self.fields(
@@ -463,8 +430,6 @@ class Validation:
                 elif floor == "none":
                     if name in review:
                         self.error(location, "floor none not allowed because review is required for this class")
-                    elif profile == "high-risk":
-                        self.error(location, "floor none not allowed for high-risk profile")
                 elif name in review and preference_ok and best < HARNESS_LEVELS[floor]:
                     self.error(location, "no preferred harness meets the floor")
         if "verifier_count" in harnesses:
@@ -477,6 +442,18 @@ class Validation:
                     self.error(location, "expected 0 to 3")
                 elif count == 0 and name in review:
                     self.error(location, "must be at least 1 when review is required")
+        floors = harnesses.get("independence_floor", {})
+        counts = harnesses.get("verifier_count", {})
+        # A CI-only review cannot satisfy a class with missing required lenses.
+        for name in review:
+            floor, count = floors.get(name), counts.get(name)
+            if not isinstance(floor, str) or floor not in HARNESS_LEVELS or type(count) is not int or not 1 <= count <= 3:
+                continue
+            eligible = [h for h in preferred if HARNESS_LEVELS[h] >= HARNESS_LEVELS[floor]]
+            if eligible == ["ci-job"]:
+                lenses = job.get("lenses") if isinstance(job, dict) else None
+                if not isinstance(lenses, list) or not all(l in lenses for l in LENSES[:count]):
+                    self.error("harnesses.ci_job.lenses", f"insufficient lenses for {name}")
         if preferred == ["subagent"] and review:
             self.warnings.append(
                 "harnesses: only subagent is preferred; verification independence is the lowest level"
