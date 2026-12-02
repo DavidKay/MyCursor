@@ -59,7 +59,7 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   affected. Governance changes require independent review against the approved
   base and only govern subsequent runs after approval and merge.
 
-- Harness discovery belongs to factory-setup R5. The shared Factory Harness
+- Harness discovery belongs to factory-setup. The shared Factory Harness
   Reference holds portable CLI recipes, not machine availability. The owner
   approves ordered identifiers in harnesses.cli; factory-run checks only those
   identifiers when CLI review is needed, respects the independence floor, and
@@ -79,6 +79,12 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   waiting. A trusted deterministic response validator checks complete criterion
   coverage and findings; malformed or partial evidence never passes. Legacy v1
   contracts have no runner. No migration or weaker review gate.
+
+- Factory commissioning uses a single discovery-led proposal, explicit approval
+  and baseline validation. Reuse existing approved choices; defaults are
+  proposals, not authority. Custom enforcement generation is opt-in; existing
+  rules and required checks remain in force. The v2 runner file is required
+  even when no rules exist, but is not executed for an empty rule set.
 
 ## AEDA conventions
 
@@ -162,6 +168,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-commissioning-simplification.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-verification-correctness.md`
 

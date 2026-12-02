@@ -1,6 +1,6 @@
 # Factory Harness Reference
 
-Shared by factory-setup (R5) and factory-run (step 7). This is a registry of
+Shared by factory-setup and factory-run (step 7). This is a registry of
 supported CLI identifiers and candidate invocation recipes, not an inventory
 of any machine. Never mark a harness globally unavailable because a particular
 host lacks it. Do not copy this reference into a product's .factory/ directory.
@@ -30,7 +30,7 @@ harness unavailable rather than improvising a less restrictive command.
 Do not enable bypass permissions, unrestricted execution, auto-approval of
 writes, or session resume. Read-only/plan/ask modes are not security sandboxes.
 
-## Commissioning discovery (R5)
+## Commissioning discovery
 
 1. Scan every registry identifier once in the current host; resolve PATH, probe
    version and help and record exit codes or a concise reason for failure.

@@ -160,7 +160,7 @@ command or a rule script. `auto_merge` stays false.
 | `enforcement.rules[].mode` | string | yes | `blocking` or `advisory` |
 | `enforcement.unenforced` | list | yes | may be `[]` |
 | `enforcement.unenforced[].policy` | path | yes | a document in `policies` or `standards` |
-| `enforcement.unenforced[].reason` | string | yes | non-blank: why no mechanical rule exists |
+| `enforcement.unenforced[].reason` | string | yes | non-blank: why no custom mechanical rule exists (document-level reasons allowed when generation is not opted in) |
 | `intake.tracker` | string | yes | `linear`, `ado`, `github`, `none` |
 | `intake.reason` | string or null | yes | non-blank iff `tracker` is `none`; else `null` |
 | `intake.scope` | string or null | yes | non-blank iff tracker is not `none` (Linear team key, ADO project, GitHub `owner/repo`) |
@@ -189,6 +189,15 @@ command or a rule script. `auto_merge` stays false.
 | `proven.run_ref` | string or null | yes | URL or identifier of the smoke-test PR iff `proven`; else `null` |
 | `proven.base_sha` | string or null | yes | 40 lowercase hex iff `proven`; else `null` |
 | `proven.max_age_days` | integer | yes | 1 to 365 |
+
+Custom rule generation is opt-in for new commissioning; existing approved
+rules and wiring are preserved unless the owner approves a reviewed change.
+A v2 contract still requires the runner file even with no rules; in that
+case no runner execution or fixture self-test is required. Record real
+policy/standard references and owner-approved reasons in `unenforced`;
+existing checks and judgement review remain applicable. This is not a schema
+change. See [Factory Enforcement Rules](Factory%20Enforcement%20Rules.md)
+when custom rules or wiring are in scope.
 
 Review-required classes: `independent_review: true` requires review for all
 three classes; `risk-based` for `standard` and `high-risk`; `false` for none.

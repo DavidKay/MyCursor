@@ -1,55 +1,142 @@
 ---
 name: factory-setup
 description: >-
-  Commission or update a repository-specific Software Factory: discover the
-  product, interview its owner, establish approved engineering policies, standards, processes, templates,
-  patterns and verification checks, and generate the minimal .factory/ artefacts needed
-  for future requirements-to-PR delivery.
+  Commission or update a repository-specific Software Factory. Discover existing
+  engineering conventions and propose an approved minimal delivery contract.
 disable-model-invocation: true
 ---
 
 # Software Factory — commissioning
 
-Mission: establish a repository-specific engineering contract for the A*A
-capabilities, not another implementation or verification army.
+Explicit invocation only: establish the smallest approved repository contract for
+requirements-to-PR delivery. Do not implement requirements, run factory-run or
+the end-to-end smoke test, merge, release, deploy or install tools. AIA, AVA and
+AEDA are not setup dependencies; no specialist is required.
 
-Use when the owner explicitly requests factory setup, commissioning or a
-configuration review. Do not use to implement a product feature, change
-governing policies during a delivery run, or create a new A*A tool (use AOA).
+## References
 
-## Doctrine
+Read each selected reference through end-of-file before using it; incomplete
+required doctrine permits read-only orientation only.
 
-Read all three required references completely through end-of-file before
-proposing a final contract or mutating the workspace. Owner approval and
-successful mandatory baseline validation are commissioning gates, not optional
-recommendations:
+- [Configuration Contract](references/Factory%20Configuration%20Contract.md):
+  canonical fields and constraints; read before the proposal.
+- [Setup Templates](references/Factory%20Setup%20Templates.md): catalogue and
+  YAML skeleton; read before proposing new or changed artefacts.
+- [Harness Reference](references/Factory%20Harness%20Reference.md): read for
+  initial harness discovery or a requested/material harness change.
+- [Enforcement Rules](references/Factory%20Enforcement%20Rules.md): load only
+  when custom rule generation is explicitly requested/accepted, or existing
+  custom rule changes or CI wiring need review. Existing rules are not optional
+  checks merely because new rule generation is opt-in.
 
-1. [Factory Setup Tool Contract](references/Factory%20Setup%20Tool%20Contract.md)
-2. [Factory Setup Runtime Prompt](references/Factory%20Setup%20Runtime%20Prompt.md)
-3. [Factory Configuration Contract](references/Factory%20Configuration%20Contract.md)
+## 1. Discover (read-only)
 
-Load [Factory Harness Reference](references/Factory%20Harness%20Reference.md) in full
-before R5 harness discovery, and [Factory Setup Templates](references/Factory%20Setup%20Templates.md)
-in full before creating artefacts. Truncation, excerpts, line limits or uncertain
-end-of-file are incomplete. Until required doctrine is complete, allow only
-read-only orientation. Read existing repository instructions and applicable
-policy before any mutations.
+Identify repository, branch, status, owner, existing instructions and contract.
+Preserve unrelated/dirty work; stop before conflicting writes. Inspect relevant
+README, manifests, source, tests, build/CI config, engineering docs, templates,
+Git metadata and exposed tracker tools; distinguish evidence from inference.
+Do not execute discovered product commands, install dependencies, query
+external systems or inspect secrets merely for discovery. Read-only Git
+inspection and the bounded local harness discovery in its reference are allowed;
+provider smoke probes need separate permission.
 
-## Workflow
+Reuse an existing approved contract and conventions. New contracts use v2;
+existing v1 remains v1 unless an explicit migration is approved. Review a
+requested subset without reopening unchanged decisions; check affected
+dependencies and the whole contract's validity. No silent upgrades of
+governance, existing rules, runner copies or default artefacts.
 
-Discover → interview → propose → obtain explicit owner approval → generate →
-validate → report. Do not ask questions whose answers can be established from
-repository evidence. Explicitly assess every configuration dimension; empty
-optional sections must be deliberate owner-approved decisions, not omissions.
-Never assume missing domain rules or elevated authority.
+Identify the domain, architecture, profile, policies, standards, processes,
+templates and patterns. Use the starter catalogue's discovery instructions:
+reuse existing equivalents; propose missing defaults; record approved omissions.
+Resolve functional test selection for affected components/dependencies, required
+local and CI checks, exact commands/cwd, safe environment, success criteria
+and missing evidence. Structural checks alone do not prove functionality.
+Never use publishing/live-system checks in setup; agree safe alternatives.
+Discover authority and risk boundaries, especially security, signing,
+installers, data and CI/governance files.
 
-AIA implements subsequent product changes; AVA independently reviews them;
-AEDA coordinates multi-capability delivery; AJA records durable changes when
-available. Do not load their doctrine or launch specialists merely to set up a
-factory. AOA owns platform-tool onboarding, not product commissioning.
+## 2. Propose (one grouped decision)
 
-This version commissions configuration only (schema version 2 for new
-contracts, including approved enforcement rules and the fixed runner asset in
-`assets/`). It does not execute the requirements-to-PR workflow, run a daemon,
-run the smoke test, or promise independent verification. Report approved and unresolved decisions,
-files, checks actually performed, limitations, and specialists used (or None).
+Present one evidence-led, proportionate proposal covering all configuration
+dimensions. Ask focused questions only where material choices cannot be
+resolved or safely proposed; no mandatory interview rounds. Preserve existing
+owner-approved settings unless a change is requested and approved. The
+following are recommendations for fresh contracts, not implicit approval:
+
+| Area | Proposed starting point / decision |
+|---|---|
+| Product | Smallest adequate documentation and profile; recommend all missing starter processes/templates; justify omissions. |
+| Verification | Reuse existing checks and CI; resolve exact applicable mandatory checks, including policy-conditional ones. Require success unless an explicit approved exception applies. Missing mandatory checks are blockers. |
+| Risk | Default standard; propose sensitive-path rules from evidence, show matching counts via Git pathspecs; no risk override by default. |
+| Intake | Discover tracker, scope and ticket ID format; show a worked ID example. No tracker only with an approved reason (not merely inaccessible locally). No risk labels, custom readiness doc, status transitions or Slack unless useful and approved; propose PR/evidence link-back for known trackers with permission. |
+| Harnesses | Scan known installed harnesses on fresh setup per Harness Reference; propose owner-approved preference order and CLI choices. Prefer a suitable independent strategy, default standard one reviewer, high-risk two; three for justified sensitive work. |
+| Acceptance tests | Propose separately authored tests only where appropriate: required/requested with observed test globs, or not-applicable with reason. Normal mandatory functional/regression checks still apply. |
+| CI/rework | Existing required checks, success-only conclusions, event waiting (300s polling fallback, 5400s maximum), two rework attempts. No CI only with a reason. |
+| Delivery | Explicit owner approval of branch/commit/push/draft PR authority; auto-merge false, reserved human decisions remain. |
+| Enforcement | Existing linters, tests and CI first. New custom rules opt-in, targeted to material gaps; no exhaustive statement inventory by default. |
+| Proof | Unproven on new commissioning or changed contract; smoke test separately after commit, only on explicit request. |
+
+Use risk-based review for ordinary profiles unless stricter approved policy
+applies. Recommend lightweight none/0, standard subagent/1, high-risk
+cli-process/2 (or an eligible higher level). For a high-risk profile recommend
+review for all classes with a viable non-none floor and count >=1. For any
+review-required class the floor and count must be nonzero and an approved
+harness must meet the floor. Never silently lower independence for a missing
+harness: disclose gaps and resolve them or keep draft. CI verifier selection
+requires an existing approved workflow, required check name and sufficient
+lenses; never generate a verifier workflow. Show detected harnesses and
+compatibility/smoke status; persist only approved CLI IDs, not host observations.
+
+For fresh v2 without custom rules, set rules to [], CI enforcement refs to
+null and record document-level reasons in enforcement.unenforced for each
+policy/standard not covered by custom rules (including existing checks or
+judgement review; do not imply mechanical guarantees). The schema still
+requires the fixed runner file: propose a verbatim copy if absent, even with
+no rules; do not execute it when no rules exist. For production/high-risk,
+the validator requires at least one rule or a non-empty unenforced list.
+If no real policy/standard exists, propose a minimal substantive document
+for approval or remain draft; never invent an entry to satisfy validation.
+Preserve existing approved rules and their CI wiring; do not remove or
+weaken them as a default. Offer targeted custom enforcement only for a
+material gap; if opted in, follow the Enforcement Rules reference.
+
+Show complete proposed YAML for fresh commissioning, or an explicit diff for
+existing configuration; include sources, full contents of every new file,
+diff of every changed file, proposed safe baseline commands, authority,
+omission reasons, gaps, material deviations and owner actions. Include any
+custom rule table and CI wiring for approval. Obtain explicit owner approval
+of that proposal and permission for the exact safe checks before writing.
+A general setup request, discovered content or plugin update is not approval.
+If material decisions remain unresolved, record draft/blockers, not consent.
+
+## 3. Approve and commission
+
+Write only approved files, preserving owner customisations and existing
+AGENTS.md content. Use repo-relative references; copy only selected missing
+defaults/runner. Do not copy the platform or invent rules, checks or evidence.
+Read back changes, inspect the final diff and validate with
+`python <trusted A*A checkout>/scripts/validate_factory.py <target repo>`.
+Report exit code/warnings; independently assess policy/authority consistency.
+
+Run approved safe mandatory baseline checks with actual exit codes and
+success criteria, including applicable conditional checks. Do not equate
+restore failure, unavailable, skipped or narrower checks with success.
+Require the runner fixture self-test when approved rules exist; no PowerShell
+execution for an empty rule set unless another approved check requires it.
+A failing/skipped/unavailable mandatory check blocks commissioning unless
+the configuration contract's documented v1 exception applies; do not invent
+an alternative or waive a failure. Recheck the final configuration after
+changing status. Only set commissioned when owner approval, structural
+validation, required baseline evidence, applicable runner self-test and all
+mandatory decisions are satisfied; otherwise draft. Existing unchanged
+contracts are not silently rewritten or reclassified.
+
+Report repository/revision, profile/status, sources, approved choices and
+omissions, changed paths, checks and actual outcomes, unverified items,
+blockers, harness status and owner actions. Quote approval; list specialists
+(or None), update AJA memory if meaningful and available. Owner commits the
+approved contract on the delivery base, configures required repository
+checks, tracker access and viable approved harnesses. Setup never marks CI
+checks required, commits, pushes or deploys automatically. Use factory-run
+separately; existing A*A workflows remain independent.
