@@ -35,8 +35,8 @@ external systems or inspect secrets merely for discovery. Read-only Git
 inspection and the bounded local harness discovery in its reference are allowed;
 provider smoke probes need separate permission.
 
-Reuse an existing approved contract and conventions. New contracts use v2;
-existing v1 remains v1 unless an explicit migration is approved. Review a
+Reuse an existing approved contract and conventions. There is one canonical
+schema and no version field. Review a
 requested subset without reopening unchanged decisions; check affected
 dependencies and the whole contract's validity. No silent upgrades of
 governance, existing checks or default artefacts.
@@ -67,19 +67,20 @@ following are recommendations for fresh contracts, not implicit approval:
 | Intake | Discover tracker, scope and ticket ID format; show a worked ID example. No tracker only with an approved reason (not merely inaccessible locally). No risk labels, custom readiness doc, status transitions or Slack unless useful and approved; propose PR/evidence link-back for known trackers with permission. |
 | Harnesses | Scan known installed harnesses on fresh setup per Harness Reference; propose owner-approved preference order and CLI choices. Prefer a suitable independent strategy, default standard one reviewer, high-risk two; three for justified sensitive work. |
 | Acceptance tests | Propose separately authored tests only where appropriate: required/requested with observed test globs, or not-applicable with reason. Normal mandatory functional/regression checks still apply. |
-| CI/rework | Existing required checks, success-only conclusions, event waiting (300s polling fallback, 5400s maximum), two rework attempts. No CI only with a reason. |
+| CI/rework | Existing required checks, observed producer app ID and workflow identity, success only, event waiting (300s polling fallback, 5400s maximum), two rework attempts. No CI only with a reason. |
 | Delivery | Explicit owner approval of branch/commit/push/draft PR authority; auto-merge false, reserved human decisions remain. |
 | Proof | Unproven on new commissioning or changed contract; smoke test separately after commit, only on explicit request. |
 
 Use risk-based review for ordinary profiles unless stricter approved policy
 applies. Recommend lightweight none/0, standard subagent/1, high-risk
 cli-process/2 (or an eligible higher level). For a high-risk profile recommend
-review for all classes with a viable non-none floor and count >=1. For any
+review for all classes with a viable non-none floor and count >=1. High-risk
+changes always require independent review, even if standard review is disabled. For any
 review-required class the floor and count must be nonzero and an approved
 harness must meet the floor. Never silently lower independence for a missing
 harness: disclose gaps and resolve them or keep draft. CI verifier selection
-requires an existing approved workflow, required check name and sufficient
-lenses; never generate a verifier workflow. Show detected harnesses and
+requires an existing approved workflow, matching producer and required check
+name and sufficient lenses; never generate a verifier workflow. Show detected harnesses and
 compatibility/smoke status; persist only approved CLI IDs, not host observations.
 
 Prefer repository-native build, test, lint, security and architecture tools.
@@ -117,8 +118,12 @@ Report exit code/warnings; independently assess policy/authority consistency.
 Run approved safe mandatory baseline checks with actual exit codes and
 success criteria, including applicable conditional checks. Do not equate
 restore failure, unavailable, skipped or narrower checks with success.
-For approved CI-only checks use actual matching baseline results from the
-approved source; absent results block rather than substitute local guesses.
+For approved CI checks verify producer app ID, workflow identity (GitHub
+Actions), candidate semantics, and draft trigger from observed configuration
+and evidence; success only. Use actual matching baseline results for mandatory
+CI. If new CI or contract wiring needs publication, leave status draft, report
+owner actions to commit/publish and obtain baseline results, then re-invoke
+setup for the remaining approved decisions. Never substitute local guesses.
 A failing/skipped/unavailable mandatory check blocks commissioning; do not
 invent an alternative or waive a failure. Recheck final configuration after
 changing status. Only set commissioned when owner approval, structural

@@ -1,7 +1,7 @@
 # Factory Setup Templates
 
 Prefer existing product documentation. Only generate the subset approved
-during commissioning. Use this file's schema version 2 skeleton as a starting
+during commissioning. Use this file's canonical skeleton as a starting
 point, with discovered and approved values.
 
 ## Domain specification (if absent)
@@ -70,13 +70,12 @@ normal reviewed changes.
 - Existing implementation reference or recommended solution
 - Alternatives, trade-offs and relevant verification
 
-## Schema version 2 contract skeleton
+## Contract skeleton
 
 Every field is REQUIRED unless a comment names the condition under which it is
 `null`. Fill with owner-approved values only.
 
 ```yaml
-schema_version: 2
 status: draft                # draft | commissioned
 profile: prototype           # prototype | production | high-risk
 domain: {specification: <path>, architecture: null}   # architecture null if not relevant
@@ -87,9 +86,9 @@ templates: []
 patterns: []
 verification:
   checks: []                 # id, argv, cwd, required
-  ci_checks: []              # name, required, source: github-check-run, accept_conclusions (contains success)
+  ci_checks: []              # name, required, source: github-check-run, app_id, workflow (null for external app)
   ci_checks_reason: null     # non-empty string iff ci_checks is []
-  independent_review: risk-based   # true | false | risk-based; a class needing review cannot have floor none or count 0
+  independent_review: risk-based   # true | false | risk-based; high-risk always reviewed; required floor/count nonzero
 risk:
   default_class: standard    # lightweight | standard | high-risk
   path_rules: []             # id, class, globs
