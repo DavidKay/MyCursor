@@ -29,18 +29,34 @@ point, with discovered and approved values.
 - Failure/rework and escalation limits
 - Evidence location and known gaps
 
-## Engineering process (if needed)
+## Default processes and output templates
 
-- Trigger and scope (e.g. bug resolution or dependency change)
-- Requirement readiness and commissioned base prerequisite
-- Relevant steps (e.g. reproduce, establish cause, fix, regress)
-- Applicable checks, review and completion criteria
+Recommend these eight lightweight, platform-neutral defaults for every new
+factory, including prototypes. They are starting points, not additional
+mandatory gates. Reuse an adequate existing equivalent instead of copying a
+default. Read each proposed source and relevant existing document in full.
 
-## Output template (if needed)
+| Purpose | Bundled starter (under `assets/defaults/`) |
+|---|---|
+| Feature development | [processes/feature-development.md](../assets/defaults/processes/feature-development.md) |
+| Defect resolution | [processes/defect-resolution.md](../assets/defaults/processes/defect-resolution.md) |
+| Refactoring | [processes/refactoring.md](../assets/defaults/processes/refactoring.md) |
+| Dependency management | [processes/dependency-management.md](../assets/defaults/processes/dependency-management.md) |
+| Pull request | [templates/pull-request.md](../assets/defaults/templates/pull-request.md) |
+| Feature requirement | [templates/feature-requirement.md](../assets/defaults/templates/feature-requirement.md) |
+| Defect report | [templates/defect-report.md](../assets/defaults/templates/defect-report.md) |
+| Architecture Decision Record | [templates/architecture-decision-record.md](../assets/defaults/templates/architecture-decision-record.md) |
 
-- Trigger and existing tool/work-platform conventions
-- Required fields (e.g. PR requirement, change, checks/results, review, gaps)
-- Reuse existing templates instead of introducing another reporting format
+For missing purposes, propose the bundled starter at the matching path under
+`.factory/` (drop `assets/defaults/`). Include its content in the commissioning
+proposal; adapt only to observed repository conventions or approved decisions.
+Register generated or reused repository-relative paths in `processes` or
+`templates` respectively, once per path. Never overwrite an existing file or
+copy an equivalent just to fill the list. Keep the leading "Applies when:"
+line in generated documents for lightweight selection; it is optional for
+existing documents. After approval, copy only the agreed missing defaults.
+Teams may refine these ordinary product-owned Markdown files through reviewed
+changes; no extra skill or platform update is required.
 
 ## Reusable pattern (if needed)
 

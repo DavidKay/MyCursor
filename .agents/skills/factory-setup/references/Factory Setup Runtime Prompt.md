@@ -19,8 +19,9 @@ only about unresolved decisions:
 
 - product purpose, intended behaviours, domain invariants, architecture and non-goals;
 - profile, policies, standards and risk boundaries (including sensitive components);
-- engineering processes (e.g. bug resolution, feature delivery, dependencies),
-  output templates (e.g. PR or test evidence), and reusable implementation patterns;
+- engineering processes and output templates: assess the eight defaults in
+  the Factory Setup Templates reference using the discovery procedure below;
+  assess reusable implementation patterns separately;
 - mandatory build/test/lint/acceptance evidence, affected-component test selection,
   commands and environments, and known missing checks;
 - authority for branches, commits, pushes, draft PRs and human gates;
@@ -33,6 +34,38 @@ For production/high-risk products, distinguish structural/convention checks
 from functional verification; establish how to select and run mandatory tests
 for affected modules and their dependencies. Do not assume one suite covers all
 components. If no reliable selection rule exists, agree a fallback or a blocker.
+
+### Processes and templates (R1)
+
+Discover existing equivalents before recommending new documents. Inspect
+registered `processes` and `templates`, repository instructions, engineering
+docs, contribution guides, ADR directories, and common native template
+locations (case-insensitive names where appropriate): root or `docs/` PR
+templates, `.github/PULL_REQUEST_TEMPLATE.md`, `.github/PULL_REQUEST_TEMPLATE/`,
+`.github/ISSUE_TEMPLATE/` (including issue forms), `.azuredevops/`,
+`.gitlab/merge_request_templates/` and `.gitlab/issue_templates/`. Also
+consider owner-provided conventions in the work tracker; do not query external
+systems merely for this discovery. An ADR example may inform a starter but is
+not necessarily a reusable template. Do not treat a template or process name
+alone as proof of equivalence; inspect content and purpose.
+
+Use the eight-purpose catalogue in the Factory Setup Templates reference.
+For each purpose propose one of: reuse (reference an adequate existing
+repository file), generate (copy the missing starter into `.factory/`), or
+omit (owner-approved reason). A single existing document can cover several
+purposes; register its path once. If alternatives conflict, ask the owner to
+select the authoritative one; never silently replace or duplicate an existing
+native template. If an external template has no repository file, ask whether
+to supply a portable local equivalent or explicitly omit it.
+
+Present one compact grouped proposal, not eight separate interviews. On fresh
+commissioning, recommend all missing defaults, including when no documented
+process exists; absence alone is not a reason to omit. Preserve existing
+commissioned choices on review and offer missing defaults for explicit owner
+approval rather than silently changing them. Follow sections 3–5 for the
+approved file contents, contract references, validation and report. No new
+skills, publishing operations, extra quality gates or required documents per
+run are introduced by this catalogue.
 
 Recommend a proportionate profile; do not equate passing tests with meeting
 functional requirements. For live trading or other high-impact operations,
@@ -102,8 +135,8 @@ For each round: discover, summarise what was found with sources, ask only what
 is unresolved, record the decision. Wording may vary; meaning must not.
 
 **R1 Product and governance.** As sections 1 to 3: specification, architecture,
-profile, policies, standards, processes, templates, patterns, mandatory checks,
-authority, rework budget.
+profile, policies, standards, processes and templates (use the discovery and
+default proposal above), patterns, mandatory checks, authority, rework budget.
 
 **R2 Intake.** Discover from `AGENTS.md`, README, `.github`, ticket-ID patterns in
 `git log -50 --format=%s` and `git branch -r`, and which tracker MCP servers or

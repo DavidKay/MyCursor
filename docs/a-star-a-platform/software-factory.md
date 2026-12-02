@@ -19,7 +19,16 @@ are exposed, or explicitly select the skill in the host). Discover first,
 interview only for material decisions, propose configuration, get the owner's
 approval, generate the minimum artefacts and validate. Assess processes,
 templates and patterns explicitly; empty optional sections require a deliberate
-owner-approved decision. Establish affected-component functional checks, not
+owner-approved decision. On new commissioning, recommend the four default
+processes (feature development, defect resolution, refactoring and dependency
+management) and four templates (PR, feature requirement, defect report and ADR).
+Reuse suitable existing repository documents or native templates; copy only
+approved missing defaults to `.factory/processes/` and `.factory/templates/`.
+The [starter catalogue](../../.agents/skills/factory-setup/references/Factory%20Setup%20Templates.md)
+describes their purpose and source. Teams own and may refine the resulting
+files without extra skills. Factory-run loads relevant guidance, not extra
+deliverables or gates. Existing commissioned configurations do not change
+automatically. Establish affected-component functional checks, not
 just repository convention checks. Commit the approved contract on the delivery
 base before invoking factory-run. MyCursor has been commissioned; second-product commissioning and full
 cross-harness installation remain unverified.
