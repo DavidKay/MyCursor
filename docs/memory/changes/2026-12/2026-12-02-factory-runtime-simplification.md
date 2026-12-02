@@ -4,7 +4,7 @@ Replace the 13 numbered steps with Prepare, Implement, Verify, Review, Deliver
 and Conclude. Keep the nine readiness conditions, approved baseline and
 candidate binding, mandatory conditional checks, independent floors/lenses,
 deterministic verdict validation, acceptance tests, and bounded rework.
-Route tracker, enforcement, CI, independent review, v1 and smoke-test details
+Route tracker, enforcement, CI, independent review, legacy compatibility and smoke-test details
 through conditional references; evidence loads for draft/conclusion. Reuse
 unchanged base context, one run record, same-SHA terminal CI evidence, and
 completed eligible reviewer lenses on risk escalation. New SHAs invalidate

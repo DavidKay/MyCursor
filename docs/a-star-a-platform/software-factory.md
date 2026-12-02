@@ -31,7 +31,8 @@ files without extra skills. Factory-run loads relevant guidance, not extra
 deliverables or gates. Existing commissioned configurations do not change
 automatically. Establish affected-component functional checks, not
 just repository convention checks. Commit the approved contract on the delivery
-base before invoking factory-run. MyCursor has been commissioned; second-product commissioning and full
+base before invoking factory-run. MyCursor is the shared platform and is no
+longer a commissioned product. Real product commissioning and full
 cross-harness installation remain unverified.
 
 See the [skill](../../.agents/skills/factory-setup/SKILL.md) and
@@ -57,12 +58,11 @@ TargetRepository/
 
 ## Validate a factory configuration
 
-Run the standalone check (schema version 1 or 2) from your A*A checkout with Python 3.10 or later
+Run the standalone check from your A*A checkout with Python 3.10 or later
 and PyYAML available in that environment. Pass the target repository root as
 a relative or absolute path to read its `.factory/factory.yaml`.
 
 ```text
-python scripts/validate_factory.py .
 python scripts/validate_factory.py "C:/path to/another-product"
 ```
 
@@ -70,9 +70,8 @@ The validator checks required fields, YAML types and unique keys, check IDs,
 argument arrays, paths and delivery authority rules. Paths inside the configuration
 must be repository-relative. Both slash styles are accepted as separators.
 The validator resolves symlinks and junctions before checking containment.
-The v1 parser reports YAML merge keys and unknown fields as unsupported.
-The optional patterns list defaults to empty for existing v1 contracts; update
-the validator before using this field.
+The parser rejects YAML merge keys and unknown fields. All contract sections
+are explicit; no schema version field or compatibility modes.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -90,17 +89,13 @@ it cannot establish functional coverage or verify owner approval.
 The validator reads the configuration and checks path metadata. Configured
 commands remain unexecuted.
 
-### Schema version 2
+### Canonical contract
 
-New contracts use `schema_version: 2`; version 1 contracts stay valid and are
-validated exactly as before (migration is never automatic). Version 2 adds
-required sections for CI checks, risk classes, intake, verifier
-harnesses, acceptance tests, CI waiting and proof of operation; the field list
-is in the [configuration contract](../../.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md#schema-version-2).
-The validator checks the contract and referenced files only. It never runs a
-contract command. It also warns, without changing the exit code, about an
-unproven commissioned factory, a stale proof, missing executable verification,
-empty CI checks, tracker `none` and a subagent-only verifier preference.
+The [configuration contract](../../.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md#canonical-fields)
+defines the only supported schema. The validator checks structure and
+referenced files, never runs a contract command, and warns about unproven or
+stale proof, missing executable verification, empty CI, missing tracker and
+lower independence. Warnings are not proof of approval or operational readiness.
 
 ### Validation tools
 
@@ -113,10 +108,9 @@ verification standard. Custom repository checks can use any suitable language.
 No prescribed PowerShell runner, special rule directories or fixture format.
 Record material policy coverage, judgement-only requirements and gaps during
 commissioning. Existing mandatory checks and independent review remain in
-force. The experimental enforcement section has been removed in-place from v2;
-it is rejected rather than ignored. No v3 or compatibility runner.
+force. No separate enforcement configuration or compatibility runner.
 
-### Running a v2 requirement
+### Running a requirement
 
 `factory-run` resolves the ticket from the contract's tracker, checks it is ready,
 uses six phases (Prepare, Implement, Verify, Review, Deliver, Conclude).
@@ -124,8 +118,8 @@ Run approved checks, classify risk and review at the approved floor. Publish one
 and record evidence for its exact candidate SHA. Keep the eight READY conditions.
 Load specialised references only on their triggers; no extra skills or
 orchestration layer. READY never authorises a merge. A smoke test (a throwaway
-`factory-run`, owner-approved) proves a commissioned factory works end to end and
-is recorded in the `proven` section by a separate reviewed change. Harness
+`factory-run`, owner-approved) proves only its exercised route, not functional
+coverage or all risk classes, and is recorded in the `proven` section by a separate reviewed change. Harness
 availability is machine specific: setup discovers known CLIs using the shared
 [Factory Harness Reference](../../.agents/skills/factory-setup/references/Factory%20Harness%20Reference.md)
 and records the owner's ordered choices in `harnesses.cli`. Run resolves only
@@ -174,7 +168,8 @@ skill validates the approved commissioned base, reads the domain specification
 and applicable architecture, policies and standards, and uses the host's
 existing capabilities. Its lifecycle and gates are in one skill; conditional references carry specialised procedures.
 Only passing mandatory gates permit a READY claim; otherwise report BLOCKED
-or, where authorised, create a draft labelled [BLOCKED]. Risk-based independent review is mandatory for standard and high-risk changes;
+or, where authorised, create a draft labelled [BLOCKED]. High-risk changes always require independent review; risk-based review also
+requires it for standard changes. The high-risk profile requires all classes;
 required review and checks must cover the final change. When the candidate changes
 how a required check works, readiness still depends on trusted evidence for
 the original criteria. The contract and host govern delivery permissions.
@@ -182,20 +177,16 @@ the original criteria. The contract and host govern delivery permissions.
 This is an interactive skill. Persistent execution, resumability and wider
 host distribution are later work.
 
-## Delivery roadmap
+## Operational proof
 
-1. Implemented: commissioning, MyCursor configuration, deterministic validation,
-   host-led factory-run and the first operational run (SF-005, before SF-006 simplification).
-2. Implemented (unproven in a real repository): Software Factory v2 - schema 2,
-   tool-agnostic validation, intake, risk classes, verifier harnesses,
-   acceptance-test request, CI waiting, evidence record and smoke test. Next:
-   recommission with v2 in a real repository and run the smoke test.
-3. Next: commission a second product and demonstrate delivery and practical cost
-   improvements with the simplified workflow. Use native usage reporting when available.
-4. Before wider distribution: verify Cursor, Claude Code and Codex installation
-   and execution. Keep existing distribution intact.
-5. Defer status, resume, audit and further reusable definitions until justified.
+MyCursor's earlier experiment is historical. The platform no longer carries
+a product contract, and platform development does not use factory-run on itself.
+The current Factory requires a separately approved real product pilot before
+claiming reliability, portability or credit savings. See the
+[single-contract review and proof plan](../memory/changes/2026-12/2026-12-02-factory-single-contract-review.md)
+for concrete scenarios and comparative measurements. Do not add further
+orchestration, runners or CI providers until observed evidence justifies them.
 
-Dogfood the factory, but pin the governing version for each run. Proposed
+Pin the governing platform revision for each product run. Proposed
 changes to factory policy, workflow or checks belong in a separately reviewed
 change and may not retroactively satisfy the current run.

@@ -77,7 +77,8 @@ git clone https://github.com/DavidKay/MyCursor.git
 If you already have the repository, update your existing checkout rather than
 cloning it again. Open the **product repository** in your coding harness, not
 the A*A checkout. Use the platform paths described below to make the skills
-available. Do not copy MyCursor's commissioned `.factory/` into another product.
+available. A*A is the platform, not a commissioned product. Commission the
+actual product repository separately; never copy another product's contract.
 
 Software Factory configuration validation requires Python 3.10 or later and
 PyYAML installed in the Python environment used by your agent. The agent also
@@ -205,7 +206,7 @@ governing baseline.
 | Processes, templates and patterns | Reuse the team's practices instead of inventing a workflow or document format. | Load only applicable guidance; reuse the existing PR template if present. |
 | Verification commands and CI | Make repeatable checks mechanical rather than ask an AI to guess. | Execute approved commands, capture actual exit codes and assess success criteria; wait only for mandatory CI. |
 | Tracker and acceptance criteria | Establish where requirements and readiness come from. | Resolve the ticket or permitted supplied text; stop before coding if required input is missing. |
-| Risk and independent review | Spend additional verification effort where impact justifies it. | Classify the candidate and invoke the configured number of independent reviewers only when required. |
+| Risk and independent review | Spend additional verification effort where impact justifies it. | Classify every changed path; high-risk changes always require independent review. Other classes follow the approved policy. |
 | Approved reviewer harnesses | Separate the owner's choice of verification strategy from a machine's availability. | Resolve only approved eligible harnesses; never fall below the independence floor. |
 | Rework budget and delivery permissions | Bound costs and preserve human authority. | Limit remediation cycles, create a draft PR only when permitted, and stop for human review. |
 
@@ -246,8 +247,8 @@ documentation change might only need lint and other applicable checks.
 Setup establishes what these commands actually cover and how to recognise
 success. Run executes the approved applicable checks against the committed
 candidate; missing tools, skipped tests or failures cannot be treated as
-passes. CI results must correspond to the candidate and approved check.
-Local commands are tool-agnostic; the current built-in CI check source is
+passes. Mandatory CI results must be successful and traceable to the exact candidate,
+approved producer and workflow identity where applicable. Local commands are tool-agnostic; the current built-in CI check source is
 GitHub check runs.
 
 ## 4. Deliver a requirement
@@ -397,10 +398,11 @@ It is not required for ordinary Factory delivery.
 - [Software Factory guide](docs/a-star-a-platform/software-factory.md)
 - [Factory configuration contract](.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md)
 
-A*A uses the portable `.agents/` layout. The repository contains a v1 example
-commissioned contract, and an earlier requirements-to-PR run was demonstrated
-in Codex before the subsequent simplification. The current v2 workflow has not
-yet been demonstrated end to end on a real product. Representative commissioning,
+A*A uses the portable `.agents/` layout. MyCursor is intentionally not a
+commissioned Factory. Earlier dogfooding informed the design but its product
+contract has been removed. There is one canonical contract, without a version
+field or legacy mode. The current workflow has not yet been demonstrated end
+to end on a real product. Representative commissioning,
 runtime adherence, actual credit savings and cross-harness installation remain
 to be validated. The local checkout instructions above are a manual route, not
 a claim of tested native installation across all supported harnesses.
@@ -409,5 +411,5 @@ The diagrams describe the intended skill behaviour, not a separate service
 or a deterministic execution engine. The configuration and reviewer-response
 validators are deterministic; the host agent still coordinates the workflow
 and collects evidence. See the
-[latest static Factory review](docs/memory/changes/2026-12/2026-12-02-factory-operating-model-review.md)
-for known gaps and the recommended dogfooding priorities.
+[single-contract review and proof plan](docs/memory/changes/2026-12/2026-12-02-factory-single-contract-review.md)
+for known gaps, implemented corrections and the recommended comparative trial.

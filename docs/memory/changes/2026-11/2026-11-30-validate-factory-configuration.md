@@ -2,13 +2,13 @@
 
 ## Intent and affected area
 
-SF-002 adds a repeatable v1 configuration check for any target repository.
+SF-002 adds a repeatable configuration check for any target repository.
 The A*A platform validator continues checking the shared package.
 
 ## What changed
 
 `scripts/validate_factory.py` loads the target's `.factory/factory.yaml` with
-PyYAML, validates the v1 fields and authority rules, and resolves configured
+PyYAML, validates the contract fields and authority rules, and resolves configured
 paths within the target repository. CLI tests cover valid and invalid YAML,
 containment, authority, policy warnings and the command-execution boundary.
 
