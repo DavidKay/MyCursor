@@ -3,8 +3,7 @@
 Only for mandatory CI checks or selected CI verifier. Resolve exact approved
 check names and accepted conclusions (including conditional checks with
 required:false that are applicable). Selected CI verifier requires success
-even if its ordinary accepted-conclusion list is broader. Enforcement CI
-check remains mandatory. Do not use check name alone to certify a changed
+even if its ordinary accepted-conclusion list is broader. Do not use check name alone to certify a changed
 governing workflow; require original-baseline evidence.
 
 After authorised non-force publication of the candidate/draft, verify PR

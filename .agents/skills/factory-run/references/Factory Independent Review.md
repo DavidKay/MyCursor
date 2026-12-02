@@ -50,8 +50,8 @@ For non-CI review, load [Verifier Prompt](Factory%20Verifier%20Prompt.md) in ful
 Fill every placeholder; unresolved placeholders block. Reuse a single
 candidate packet apart from lens: ticket/requirement and frozen verbatim
 criteria list; contract + base policies, standards and applicable processes;
-`git diff --no-renames <BASE>...<CANDIDATE>`; changed paths/path class; runner
-JSON and actual check exit codes. Do not include implementation explanations,
+`git diff --no-renames <BASE>...<CANDIDATE>`; changed paths/path class; actual check results, exit codes and relevant
+coverage limitations. Do not include implementation explanations,
 conversation, earlier reviews, rework history or risk belief. Never truncate
 mandatory evidence for token savings.
 

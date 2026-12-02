@@ -53,7 +53,7 @@ Confidence: `high` = exact line and a concrete failure; `medium` = likely;
 
 - At most 20 findings, ordered by severity.
 - Missing `rule_ref` other than `none`, or no concrete failure scenario → `nit`.
-- Do not report issues already reported in the runner output in the packet.
+- Do not duplicate findings already reported by mandatory checks.
 - Do not comment on formatting a formatter would fix.
 - Classify risk as lightweight, standard or high-risk using only documents in
   this packet.
@@ -93,7 +93,7 @@ Confidence: `high` = exact line and a concrete failure; `medium` = likely;
 ### Changed paths and path-class result
 {{CHANGED_PATHS_AND_PATH_CLASS}}
 
-### Check results (runner output and each check with exit code)
+### Check results (actual outcomes, exit codes and coverage limitations)
 {{CHECK_RESULTS}}
 
 ### Diff

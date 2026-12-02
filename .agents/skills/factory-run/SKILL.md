@@ -16,7 +16,7 @@ Pin the trusted A*A revision and approved repository base (BASE). Create
 and, after publication, the exact PR head. Keep one run record in context:
 requirement/criteria, resolved checks, classification, results, review,
 rework count, PR and limitations. Reuse loaded unchanged base guidance.
-Every new candidate SHA invalidates its local, enforcement, review, CI and
+Every new candidate SHA invalidates its local, review, CI and
 acceptance-test evidence; retain prior results only as superseded. Never claim
 PASS from a different checkout, a summary or an unexecuted command.
 
@@ -27,7 +27,6 @@ missing required guidance blocks the affected gate:
 |---|---|
 | [V1 compatibility](references/Factory%20V1%20Compatibility.md) | schema v1 only |
 | [Tracker integration](references/Factory%20Tracker%20Integration.md) | configured tracker, notification or link-back |
-| [Runtime enforcement](references/Factory%20Runtime%20Enforcement.md) | configured custom rules |
 | [Independent review](references/Factory%20Independent%20Review.md) | required independent review |
 | [CI checks](references/Factory%20CI%20Checks.md) | mandatory CI checks or selected CI verifier |
 | [Evidence record](references/Factory%20Evidence%20Record.md) | conclude or prepare a draft PR |
@@ -66,9 +65,14 @@ unauthorised ticket edits. Mandatory policies are not subject to filtering.
 Resolve all mandatory checks before coding: YAML required checks plus
 policy/standard-mandated checks (including conditional or outside-YAML checks).
 Record ID, applicability, approved argv/cwd, source and success criteria; for
-CI-only checks resolve exact approved name/conclusions. Missing command,
-mapping or unresolved applicability blocks implementation. No future CI
-substitution for a local check. Assess affected components and dependencies.
+CI-only checks resolve exact approved name/conclusions. Identify material check
+definitions (scripts, test selection, analyser/config files and workflows)
+from BASE so candidate changes cannot weaken them. Missing command, mapping
+or unresolved applicability blocks implementation. No future CI substitution
+for a local check. Assess affected components and dependencies. Prefer existing
+approved native tooling; do not invent validation commands or new rule systems.
+An empty mandatory check set is not an automatic pass: require an approved,
+documented alternative with verifiable candidate evidence, or block.
 
 Separately authored acceptance tests: `not-applicable` skip; `requested` record
 request and post once if evidence_comment permitted (see tracker reference).
@@ -85,16 +89,19 @@ Implement only the approved requirement using applicable guidance. Honour
 branch/commit authority; all commits authored by this run end with a blank
 line and `Factory-Run: <run-id>`. Check trailers in
 `git log --format=%B <BASE>..HEAD` before publishing. Preserve original
-governance (contract, policies, standards, rules, runner, named CI workflows);
-changes to it are high-risk and reviewed against original gates, never
-allowed to certify themselves. Follow repository branch/commit style.
+governance (contract, policies, standards, governing check definitions and CI
+workflows); changes to it are high-risk and reviewed against original gates.
+Ordinary regression-test additions are not automatically governance changes;
+changes to the criteria, required coverage or test-selection rules are. Follow repository branch/commit style.
 Perform only configured implementation-start integration writes.
 
 ## 3. Verify
 
 For the actual committed diff, resolve newly applicable mandatory checks
-(including dependencies); never drop a required check to pass. Run each local
-check once per candidate in a clean isolated checkout at CANDIDATE, verifying
+(including dependencies); never drop a required check to pass. Inspect any
+changed check definitions before execution for altered scope, unsafe side
+effects or weakened criteria; never execute an unapproved replacement.
+Run each local check once per candidate in a clean isolated checkout at CANDIDATE, verifying
 HEAD and tracked cleanliness before/after. Capture real exit code immediately:
 PASS only exit 0 and approved criteria met; FAIL nonzero or criteria unmet;
 BLOCKED unavailable/incomplete; NOT APPLICABLE only out-of-scope optional
@@ -102,10 +109,14 @@ checks. Restore failures, skipped/narrower tests or unknown evidence cannot
 pass. CI-only checks are evaluated in Deliver. Unknown or missing mandatory
 check evidence is BLOCKED(check-failed).
 
-If no enforcement rules (including v1), record "no rules"; no local runner.
-Otherwise follow Runtime Enforcement against BASE and CANDIDATE. Configured
-enforcement CI checks still apply. A changed required workflow cannot prove
-original-baseline checks by name alone.
+If a candidate changes a mandatory check or its configuration/test selection,
+verify the original approved criteria against the candidate using the trusted
+BASE check where feasible, without overwriting the committed candidate.
+Preserve original-baseline evidence and inspect any new check separately. If equivalence
+or original coverage cannot be established, BLOCKED(check-failed); only a
+separately reviewed governance draft is allowed. A matching CI check name or
+exit 0 from a weakened test/analyser cannot certify the original criteria.
+Do not execute unapproved commands or silently substitute a weaker check.
 
 Classify from highest of path, ticket and independent reviewer classes
 (lightweight < standard < high-risk), ignoring absent sources; implementer
@@ -144,8 +155,7 @@ before publication; if publishing a blocked candidate is authorised, use a
 [BLOCKED] draft and truthful evidence, never a passing delivery. If required CI cannot be triggered, BLOCKED(ci-cannot-run).
 Perform only configured link-back/status/notification writes; deduplicate.
 
-When any CI check is mandatory (YAML, policy-conditional, enforcement or
-selected CI verifier), follow CI Checks for candidate-bound results. Otherwise
+When any CI check is mandatory (YAML, policy-conditional or selected CI verifier), follow CI Checks for candidate-bound results. Otherwise
 no CI polling. Reuse matching terminal CI evidence already obtained for the
 same candidate. Never reuse a result from another SHA or a superseded check.
 
@@ -160,21 +170,20 @@ retry valid failures hoping for a pass.
 
 ## 6. Conclude
 
-READY iff ALL nine conditions:
+READY iff ALL eight conditions:
 1. Approved commissioned BASE validated.
 2. Intake ready (or permitted complete inline fallback, flagged unverified).
 3. All applicable mandatory checks (including conditional) PASS from their
-   approved source on CANDIDATE.
-4. Local runner exit 0 and complete original-baseline results, or no rules;
-   configured enforcement CI check PASSED.
-5. Every mandatory CI check PASSED on CANDIDATE, with original-baseline
-   evidence for changed governance.
-6. Required independent review PASS for CANDIDATE with approved floor and
+   approved source on CANDIDATE; any approved alternative evidence required
+   instead of executable checks is present and satisfies its criteria.
+4. Every mandatory CI check PASSED on CANDIDATE; all changed mandatory
+   check definitions have original-baseline coverage/evidence.
+5. Required independent review PASS for CANDIDATE with approved floor and
    all required lenses, validated council or valid CI attestation; no
    unresolved valid FAIL.
-7. Required separately authored acceptance tests present.
-8. Rework attempts within approved budget.
-9. Complete evidence record in PR for its exact head.
+6. Required separately authored acceptance tests present.
+7. Rework attempts within approved budget.
+8. Complete evidence record in PR for its exact head.
 
 Otherwise BLOCKED; give unmet condition numbers and closed codes from Evidence
 Record. Pending/unavailable evidence is not a pass. Requested separately

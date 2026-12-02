@@ -27,7 +27,7 @@ point, with discovered and approved values.
 - Required functional acceptance evidence and affected-component test selection
 - Independent review conditions
 - Failure/rework and escalation limits
-- Evidence location and known gaps
+- Evidence location, material coverage/gaps and judgement-only requirements (reuse existing checks)
 
 ## Default processes and output templates
 
@@ -94,12 +94,6 @@ risk:
   default_class: standard    # lightweight | standard | high-risk
   path_rules: []             # id, class, globs
   override_by: []            # GitHub logins; [] = nobody
-enforcement:
-  runner: .factory/enforce/Invoke-FactoryEnforcement.ps1
-  ci_ref: null               # workflow path; null iff ci_check_name is null
-  ci_check_name: null        # a required ci_checks entry when ci_ref is set
-  rules: []                  # id, policy, policy_refs, script, mode
-  unenforced: []             # policy, reason; record approved document-level omissions if no custom rules
 intake:
   tracker: none              # linear | ado | github | none
   reason: <why none>         # non-blank iff tracker is none; else null

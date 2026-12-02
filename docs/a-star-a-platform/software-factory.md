@@ -94,43 +94,34 @@ commands remain unexecuted.
 
 New contracts use `schema_version: 2`; version 1 contracts stay valid and are
 validated exactly as before (migration is never automatic). Version 2 adds
-required sections for CI checks, risk classes, enforcement, intake, verifier
+required sections for CI checks, risk classes, intake, verifier
 harnesses, acceptance tests, CI waiting and proof of operation; the field list
 is in the [configuration contract](../../.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md#schema-version-2).
 The validator checks the contract and referenced files only. It never runs a
-contract command or a rule script. It also warns, without changing the exit
-code, about blocking rules with no CI wiring (strength `local`), an unproven
-commissioned factory, a stale proof, empty CI checks, tracker `none` and a
-subagent-only verifier preference.
+contract command. It also warns, without changing the exit code, about an
+unproven commissioned factory, a stale proof, missing executable verification,
+empty CI checks, tracker `none` and a subagent-only verifier preference.
 
-### Enforcement rules
+### Validation tools
 
-Prefer existing tests, linters and CI. New custom mechanical rules are
-opt-in for material gaps, not an exhaustive commissioning exercise. Existing
-approved rules remain in force. When opted in, mechanically decidable policy
-statements become PowerShell 7 rule scripts under
-`.factory/enforce/rules/blocking/` or `.../advisory/`, each with pass and fail
-fixtures. One fixed runner, `.agents/skills/factory-setup/assets/Invoke-FactoryEnforcement.ps1`,
-is copied verbatim into the target repository. It runs every rule over the files
-changed between a base and candidate SHA and prints one JSON object (exit 0 no
-blocking failure, 1 a blocking rule failed, 2 error; an error is never a pass).
-`-SelfTest` runs the fixtures to catch a rule that always passes. Strength is
-reported, not claimed: `advisory`, `local` (blocking, not wired to CI) or `ci`
-(blocking and wired to a required CI check). Statements that need judgement are
-listed as `unenforced`, as are documents not covered by custom rules when
-generation is declined. This does not waive policies or checks. The v2
-schema still requires the verbatim runner file with an empty rule set, but
-setup and delivery need not execute it in that case. See the
-[conditional rule-generation reference](../../.agents/skills/factory-setup/references/Factory%20Enforcement%20Rules.md).
-Git hooks are not used.
+The Factory coordinates validation; the product owns its implementation.
+Prefer existing build/test/lint/static analysis, dependency and security checks
+and CI. Register approved executable argument vectors and working directories
+under `verification.checks` and approved CI check names under
+`verification.ci_checks`; document success and applicability rules in the
+verification standard. Custom repository checks can use any suitable language.
+No prescribed PowerShell runner, special rule directories or fixture format.
+Record material policy coverage, judgement-only requirements and gaps during
+commissioning. Existing mandatory checks and independent review remain in
+force. The experimental enforcement section has been removed in-place from v2;
+it is rejected rather than ignored. No v3 or compatibility runner.
 
 ### Running a v2 requirement
 
 `factory-run` resolves the ticket from the contract's tracker, checks it is ready,
 uses six phases (Prepare, Implement, Verify, Review, Deliver, Conclude).
-Run approved checks, invoke the runner only for configured rules, classify risk
-and review at the approved floor. Publish one draft, wait only for mandatory CI
-and record evidence for its exact candidate SHA. Keep the nine READY conditions.
+Run approved checks, classify risk and review at the approved floor. Publish one draft, wait only for mandatory CI
+and record evidence for its exact candidate SHA. Keep the eight READY conditions.
 Load specialised references only on their triggers; no extra skills or
 orchestration layer. READY never authorises a merge. A smoke test (a throwaway
 `factory-run`, owner-approved) proves a commissioned factory works end to end and
@@ -147,14 +138,12 @@ acceptance-criterion list and recomputes verdicts; malformed or incomplete
 responses cannot pass. A CI-based verifier requires authorised publication
 before waiting and evidence for the exact candidate and required lenses.
 Conditional mandatory checks apply even when their YAML flag is false.
-The enforcement runner requires the candidate checkout to match its SHA and
-rejects changes to the approved enforcement tree. Existing copied runners
-receive the same preflight guard from factory-run; no automatic replacement.
-A governance change to enforcement may produce a blocked draft for separate
-human review rather than a false READY claim.
+Checks must run against the committed candidate. If check definitions,
+configuration or test selection change, retain original approved criteria and
+evidence; block if equivalence cannot be established. A candidate cannot
+certify itself with weakened checks.
 
-Run the validator's CLI and runner tests with `python -B -m unittest discover -s tests`
-(the runner tests need `pwsh` 7+ and `git`; they are skipped without them).
+Run the validators' tests with `python -B -m unittest discover -s tests`.
 
 ## Run approved checks
 
@@ -198,7 +187,7 @@ host distribution are later work.
 1. Implemented: commissioning, MyCursor configuration, deterministic validation,
    host-led factory-run and the first operational run (SF-005, before SF-006 simplification).
 2. Implemented (unproven in a real repository): Software Factory v2 - schema 2,
-   enforcement rules and runner, intake, risk classes, verifier harnesses,
+   tool-agnostic validation, intake, risk classes, verifier harnesses,
    acceptance-test request, CI waiting, evidence record and smoke test. Next:
    recommission with v2 in a real repository and run the smoke test.
 3. Next: commission a second product and demonstrate delivery and practical cost
