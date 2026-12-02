@@ -14,9 +14,7 @@ CONFIG = ".factory/factory.yaml"
 CLASSES = ("lightweight", "standard", "high-risk")
 HARNESS_LEVELS = {"none": 0, "subagent": 1, "cli-process": 2, "cloud-agent": 3, "ci-job": 4}
 LENSES = ("general", "security", "policy-architecture")
-RUNNER = ".factory/enforce/Invoke-FactoryEnforcement.ps1"
 MISSING = object()  # marks an absent field; never a legal configuration value
-RULE_ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 PROFILES = ("prototype", "production", "high-risk")
 STATUSES = ("draft", "commissioned")
 TYPE_NAMES = {str: "string", int: "integer", bool: "boolean", dict: "mapping", list: "list", type(None): "null"}
@@ -200,12 +198,16 @@ class Validation:
             has_required |= check.get("required", False)
 
         checks = verification.get("checks")
-        if checks == [] and status == "commissioned":
+        has_required_ci = any(
+            type(item) is dict and item.get("required") is True
+            for item in verification.get("ci_checks", [])
+        )
+        if checks == [] and status == "commissioned" and not has_required_ci:
             self.warnings.append(
                 "verification.checks: empty commissioned configuration requires an owner-documented "
                 "exception and mandatory alternative evidence"
             )
-        elif checks is not None and not has_required and profile in ("production", "high-risk"):
+        elif checks is not None and not has_required and not has_required_ci and profile in ("production", "high-risk"):
             self.warnings.append(
                 f"verification.checks: {profile} has no required executable check; resolve the verification gap with the owner"
             )
@@ -225,12 +227,6 @@ class Validation:
 
     # ----- schema version 2 -------------------------------------------------
 
-    def quiet_file(self, value: object) -> bool:
-        before = len(self.errors)
-        found = self.resolve_path(value, "_") is not None
-        del self.errors[before:]
-        return found
-
     def glob_ok(self, value: object, field: str) -> None:
         parts = value.split("/") if isinstance(value, str) else []
         if (
@@ -239,15 +235,11 @@ class Validation:
         ):
             self.error(field, f"invalid glob: {value!r}")
 
-    @staticmethod
-    def norm(value: object) -> str | None:
-        return "/".join(PureWindowsPath(value).parts) if isinstance(value, str) else None
-
     def check_config_v2(self, config: dict) -> None:
         fields = self.fields(
             config, "", schema_version=int, status=str, profile=str, domain=dict,
             policies=list, standards=list, processes=list, templates=list, patterns=list,
-            verification=dict, risk=dict, enforcement=dict, intake=dict, harnesses=dict,
+            verification=dict, risk=dict, intake=dict, harnesses=dict,
             acceptance_tests=dict, execution=dict, delivery=dict, proven=dict,
         )
         for key, options in (("status", STATUSES), ("profile", PROFILES)):
@@ -261,10 +253,6 @@ class Validation:
         for key in ("policies", "standards", "processes", "templates", "patterns"):
             for index, value in enumerate(fields.get(key, [])):
                 self.resolve_path(value, f"{key}[{index}]")
-        documents = {
-            self.norm(value) for key in ("policies", "standards") for value in fields.get(key, [])
-            if isinstance(value, str)
-        }
         profile, status = fields.get("profile"), fields.get("status")
 
         verification = {}
@@ -285,8 +273,6 @@ class Validation:
 
         if "risk" in fields:
             self.check_risk(fields["risk"])
-        if "enforcement" in fields:
-            self.check_enforcement(fields["enforcement"], profile, documents, required_ci)
         if "intake" in fields:
             self.check_intake(fields["intake"])
         if "harnesses" in fields:
@@ -356,103 +342,6 @@ class Validation:
         for index, login in enumerate(risk.get("override_by", [])):
             if not isinstance(login, str) or not login.strip() or any(c.isspace() for c in login):
                 self.error(f"risk.override_by[{index}]", "expected GitHub logins without whitespace")
-
-    def check_enforcement(self, data: dict, profile: str | None, documents: set, required_ci: set) -> None:
-        enforcement = self.fields(
-            data, "enforcement", runner=str, ci_ref=(str, type(None)), ci_check_name=(str, type(None)),
-            rules=list, unenforced=list,
-        )
-        if "runner" in enforcement:
-            if enforcement["runner"] != RUNNER:
-                self.error("enforcement.runner", f"must be {RUNNER}")
-            else:
-                self.resolve_path(RUNNER, "enforcement.runner")
-
-        listed: dict[str, str] = {}
-        ids = set()
-        blocking = []
-        for index, value in enumerate(enforcement.get("rules", [])):
-            location = f"enforcement.rules[{index}]"
-            rule = self.fields(
-                value, location, id=str, policy=str, policy_refs=list, script=str, mode=str
-            )
-            rule_id, mode = rule.get("id"), rule.get("mode")
-            if rule_id is not None:
-                if not RULE_ID.match(rule_id) or rule_id in ids:
-                    self.error(f"{location}.id", "invalid or duplicate rule id")
-                ids.add(rule_id)
-            if mode is not None and mode not in ("blocking", "advisory"):
-                self.error(f"{location}.mode", "expected blocking or advisory")
-            if "policy" in rule:
-                self.resolve_path(rule["policy"], f"{location}.policy")
-                if self.norm(rule["policy"]) not in documents:
-                    self.error(f"{location}.policy", "policy must also be listed in policies or standards")
-            if "policy_refs" in rule and (
-                not rule["policy_refs"]
-                or any(not isinstance(ref, str) or not ref.strip() for ref in rule["policy_refs"])
-            ):
-                self.error(f"{location}.policy_refs", "expected a non-empty list of non-blank strings")
-            if "script" in rule:
-                expected = f".factory/enforce/rules/{mode}/{rule_id}.ps1"
-                if (
-                    rule_id is None or mode not in ("blocking", "advisory")
-                    or self.norm(rule["script"]) != expected or not self.quiet_file(rule["script"])
-                ):
-                    self.error(
-                        f"{location}.script",
-                        "script must be .factory/enforce/rules/<mode>/<id>.ps1 and exist",
-                    )
-                listed[self.norm(rule["script"])] = mode
-            if rule_id is not None and RULE_ID.match(rule_id):
-                fixtures = self.root / ".factory" / "enforce" / "fixtures" / rule_id
-                if not all(
-                    (fixtures / kind).is_dir() and any(p.is_file() for p in (fixtures / kind).rglob("*"))
-                    for kind in ("pass", "fail")
-                ):
-                    self.error(location, f"fixtures missing for rule {rule_id}")
-            if mode == "blocking" and rule_id is not None:
-                blocking.append(rule_id)
-
-        for directory in ("blocking", "advisory"):
-            base = self.root / ".factory" / "enforce" / "rules" / directory
-            if base.is_dir():
-                for script in sorted(base.rglob("*.ps1")):
-                    relative = script.relative_to(self.root).as_posix()
-                    if listed.get(relative) != directory:
-                        self.error("enforcement.rules", f"unlisted or misplaced rule script {relative}")
-
-        ci_ref, ci_name = enforcement.get("ci_ref"), enforcement.get("ci_check_name")
-        if "ci_ref" in enforcement and "ci_check_name" in enforcement and (ci_ref is None) != (ci_name is None):
-            self.error("enforcement.ci_ref", "ci_ref and ci_check_name must both be set or both be null")
-        if ci_ref is not None:
-            workflow = self.resolve_path(ci_ref, "enforcement.ci_ref")
-            if workflow is not None:
-                try:
-                    text = workflow.read_text(encoding="utf-8")
-                except (OSError, UnicodeDecodeError):
-                    text = ""
-                if "Invoke-FactoryEnforcement.ps1" not in text:
-                    self.error("enforcement.ci_ref", "workflow does not call the runner")
-        if ci_name is not None and ci_name not in required_ci:
-            self.error("enforcement.ci_check_name", "must name a required entry in verification.ci_checks")
-        if ci_ref is None:
-            for rule_id in blocking:
-                self.warnings.append(
-                    f"enforcement: blocking rule {rule_id} has strength local (no CI wiring); a bypass is possible"
-                )
-
-        unenforced = enforcement.get("unenforced", [])
-        if enforcement.get("rules") == [] and unenforced == [] and profile != "prototype":
-            self.error("enforcement.rules", "no rules and no unenforced policies recorded")
-        for index, value in enumerate(unenforced):
-            location = f"enforcement.unenforced[{index}]"
-            item = self.fields(value, location, policy=str, reason=str)
-            if "policy" in item:
-                self.resolve_path(item["policy"], f"{location}.policy")
-                if self.norm(item["policy"]) not in documents:
-                    self.error(f"{location}.policy", "policy must also be listed in policies or standards")
-            if "reason" in item and not item["reason"].strip():
-                self.error(f"{location}.reason", "expected a non-blank reason")
 
     def check_intake(self, data: dict) -> None:
         intake = self.fields(
