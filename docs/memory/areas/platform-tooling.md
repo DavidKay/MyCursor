@@ -40,8 +40,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
 - Factory setup is opt-in commissioning, not implementation or orchestration.
 - Shared doctrine lives in .agents/skills/factory-setup/; approved product configuration lives under .factory/.
 - Discover first, interview for unknown decisions, propose and obtain owner approval before writing; reuse existing docs. Explicitly assess all dimensions, including processes,
-  templates and patterns; record owner-approved omissions. The optional patterns
-  list is compatible with existing v1 configurations when absent.
+  templates and patterns; record owner-approved omissions. All contract sections
+  are explicit; one canonical schema without version field.
 - A*A capabilities retain ownership. `scripts/validate_factory.py` checks
   configuration; the platform validator checks A*A package integrity.
   Factory-run requires an approved commissioned base, product specification,
@@ -53,11 +53,10 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   Actual exit codes and approved success criteria govern check outcomes; a
   failed or incomplete mandatory check blocks readiness. Authorised blocked
   drafts are labelled [BLOCKED]; no future-CI substitution.
-- MyCursor uses risk-based review: independent review is required for standard
-  and high-risk changes; lightweight work is exempt unless stricter policy
-  applies. Python unit tests are mandatory when Python tooling or tests are
-  affected. Governance changes require independent review against the approved
-  base and only govern subsequent runs after approval and merge.
+- MyCursor is the shared platform, no longer a commissioned Factory. Preserve
+  platform structure validation and unit tests; normal platform changes use
+  human review, not a self-governing Factory. The earlier dogfooding contract
+  and its authority are retired.
 
 - Harness discovery belongs to factory-setup. The shared Factory Harness
   Reference holds portable CLI recipes, not machine availability. The owner
@@ -85,7 +84,7 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   record material coverage/gaps in existing verification standards.
 
 - Factory runtime has six phases and one candidate-bound run record. Load
-  specialised tracker, review, CI, v1 and smoke guidance only when applicable;
+  specialised tracker, review, CI and smoke guidance only when applicable;
   load evidence at draft/conclusion. Reuse immutable base context and
   same-candidate evidence, never results from another SHA. Keep eight
   readiness conditions, approved review floors/counts, mandatory checks and
@@ -93,6 +92,12 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   no runner, generated rules/fixtures or enforcement schema/evidence.
   Native/custom approved commands and CI checks are the sole mechanical
   validation path; changes to checks must still prove the original criteria.
+
+- Path risk uses every changed path including unmatched paths; high-risk review
+  is mandatory, CI success requires approved producer and candidate evidence,
+  and reviewers receive relevant base architecture/domain/patterns. A single
+  canonical contract replaces compatibility paths. Operational proof remains
+  outstanding; no new product is commissioned implicitly.
 
 - README diagrams explain the commissioning-to-delivery contract, six-phase
   run, tool-agnostic validation and a worked example. The
@@ -182,6 +187,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-single-contract-review.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-operating-model-review.md`
 

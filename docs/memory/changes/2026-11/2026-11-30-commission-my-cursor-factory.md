@@ -3,7 +3,8 @@
 ## Status
 
 The owner-approved candidate in [PR #5](https://github.com/DavidKay/MyCursor/pull/5)
-sets status to commissioned. The contract becomes governing after human merge.
+set status to commissioned at that time. This historical dogfood contract
+has since been decommissioned; it no longer grants delivery authority.
 
 ## Intent and affected areas
 
@@ -22,7 +23,7 @@ weakened by a candidate change.
 
 ## Design and limitations
 
-The v1 setting `independent_review: true` applies to every factory run. The
+The original setting `independent_review: true` applies to every factory run. The
 exemption covers trivial focused workflows outside factory runs.
 
 On Windows with Python 3.11.9 and PyYAML 6.0.3,

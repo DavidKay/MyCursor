@@ -25,7 +25,6 @@ missing required guidance blocks the affected gate:
 
 | Reference | Trigger |
 |---|---|
-| [V1 compatibility](references/Factory%20V1%20Compatibility.md) | schema v1 only |
 | [Tracker integration](references/Factory%20Tracker%20Integration.md) | configured tracker, notification or link-back |
 | [Independent review](references/Factory%20Independent%20Review.md) | required independent review |
 | [CI checks](references/Factory%20CI%20Checks.md) | mandatory CI checks or selected CI verifier |
@@ -39,7 +38,7 @@ repository instructions (AGENTS.md, CLAUDE.md, README.md where present).
 BASE must contain `.factory/factory.yaml` with status commissioned. In a clean
 base checkout run `python <trusted A*A checkout>/scripts/validate_factory.py <repo>`;
 exit 0 required; record warnings. Otherwise BLOCKED(commissioning).
-Apply legacy defaults only for v1; unproven status is a limitation, not a block.
+Unproven status is a limitation, not a block.
 
 For an explicitly requested smoke test, load Smoke Test now to establish its
 approved requirement and scope, then apply the normal gates.
@@ -65,7 +64,8 @@ unauthorised ticket edits. Mandatory policies are not subject to filtering.
 Resolve all mandatory checks before coding: YAML required checks plus
 policy/standard-mandated checks (including conditional or outside-YAML checks).
 Record ID, applicability, approved argv/cwd, source and success criteria; for
-CI-only checks resolve exact approved name/conclusions. Identify material check
+CI-only checks resolve exact approved name, app ID and workflow identity;
+mandatory CI accepts success only. Identify material check
 definitions (scripts, test selection, analyser/config files and workflows)
 from BASE so candidate changes cannot weaken them. Missing command, mapping
 or unresolved applicability blocks implementation. No future CI substitution
@@ -79,8 +79,10 @@ request and post once if evidence_comment permitted (see tracker reference).
 `required` must exist on starting branch before production code; else
 BLOCKED(acceptance-tests-missing). Match files in BASE...CANDIDATE using
 `:(glob)` on configured paths; a commit touching one in BASE..CANDIDATE without
-a Factory-Run trailer is the existing separate-author criterion. Re-evaluate
-at readiness; this run never authors those tests. Do not confuse them with
+a Factory-Run trailer is only a provenance hint, not independent authorship.
+Require explicit owner or independent reviewer attestation of author identity,
+test scope and presence before production implementation; record commit/path
+evidence. Re-evaluate at readiness; this run never authors those tests. Do not confuse them with
 ordinary required functional/regression tests.
 
 ## 2. Implement
@@ -97,7 +99,9 @@ Perform only configured implementation-start integration writes.
 
 ## 3. Verify
 
-For the actual committed diff, resolve newly applicable mandatory checks
+Require BASE to be an ancestor of CANDIDATE (`git merge-base --is-ancestor
+<BASE> <CANDIDATE>` exit 0); otherwise block. For the actual committed diff,
+resolve newly applicable mandatory checks
 (including dependencies); never drop a required check to pass. Inspect any
 changed check definitions before execution for altered scope, unsafe side
 effects or weakened criteria; never execute an unapproved replacement.
@@ -120,14 +124,21 @@ Do not execute unapproved commands or silently substitute a weaker check.
 
 Classify from highest of path, ticket and independent reviewer classes
 (lightweight < standard < high-risk), ignoring absent sources; implementer
-opinion is not a source. For each configured risk.path_rules glob use
-`git diff --no-renames --name-only <BASE>...<CANDIDATE> -- ":(glob)<glob>"`;
-highest matching class, else default_class; record rule IDs. For v1 use its
-compatibility rule. Ticket risk label exact case-sensitive match; highest
-if multiple, else absent. Governance changes are high-risk; approved policy
-may be stricter. Lowering only by authorised risk.override_by login's PR
-comment first line `factory-risk-override: <class> reason: <non-blank text>`;
-record author/from/to/reason/URL; never weaken a mandatory governance gate.
+opinion is not a source. Enumerate ALL changed paths using
+`git diff --no-renames --name-only -z <BASE>...<CANDIDATE> --`.
+For each configured rule glob run the same command with `:(glob)<glob>`
+as the pathspec. Compare NUL-delimited paths exactly; for each changed path
+take the maximum matching rule class, or default_class when unmatched.
+Then take the maximum over all changed paths (empty diff: default).
+Do not use only the highest matched rule across the entire diff.
+Record matched rule IDs and whether unmatched paths contributed the default.
+Any failed Git command, unreadable diff or invalid glob blocks classification;
+never assume lightweight. Ticket risk label exact case-sensitive match;
+highest if multiple, else absent. Governance changes are high-risk; approved
+policy may be stricter. Lowering only by authorised risk.override_by login's
+PR comment first line `factory-risk-override: <class> reason: <non-blank text>`;
+record author/from/to/reason/URL; never downgrade high-risk or weaken a
+mandatory governance gate.
 Retain valid higher reviewer classifications; reassess after new candidate
 and before concluding.
 
@@ -135,9 +146,10 @@ and before concluding.
 
 Complete mandatory local verification before starting paid review; handle
 failed or unavailable checks through bounded rework or BLOCKED, without
-claiming successful review. Required by independent_review (true all; risk-based standard/high-risk;
-false none), or stricter approved policy; governance changes always require
-independent review against BASE. Otherwise record not required for class;
+claiming successful review. Required for high-risk changes and every class in the high-risk profile;
+otherwise by independent_review (true all; risk-based standard/high-risk;
+false high-risk only), or stricter approved policy. Governance changes always
+require independent review against BASE. Otherwise record not required for class;
 do not load review doctrine or probe harnesses. If required, follow
 Independent Review for approved floor/count/lenses, deterministic validation
 and fallback. CI verifier needs authorised draft publication first (Deliver),

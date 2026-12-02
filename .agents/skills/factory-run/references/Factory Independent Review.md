@@ -11,8 +11,8 @@ identifier/command (no credentials). Never silently lower the floor.
 
 ## Availability
 
-- ci-job: configured approved unchanged workflow, authenticated gh, required
-  lenses covered and publication authorised. If forbidden, try other eligible
+- ci-job: configured approved unchanged workflow and matching CI producer,
+  authenticated gh, required lenses covered and publication authorised. If forbidden, try other eligible
   approved harnesses; if none, BLOCKED(ci-cannot-run).
 - cloud-agent: host can start separate agent on different runtime (e.g. Cursor
   cloud Task); unknown means unavailable.
@@ -49,9 +49,14 @@ evidence for rework; otherwise block.
 For non-CI review, load [Verifier Prompt](Factory%20Verifier%20Prompt.md) in full.
 Fill every placeholder; unresolved placeholders block. Reuse a single
 candidate packet apart from lens: ticket/requirement and frozen verbatim
-criteria list; contract + base policies, standards and applicable processes;
+criteria list; contract + base domain, architecture (if present), policies,
+standards, applicable processes and selected pattern contents;
 `git diff --no-renames <BASE>...<CANDIDATE>`; changed paths/path class; actual check results, exit codes and relevant
-coverage limitations. Do not include implementation explanations,
+coverage limitations. Provide relevant read-only candidate context for
+unchanged dependencies and boundaries; allow bounded read-only inspection of
+related files in the exact isolated candidate when available. If context
+needed for a mandatory judgement is unavailable, record incomplete coverage,
+not a pass. Do not include implementation explanations,
 conversation, earlier reviews, rework history or risk belief. Never truncate
 mandatory evidence for token savings.
 

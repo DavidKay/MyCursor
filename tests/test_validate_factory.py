@@ -15,31 +15,66 @@ class FactoryValidatorTests(unittest.TestCase):
         directory = tempfile.TemporaryDirectory()
         self.addCleanup(directory.cleanup)
         self.workspace = Path(directory.name)
-        self.repo = self.workspace / "other product"
+        self.repo = self.workspace / "product"
         self.config_path = self.repo / ".factory" / "factory.yaml"
-        self.config_path.parent.mkdir(parents=True)
-        (self.repo / "README.md").write_text("# Other product\n", encoding="utf-8")
-        (self.repo / "checks").mkdir()
+        files = {
+            "README.md": "# Product\n",
+            ".factory/policies/engineering.md": "ENG-004 no nullable\n",
+            ".factory/standards/verification.md": "VER-001\n",
+            ".github/workflows/build.yml": "name: build\n",
+            "docs/dor.md": "ready\n",
+            "checks/.keep": "",
+        }
+        for name, text in files.items():
+            path = self.repo / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
         self.config = {
-            "schema_version": 1,
             "status": "commissioned",
             "profile": "production",
             "domain": {"specification": "README.md", "architecture": None},
-            "policies": [],
-            "standards": [],
+            "policies": [".factory/policies/engineering.md"],
+            "standards": [".factory/standards/verification.md"],
             "processes": [],
             "templates": [],
+            "patterns": [],
             "verification": {
                 "checks": [{"id": "verify", "argv": ["unavailable-program"], "cwd": "checks", "required": True}],
-                "independent_review": True,
+                "ci_checks": [
+                    {"name": "build", "required": True, "source": "github-check-run", "app_id": 123, "workflow": ".github/workflows/build.yml"},
+                    {"name": "lint", "required": True, "source": "github-check-run", "app_id": 456, "workflow": None},
+                ],
+                "ci_checks_reason": None,
+                "independent_review": "risk-based",
             },
-            "execution": {"max_rework_attempts": 2},
+            "risk": {
+                "default_class": "standard",
+                "path_rules": [{"id": "docs", "class": "lightweight", "globs": ["docs/**"]}],
+                "override_by": ["some-login"],
+            },
+            "intake": {
+                "tracker": "linear", "reason": None, "scope": "TEAM", "id_template": "TEAM-{n}",
+                "risk_labels": {"lightweight": "r-low", "standard": "r-mid", "high-risk": "r-high"},
+                "definition_of_ready": None, "link_back": ["pr_link_comment"], "status_names": None,
+                "notify": {"kind": "none", "target": None},
+            },
+            "harnesses": {
+                "verifier_preference": ["cli-process", "subagent"], "cli": ["codex"], "ci_job": None,
+                "independence_floor": {"lightweight": "none", "standard": "subagent", "high-risk": "cli-process"},
+                "verifier_count": {"lightweight": 0, "standard": 1, "high-risk": 3},
+            },
+            "acceptance_tests": {"separate_author": "requested", "paths": ["tests/**"], "reason": None},
+            "execution": {
+                "max_rework_attempts": 2,
+                "ci_wait": {"mode": "event", "poll_interval_seconds": 300, "max_wait_seconds": 5400},
+            },
             "delivery": {
-                "allow_branch": True,
-                "allow_commit": True,
-                "allow_push": True,
-                "allow_draft_pr": True,
-                "auto_merge": False,
+                "allow_branch": True, "allow_commit": True, "allow_push": True,
+                "allow_draft_pr": True, "auto_merge": False,
+            },
+            "proven": {
+                "state": "unproven", "last_run_date": None, "run_ref": None, "base_sha": None,
+                "max_age_days": 90,
             },
         }
 
@@ -76,9 +111,9 @@ class FactoryValidatorTests(unittest.TestCase):
         self.assertIn("readiness", result.stdout)
         self.assertFalse(marker.exists())
 
-    def test_optional_patterns_accept_valid_references_and_reject_invalid_values(self):
-        # Existing configurations without patterns remain valid.
-        self.assertEqual(self.validate().returncode, 0)
+    def test_patterns_accept_valid_references_and_reject_invalid_values(self):
+        del self.config["patterns"]
+        self.assert_invalid(self.validate(), "patterns", "required field is missing")
         for value in ([], ["README.md"]):
             with self.subTest(value=value):
                 self.config["patterns"] = value
@@ -93,6 +128,7 @@ class FactoryValidatorTests(unittest.TestCase):
     def test_draft_with_no_checks_is_structurally_valid(self):
         self.config["status"] = "draft"
         self.config["verification"]["checks"] = []
+        self.config["verification"].update(ci_checks=[], ci_checks_reason="no CI")
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("draft", result.stdout)
@@ -101,6 +137,7 @@ class FactoryValidatorTests(unittest.TestCase):
 
     def test_commissioned_config_surfaces_policy_gap_without_claiming_readiness(self):
         self.config["verification"]["checks"] = []
+        self.config["verification"].update(ci_checks=[], ci_checks_reason="no CI")
         result = self.validate()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("owner", result.stderr)
@@ -115,11 +152,11 @@ class FactoryValidatorTests(unittest.TestCase):
         self.assertIn("required executable check", result.stderr)
 
     def test_malformed_yaml_duplicate_keys_and_unknown_fields(self):
-        self.assert_invalid(self.validate("schema_version: ["), "YAML")
+        self.assert_invalid(self.validate("status: ["), "YAML")
         good = yaml.safe_dump(self.config, sort_keys=False)
         for source, field in (
-            (good + "schema_version: 1\n", "schema_version"),
-            (good.replace("  independent_review: true", "  independent_review: true\n  independent_review: false"), "independent_review"),
+            (good + "status: draft\n", "status"),
+            (good.replace("  independent_review: risk-based", "  independent_review: risk-based\n  independent_review: false"), "independent_review"),
             (good + "future_setting: true\n", "future_setting"),
             ("[]\n", "mapping"),
         ):
@@ -129,7 +166,7 @@ class FactoryValidatorTests(unittest.TestCase):
     def test_invalid_explicit_scalars_report_their_yaml_location(self):
         for scalar in ("!!int ''", "!!float ''", "!!bool maybe", "!!timestamp nope"):
             with self.subTest(scalar=scalar):
-                result = self.validate(f"schema_version: {scalar}\n")
+                result = self.validate(f"status: {scalar}\n")
                 self.assert_invalid(result, "invalid YAML", "line 1", scalar.split()[0][2:])
 
     def test_explicit_null_rejects_junk_and_accepts_null(self):
@@ -142,7 +179,6 @@ class FactoryValidatorTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_wrong_types_values_and_missing_fields(self):
-        self.config["schema_version"] = True
         self.config["status"] = "approved"
         self.config["profile"] = "unknown"
         del self.config["domain"]["specification"]
@@ -150,20 +186,21 @@ class FactoryValidatorTests(unittest.TestCase):
         self.config["execution"]["max_rework_attempts"] = False
         self.config["verification"]["checks"][0]["required"] = "true"
         self.assert_invalid(
-            self.validate(), "schema_version", "status", "profile", "domain.specification",
+            self.validate(), "status", "profile", "domain.specification",
             "policies", "max_rework_attempts", "verification.checks[0].required",
         )
 
-    def test_rejects_unsupported_version_and_invalid_budgets(self):
-        self.config["schema_version"] = 3
+    def test_rejects_invalid_budgets(self):
         for value in (-1, 1.5, "2"):
             with self.subTest(value=value):
                 self.config["execution"]["max_rework_attempts"] = value
-                self.assert_invalid(self.validate(), "schema_version", "max_rework_attempts")
+                self.assert_invalid(self.validate(), "max_rework_attempts")
 
     def test_risk_based_review_policy_and_invalid_values(self):
         for profile in ("production", "high-risk"):
             self.config["profile"] = profile
+            self.config["harnesses"]["independence_floor"]["lightweight"] = "subagent"
+            self.config["harnesses"]["verifier_count"]["lightweight"] = 1
             self.config["verification"]["independent_review"] = "risk-based"
             result = self.validate()
             self.assertEqual(result.returncode, 0, result.stderr)
@@ -212,7 +249,9 @@ class FactoryValidatorTests(unittest.TestCase):
         self.assert_invalid(self.validate(), "outside", "templates[0]", "verification.checks[0].cwd")
 
     def test_config_location_itself_cannot_escape_repository(self):
-        self.config_path.parent.rmdir()
+        # The fixture includes policy documents under .factory; relocate the tree.
+        import shutil
+        shutil.rmtree(self.config_path.parent)
         outside = self.workspace / "external-config"
         outside.mkdir()
         (outside / "factory.yaml").write_text(yaml.safe_dump(self.config), encoding="utf-8")
@@ -236,84 +275,11 @@ class FactoryValidatorTests(unittest.TestCase):
             link.symlink_to(target, target_is_directory=True)
 
 
-class FactoryValidatorV2Tests(unittest.TestCase):
-    run_cli = FactoryValidatorTests.run_cli
-    validate = FactoryValidatorTests.validate
-    assert_invalid = FactoryValidatorTests.assert_invalid
-
-    def setUp(self):
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        self.workspace = Path(directory.name)
-        self.repo = self.workspace / "product"
-        self.config_path = self.repo / ".factory" / "factory.yaml"
-        files = {
-            "README.md": "# Product\n",
-            ".factory/policies/engineering.md": "ENG-004 no nullable\n",
-            ".factory/standards/verification.md": "VER-001\n",
-            ".github/workflows/build.yml": "name: build\n",
-            "docs/dor.md": "ready\n",
-            "checks/.keep": "",
-        }
-        for name, text in files.items():
-            path = self.repo / name
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-        self.config = {
-            "schema_version": 2,
-            "status": "commissioned",
-            "profile": "production",
-            "domain": {"specification": "README.md", "architecture": None},
-            "policies": [".factory/policies/engineering.md"],
-            "standards": [".factory/standards/verification.md"],
-            "processes": [],
-            "templates": [],
-            "patterns": [],
-            "verification": {
-                "checks": [{"id": "verify", "argv": ["unavailable-program"], "cwd": "checks", "required": True}],
-                "ci_checks": [
-                    {"name": "build", "required": True, "source": "github-check-run", "accept_conclusions": ["success"]},
-                    {"name": "lint", "required": True, "source": "github-check-run", "accept_conclusions": ["success"]},
-                ],
-                "ci_checks_reason": None,
-                "independent_review": "risk-based",
-            },
-            "risk": {
-                "default_class": "standard",
-                "path_rules": [{"id": "docs", "class": "lightweight", "globs": ["docs/**"]}],
-                "override_by": ["some-login"],
-            },
-            "intake": {
-                "tracker": "linear", "reason": None, "scope": "TEAM", "id_template": "TEAM-{n}",
-                "risk_labels": {"lightweight": "r-low", "standard": "r-mid", "high-risk": "r-high"},
-                "definition_of_ready": None, "link_back": ["pr_link_comment"], "status_names": None,
-                "notify": {"kind": "none", "target": None},
-            },
-            "harnesses": {
-                "verifier_preference": ["cli-process", "subagent"], "cli": ["codex"], "ci_job": None,
-                "independence_floor": {"lightweight": "none", "standard": "subagent", "high-risk": "cli-process"},
-                "verifier_count": {"lightweight": 0, "standard": 1, "high-risk": 3},
-            },
-            "acceptance_tests": {"separate_author": "requested", "paths": ["tests/**"], "reason": None},
-            "execution": {
-                "max_rework_attempts": 2,
-                "ci_wait": {"mode": "event", "poll_interval_seconds": 300, "max_wait_seconds": 5400},
-            },
-            "delivery": {
-                "allow_branch": True, "allow_commit": True, "allow_push": True,
-                "allow_draft_pr": True, "auto_merge": False,
-            },
-            "proven": {
-                "state": "unproven", "last_run_date": None, "run_ref": None, "base_sha": None,
-                "max_age_days": 90,
-            },
-        }
-
     def mutated(self, mutate):
         mutate(self.config)
         return self.validate()
 
-    def test_valid_v2_config_without_runner_and_does_not_execute_checks(self):
+    def test_config_without_runner_does_not_execute_checks(self):
         marker = self.repo / "check-ran"
         self.config["verification"]["checks"][0]["argv"] = [
             sys.executable, "-c", f"open({str(marker)!r}, 'w').close()",
@@ -359,9 +325,38 @@ class FactoryValidatorV2Tests(unittest.TestCase):
                 result = self.validate()
                 self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_unsupported_version_mentions_both_versions(self):
-        self.config["schema_version"] = 3
-        self.assert_invalid(self.validate(), "expected 1 or 2")
+    def test_version_field_is_not_supported(self):
+        self.config["schema_version"] = 1
+        self.assert_invalid(self.validate(), "unknown field 'schema_version'")
+
+    def test_high_risk_review_even_when_optional_review_disabled(self):
+        self.config["verification"]["independent_review"] = False
+        self.assertEqual(self.validate().returncode, 0)
+        self.config["harnesses"]["verifier_count"]["high-risk"] = 0
+        self.assert_invalid(self.validate(), "verifier_count.high-risk")
+        self.config["harnesses"]["verifier_count"]["high-risk"] = 1
+        self.config["harnesses"]["independence_floor"]["high-risk"] = "none"
+        self.assert_invalid(self.validate(), "independence_floor.high-risk")
+
+    def test_ci_only_verifier_requires_matching_workflow_and_all_lenses(self):
+        self.config["harnesses"].update(
+            verifier_preference=["ci-job"], cli=[],
+            ci_job={"workflow": ".github/workflows/build.yml", "check_name": "build",
+                    "lenses": ["general", "security", "policy-architecture"]},
+        )
+        self.assertEqual(self.validate().returncode, 0)
+        self.config["harnesses"]["ci_job"]["lenses"] = ["general"]
+        self.assert_invalid(self.validate(), "harnesses.ci_job.lenses", "insufficient lenses for high-risk")
+        self.config["harnesses"]["ci_job"]["lenses"] = ["general", "security", "policy-architecture"]
+        self.config["verification"]["ci_checks"][0]["workflow"] = None
+        self.assert_invalid(self.validate(), "must match the approved CI check workflow")
+
+    def test_high_risk_profile_requires_all_classes_review(self):
+        self.config["profile"] = "high-risk"
+        self.assert_invalid(self.validate(), "independence_floor.lightweight", "verifier_count.lightweight")
+        self.config["harnesses"]["independence_floor"]["lightweight"] = "subagent"
+        self.config["harnesses"]["verifier_count"]["lightweight"] = 1
+        self.assertEqual(self.validate().returncode, 0)
 
     def test_error_rules(self):
         def set_(path, value):
@@ -377,8 +372,9 @@ class FactoryValidatorV2Tests(unittest.TestCase):
             "V-GLOB-dotdot": (set_(["acceptance_tests", "paths"], ["a/../b"]), "acceptance_tests.paths[0]", "invalid glob"),
             "V-GLOB-backslash": (set_(["acceptance_tests", "paths"], ["a\\b"]), "acceptance_tests.paths[0]", "invalid glob"),
             "V-CI-01": (lambda c: c["verification"]["ci_checks"].append(dict(c["verification"]["ci_checks"][0])), "verification.ci_checks[2].name", "duplicate CI check name 'build'"),
-            "V-CI-02": (set_(["verification", "ci_checks", 0, "accept_conclusions"], ["skipped"]), "accept_conclusions", "must contain success and only success, neutral, skipped"),
-            "V-CI-02b": (set_(["verification", "ci_checks", 0, "accept_conclusions"], ["success", "failure"]), "accept_conclusions", "must contain success and only"),
+            "V-CI-02": (set_(["verification", "ci_checks", 0, "accept_conclusions"], ["skipped"]), "unknown field 'accept_conclusions'", "accept_conclusions"),
+            "V-CI-02b": (set_(["verification", "ci_checks", 0, "app_id"], 0), "app_id", "expected a positive GitHub App ID"),
+            "V-CI-02c": (set_(["verification", "ci_checks", 0, "workflow"], "missing.yml"), "workflow", "path does not exist"),
             "V-CI-03a": (set_(["verification", "ci_checks_reason"], "because"), "verification.ci_checks_reason", "must be null when ci_checks is not empty"),
             "V-CI-03b": (set_(["verification", "ci_checks_reason"], "-"), "verification.ci_checks_reason", "must be null when ci_checks is not empty"),
             "V-RISK-01": (set_(["risk", "path_rules", 0, "id"], " "), "risk.path_rules[0].id", "expected a unique non-blank id"),
@@ -401,7 +397,7 @@ class FactoryValidatorV2Tests(unittest.TestCase):
             "V-HAR-03": (set_(["harnesses", "ci_job"], {"workflow": ".github/workflows/build.yml", "check_name": "build", "lenses": ["general"]}), "harnesses.ci_job", "must be set only when ci-job is preferred"),
             "V-HAR-03b": (lambda c: c["harnesses"].update(verifier_preference=["ci-job", "subagent"], cli=[], ci_job={"workflow": ".github/workflows/build.yml", "check_name": "missing", "lenses": ["x"]}), "harnesses.ci_job.check_name", "must name a required entry in verification.ci_checks"),
             "V-HAR-04a": (set_(["harnesses", "independence_floor", "standard"], "none"), "harnesses.independence_floor.standard", "floor none not allowed because review is required for this class"),
-            "V-HAR-04b": (lambda c: c.update(profile="high-risk"), "harnesses.independence_floor.lightweight", "floor none not allowed for high-risk profile"),
+            "V-HAR-04b": (lambda c: c.update(profile="high-risk"), "harnesses.independence_floor.lightweight", "floor none not allowed because review is required for this class"),
             "V-HAR-05": (set_(["harnesses", "independence_floor", "standard"], "ci-job"), "harnesses.independence_floor.standard", "no preferred harness meets the floor"),
             "V-HAR-06a": (set_(["harnesses", "verifier_count", "standard"], 0), "harnesses.verifier_count.standard", "must be at least 1 when review is required"),
             "V-HAR-06b": (set_(["harnesses", "verifier_count", "standard"], 4), "harnesses.verifier_count.standard", "expected 0 to 3"),
