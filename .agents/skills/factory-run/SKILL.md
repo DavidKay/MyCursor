@@ -42,13 +42,15 @@ base checkout run `python <trusted A*A checkout>/scripts/validate_factory.py <re
 exit 0 required; record warnings. Otherwise BLOCKED(commissioning).
 Apply legacy defaults only for v1; unproven status is a limitation, not a block.
 
+For an explicitly requested smoke test, load Smoke Test now to establish its
+approved requirement and scope, then apply the normal gates.
 Resolve configured ticket using Tracker Integration, or supplied requirement
-when tracker is none. If configured access fails, only proceed with inline
+when tracker is none (source supplied, verified false). If configured access fails, only proceed with inline
 title, description and acceptance criteria; mark INTAKE UNVERIFIED.
 Require nonblank title/description and explicit acceptance criteria
 (Markdown checkboxes or lines under Acceptance/Acceptance Criteria headings).
-For tracker requirements also satisfy tracker state/comment readiness and any
-approved definition of ready (read in full). If not ready, BLOCKED(intake-not-ready);
+For tracker requirements also satisfy tracker state/comment readiness; apply
+any configured definition of ready in full, including to supplied fallback. If not ready, BLOCKED(intake-not-ready);
 if missing required access and no complete inline input, BLOCKED(intake-access).
 Write no code before readiness. Freeze criteria as a non-empty JSON list of
 distinct verbatim strings. Owner-approved changes invalidate affected evidence;
@@ -97,7 +99,8 @@ HEAD and tracked cleanliness before/after. Capture real exit code immediately:
 PASS only exit 0 and approved criteria met; FAIL nonzero or criteria unmet;
 BLOCKED unavailable/incomplete; NOT APPLICABLE only out-of-scope optional
 checks. Restore failures, skipped/narrower tests or unknown evidence cannot
-pass. CI-only checks are evaluated in Deliver.
+pass. CI-only checks are evaluated in Deliver. Unknown or missing mandatory
+check evidence is BLOCKED(check-failed).
 
 If no enforcement rules (including v1), record "no rules"; no local runner.
 Otherwise follow Runtime Enforcement against BASE and CANDIDATE. Configured
@@ -119,7 +122,9 @@ and before concluding.
 
 ## 4. Review
 
-Required by independent_review (true all; risk-based standard/high-risk;
+Complete mandatory local verification before starting paid review; handle
+failed or unavailable checks through bounded rework or BLOCKED, without
+claiming successful review. Required by independent_review (true all; risk-based standard/high-risk;
 false none), or stricter approved policy; governance changes always require
 independent review against BASE. Otherwise record not required for class;
 do not load review doctrine or probe harnesses. If required, follow
@@ -134,7 +139,9 @@ Publish only if branch/commit/push/draft authority permits: non-force push
 and create one draft PR, or update existing run draft for a changed candidate.
 Verify exact PR head SHA. Use applicable registered PR template in full from
 BASE and mandatory Evidence Record; no unrelated templates. Pending draft
-must not claim READY. If required CI cannot be triggered, BLOCKED(ci-cannot-run).
+must not claim READY. Check authority and unresolved local/review failures
+before publication; if publishing a blocked candidate is authorised, use a
+[BLOCKED] draft and truthful evidence, never a passing delivery. If required CI cannot be triggered, BLOCKED(ci-cannot-run).
 Perform only configured link-back/status/notification writes; deduplicate.
 
 When any CI check is mandatory (YAML, policy-conditional, enforcement or
@@ -145,8 +152,8 @@ same candidate. Never reuse a result from another SHA or a superseded check.
 **Rework (applies to Verify, Review and Deliver):** only evidenced FAIL
 findings, uncovered criteria or failed mandatory checks within scope. Return
 to Implement/Verify with a new committed candidate, invalidating prior
-candidate evidence. Each cycle consumes one configured rework attempt;
-stop when exhausted (BLOCKED(rework-exhausted)) or when evidence/authority
+candidate evidence. Each cycle consumes one configured rework attempt (respect any stricter
+approved policy budget); stop when exhausted (BLOCKED(rework-exhausted)) or when evidence/authority
 is unavailable. A CI failure permits at most one evidenced rework attempt
 within that same total budget. Do not rework non-blocking observations or
 retry valid failures hoping for a pass.
