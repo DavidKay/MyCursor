@@ -43,10 +43,10 @@ sensitive components via referenced policies, not by silently lowering controls.
 status is draft or commissioned. An owner-approved configuration with no
 unresolved mandatory decisions and structurally valid references may be
 commissioned; factory-run must reject drafts even if structurally valid.
-Commissioned status is not a claim that delivery works. An empty checks list
-is acceptable only in a draft or if the owner explicitly documents why
-there are no applicable executable checks and what alternative evidence is
-mandatory. Production/high-risk missing verification must be escalated.
+Commissioned status is not a claim that delivery works. An empty local checks list
+is acceptable in a draft, with approved mandatory CI-only checks and evidence,
+or if the owner explicitly documents why no applicable executable checks exist
+and what alternative evidence is mandatory. Production/high-risk missing verification must be escalated.
 
 domain.specification is a repo-relative path to a substantive product spec
 (which may already exist); architecture can be null if not relevant.
@@ -125,7 +125,7 @@ decision; the not-used form is defined per field. All paths are repository
 relative and pass the path resolver (no traversal, must exist, must stay inside
 the repository). `glob` values may not be blank, start with `/`, contain `\`,
 contain a `..` segment or contain NUL. The validator never executes a contract
-command or a rule script. `auto_merge` stays false.
+command. `auto_merge` stays false.
 
 | Field | Type | Required | Allowed values / rule |
 |---|---|---|---|
@@ -149,18 +149,6 @@ command or a rule script. `auto_merge` stays false.
 | `risk.path_rules[].class` | string | yes | one of the three classes |
 | `risk.path_rules[].globs` | list of glob | yes | non-empty |
 | `risk.override_by` | list of string | yes | GitHub logins (no whitespace) allowed to lower the class; `[]` means nobody |
-| `enforcement.runner` | path | yes | exactly `.factory/enforce/Invoke-FactoryEnforcement.ps1` |
-| `enforcement.ci_ref` | path or null | yes | a CI workflow file containing the runner path text; `null` = not wired to CI |
-| `enforcement.ci_check_name` | string or null | yes | `null` iff `ci_ref` is `null`; else a required entry of `verification.ci_checks` |
-| `enforcement.rules` | list | yes | `[]` only with a non-empty `enforcement.unenforced` or `profile: prototype` |
-| `enforcement.rules[].id` | string | yes | `^[a-z0-9]+(-[a-z0-9]+)*$`, unique |
-| `enforcement.rules[].policy` | path | yes | document the rule implements; also listed in `policies` or `standards` |
-| `enforcement.rules[].policy_refs` | list of string | yes | non-empty statement IDs or headings (free text) |
-| `enforcement.rules[].script` | path | yes | exactly `.factory/enforce/rules/<mode>/<id>.ps1` |
-| `enforcement.rules[].mode` | string | yes | `blocking` or `advisory` |
-| `enforcement.unenforced` | list | yes | may be `[]` |
-| `enforcement.unenforced[].policy` | path | yes | a document in `policies` or `standards` |
-| `enforcement.unenforced[].reason` | string | yes | non-blank: why no custom mechanical rule exists (document-level reasons allowed when generation is not opted in) |
 | `intake.tracker` | string | yes | `linear`, `ado`, `github`, `none` |
 | `intake.reason` | string or null | yes | non-blank iff `tracker` is `none`; else `null` |
 | `intake.scope` | string or null | yes | non-blank iff tracker is not `none` (Linear team key, ADO project, GitHub `owner/repo`) |
@@ -190,14 +178,14 @@ command or a rule script. `auto_merge` stays false.
 | `proven.base_sha` | string or null | yes | 40 lowercase hex iff `proven`; else `null` |
 | `proven.max_age_days` | integer | yes | 1 to 365 |
 
-Custom rule generation is opt-in for new commissioning; existing approved
-rules and wiring are preserved unless the owner approves a reviewed change.
-A v2 contract still requires the runner file even with no rules; in that
-case no runner execution or fixture self-test is required. Record real
-policy/standard references and owner-approved reasons in `unenforced`;
-existing checks and judgement review remain applicable. This is not a schema
-change. See [Factory Enforcement Rules](Factory%20Enforcement%20Rules.md)
-when custom rules or wiring are in scope.
+Validation is tool-agnostic: use the approved `verification.checks` argv/cwd,
+named CI checks and relevant verification standards. Prefer repository-native
+checks, including custom scripts owned by the product in any language.
+Record material policy coverage and gaps in the existing standard/proposal,
+not a parallel rule registry. No prescribed runner, directory layout, fixture
+format or separate enforcement section. Unknown fields are rejected, including
+the removed experimental enforcement section; re-establish required checks
+through the ordinary approval process rather than silently dropping them.
 
 Review-required classes: `independent_review: true` requires review for all
 three classes; `risk-based` for `standard` and `high-risk`; `false` for none.
@@ -206,8 +194,7 @@ preferred harness must meet its floor. Harness levels: `ci-job` 4,
 `cloud-agent` 3, `cli-process` 2, `subagent` 1, `none` 0. The `high-risk`
 profile allows no floor `none`.
 
-Warnings never change the exit code: blocking rule strength `local` (no CI
-wiring); `proven.state: unproven` on a commissioned contract; proof older than
+Warnings never change the exit code: `proven.state: unproven` on a commissioned contract; proof older than
 `max_age_days`; empty `ci_checks`; tracker `none`; only `subagent` preferred
 while review is required.
 

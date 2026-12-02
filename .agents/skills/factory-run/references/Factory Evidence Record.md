@@ -18,8 +18,7 @@ templates or duplicate check/evidence content; mandatory evidence is retained.
 ````
 
 All keys MUST be present; use `null` where not applicable or unavailable, never
-invent evidence. Update the same evidence block as results change. `no rules`
-is an explicit limitation/note when applicable.
+invent evidence. Update the same evidence block as results change.
 
 | Key | Type | Content |
 |---|---|---|
@@ -31,7 +30,6 @@ is an explicit limitation/note when applicable.
 | `contract` | object | `schema_version`, `status`, `proven_state`, `v1_defaults_applied` (list or `[]`) |
 | `risk` | object | `path_class`, `matched_rules`, `ticket_class` (or `"absent"`), `verifier_classes`, `effective_class`, `override` (object or null) |
 | `checks` | list | `id`, `argv`, `cwd`, `exit_code` (int or null), `outcome` (`PASS`, `FAIL`, `BLOCKED`); include every resolved mandatory check, its source/applicability and candidate SHA in the check table; CI-only checks reference the matching CI result |
-| `enforcement` | object | `runner_exit_code`; `rules` (`rule_id`, `mode`, `strength`, `status`); `unenforced_count`; `ci_check` (name and outcome, or null) |
 | `ci_checks` | list | `name`, `required`, `outcome` (`PASSED`, `FAILED`, `PENDING`), `conclusion` |
 | `verification` | object | `required`; `harness_used`; `level_used`; `floor_level`; `reduced_independence`; `command_lines`; `verifiers` (`lens`, `risk_class`, `verdict`, `finding_counts` by severity; validated responses only); `non_blocking_observations`; `ci_attestation` (null unless CI verifier; workflow, check_name, candidate_sha, lenses, conclusion; no fabricated individual verifier entries) |
 | `acceptance_tests` | object | `mode`, `present` (bool or null), `warning` (string or null) |
@@ -40,14 +38,15 @@ is an explicit limitation/note when applicable.
 | `outcome` | string | `READY` or `BLOCKED` |
 | `blocked_codes` | list | closed list below; `[]` when READY |
 | `unmet_conditions` | list | READY formula numbers; `[]` when READY |
-| `limitations` | list | honest limits (`rule X strength local`, `INTAKE UNVERIFIED`, `factory unproven`) |
+| `limitations` | list | honest limits (material validation gaps, local-only checks, `INTAKE UNVERIFIED`, `factory unproven`) |
 
 BLOCKED sub-codes (do not invent): `intake-access`, `intake-not-ready`,
 `acceptance-tests-missing`, `verifier-unavailable`, `verifier-invalid-output`,
 `verifier-ci-missing`, `ci-cannot-run`, `ci-timeout`, `ci-unreadable`,
-`check-failed`, `enforcement-failed`, `review-failed`, `rework-exhausted`,
+`check-failed`, `review-failed`, `rework-exhausted`,
 `commissioning`.
 
-Inline intake → show `INTAKE UNVERIFIED`. Never call `local` or `advisory` rules
-"enforced" or "guaranteed". A `ci` rule may be "enforced by CI" only when that
-check succeeded on this candidate.
+Inline intake → show `INTAKE UNVERIFIED`. Report what the actual check proves;
+a configured check is not evidence of execution or complete policy coverage.
+Distinguish local verification, candidate CI results and repository-required
+merge controls; do not claim a CI check is a merge gate unless verified.

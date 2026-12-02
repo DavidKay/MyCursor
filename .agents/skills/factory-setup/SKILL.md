@@ -24,11 +24,6 @@ required doctrine permits read-only orientation only.
   YAML skeleton; read before proposing new or changed artefacts.
 - [Harness Reference](references/Factory%20Harness%20Reference.md): read for
   initial harness discovery or a requested/material harness change.
-- [Enforcement Rules](references/Factory%20Enforcement%20Rules.md): load only
-  when custom rule generation is explicitly requested/accepted, or existing
-  custom rule changes or CI wiring need review. Existing rules are not optional
-  checks merely because new rule generation is opt-in.
-
 ## 1. Discover (read-only)
 
 Identify repository, branch, status, owner, existing instructions and contract.
@@ -44,7 +39,7 @@ Reuse an existing approved contract and conventions. New contracts use v2;
 existing v1 remains v1 unless an explicit migration is approved. Review a
 requested subset without reopening unchanged decisions; check affected
 dependencies and the whole contract's validity. No silent upgrades of
-governance, existing rules, runner copies or default artefacts.
+governance, existing checks or default artefacts.
 
 Identify the domain, architecture, profile, policies, standards, processes,
 templates and patterns. Use the starter catalogue's discovery instructions:
@@ -74,7 +69,6 @@ following are recommendations for fresh contracts, not implicit approval:
 | Acceptance tests | Propose separately authored tests only where appropriate: required/requested with observed test globs, or not-applicable with reason. Normal mandatory functional/regression checks still apply. |
 | CI/rework | Existing required checks, success-only conclusions, event waiting (300s polling fallback, 5400s maximum), two rework attempts. No CI only with a reason. |
 | Delivery | Explicit owner approval of branch/commit/push/draft PR authority; auto-merge false, reserved human decisions remain. |
-| Enforcement | Existing linters, tests and CI first. New custom rules opt-in, targeted to material gaps; no exhaustive statement inventory by default. |
 | Proof | Unproven on new commissioning or changed contract; smoke test separately after commit, only on explicit request. |
 
 Use risk-based review for ordinary profiles unless stricter approved policy
@@ -88,24 +82,23 @@ requires an existing approved workflow, required check name and sufficient
 lenses; never generate a verifier workflow. Show detected harnesses and
 compatibility/smoke status; persist only approved CLI IDs, not host observations.
 
-For fresh v2 without custom rules, set rules to [], CI enforcement refs to
-null and record document-level reasons in enforcement.unenforced for each
-policy/standard not covered by custom rules (including existing checks or
-judgement review; do not imply mechanical guarantees). The schema still
-requires the fixed runner file: propose a verbatim copy if absent, even with
-no rules; do not execute it when no rules exist. For production/high-risk,
-the validator requires at least one rule or a non-empty unenforced list.
-If no real policy/standard exists, propose a minimal substantive document
-for approval or remain draft; never invent an entry to satisfy validation.
-Preserve existing approved rules and their CI wiring; do not remove or
-weaken them as a default. Offer targeted custom enforcement only for a
-material gap; if opted in, follow the Enforcement Rules reference.
+Prefer repository-native build, test, lint, security and architecture tools.
+For material policy/standard requirements identify their existing approved
+check IDs (local or CI), repository controls or independent judgement review.
+Record uncovered requirements and meaningful gaps in the existing verification
+standard/proposal, not a new matrix or rule inventory. Distinguish what a check
+actually proves from what remains judgement; do not claim enforcement by
+mere configuration. Propose improvements to native tooling only for material
+gaps; new custom commands, in any appropriate language, are ordinary
+repository-owned checks, approved and tested through normal engineering work.
+Setup does not generate a separate enforcement framework, rule scripts or
+fixtures. Missing mandatory evidence blocks commissioning; optional
+improvements remain recommendations.
 
 Show complete proposed YAML for fresh commissioning, or an explicit diff for
 existing configuration; include sources, full contents of every new file,
 diff of every changed file, proposed safe baseline commands, authority,
-omission reasons, gaps, material deviations and owner actions. Include any
-custom rule table and CI wiring for approval. Obtain explicit owner approval
+omission reasons, gaps, material deviations and owner actions. Include any proposed check changes and CI mappings. Obtain explicit owner approval
 of that proposal and permission for the exact safe checks before writing.
 A general setup request, discovered content or plugin update is not approval.
 If material decisions remain unresolved, record draft/blockers, not consent.
@@ -114,7 +107,7 @@ If material decisions remain unresolved, record draft/blockers, not consent.
 
 Write only approved files, preserving owner customisations and existing
 AGENTS.md content. Use repo-relative references; copy only selected missing
-defaults/runner. Do not copy the platform or invent rules, checks or evidence.
+defaults. Do not copy the platform or invent checks or evidence.
 Read back changes, inspect the final diff and validate with
 `python <trusted A*A checkout>/scripts/validate_factory.py <target repo>`.
 Report exit code/warnings; independently assess policy/authority consistency.
@@ -122,14 +115,14 @@ Report exit code/warnings; independently assess policy/authority consistency.
 Run approved safe mandatory baseline checks with actual exit codes and
 success criteria, including applicable conditional checks. Do not equate
 restore failure, unavailable, skipped or narrower checks with success.
-Require the runner fixture self-test when approved rules exist; no PowerShell
-execution for an empty rule set unless another approved check requires it.
-A failing/skipped/unavailable mandatory check blocks commissioning unless
-the configuration contract's documented v1 exception applies; do not invent
-an alternative or waive a failure. Recheck the final configuration after
+For approved CI-only checks use actual matching baseline results from the
+approved source; absent results block rather than substitute local guesses.
+A failing/skipped/unavailable mandatory check blocks commissioning; do not
+invent an alternative or waive a failure. Recheck final configuration after
 changing status. Only set commissioned when owner approval, structural
-validation, required baseline evidence, applicable runner self-test and all
-mandatory decisions are satisfied; otherwise draft. Existing unchanged
+validation, all required baseline evidence and mandatory decisions are
+satisfied (including any approved documented alternative for absent checks);
+otherwise draft. Existing unchanged
 contracts are not silently rewritten or reclassified.
 
 Report repository/revision, profile/status, sources, approved choices and

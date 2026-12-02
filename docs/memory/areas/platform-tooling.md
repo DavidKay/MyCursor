@@ -74,25 +74,25 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   outputs or replace evidence. Existing commissioned contracts remain intact.
 
 - Factory correctness: resolve conditional mandatory checks as well as YAML
-  flags; verify exact candidate and original enforcement artefacts, including
-  preflight for existing runner copies. Publish a draft before CI verifier
-  waiting. A trusted deterministic response validator checks complete criterion
-  coverage and findings; malformed or partial evidence never passes. Legacy v1
-  contracts have no runner. No migration or weaker review gate.
+  flags; verify exact candidate and original check definitions and criteria.
+  Publish a draft before CI verifier waiting. A trusted deterministic response
+  validator checks complete criterion coverage and findings; malformed or
+  partial evidence never passes.
 
 - Factory commissioning uses a single discovery-led proposal, explicit approval
   and baseline validation. Reuse existing approved choices; defaults are
-  proposals, not authority. Custom enforcement generation is opt-in; existing
-  rules and required checks remain in force. The v2 runner file is required
-  even when no rules exist, but is not executed for an empty rule set.
+  proposals, not authority. Prefer repository-native validation tools and
+  record material coverage/gaps in existing verification standards.
 
 - Factory runtime has six phases and one candidate-bound run record. Load
-  specialised tracker, enforcement, review, CI, v1 and smoke guidance only
-  when applicable; load evidence at draft/conclusion. Reuse immutable base
-  context and same-candidate evidence, never results from another SHA. Keep
-  all nine readiness conditions, approved review floors/counts, mandatory
-  checks and bounded rework. PowerShell enforcement design is unchanged;
-  review its cost/benefit separately after simplification.
+  specialised tracker, review, CI, v1 and smoke guidance only when applicable;
+  load evidence at draft/conclusion. Reuse immutable base context and
+  same-candidate evidence, never results from another SHA. Keep eight
+  readiness conditions, approved review floors/counts, mandatory checks and
+  bounded rework. The bespoke enforcement framework is retired in-place:
+  no runner, generated rules/fixtures or enforcement schema/evidence.
+  Native/custom approved commands and CI checks are the sole mechanical
+  validation path; changes to checks must still prove the original criteria.
 
 ## AEDA conventions
 
@@ -176,6 +176,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-tool-agnostic-validation.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-runtime-simplification.md`
 
