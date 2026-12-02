@@ -1,7 +1,10 @@
 # Factory Evidence Record
 
-Place this block in the PR description. JSON is authoritative if it disagrees
-with the human-readable table. Fill the applicable repository PR template
+Load at draft preparation or conclusion. Populate from the existing run record,
+not a second review. Place this block in the PR description; JSON is authoritative
+if it disagrees with the human-readable table. Pending drafts are BLOCKED until
+all READY conditions are satisfied. If no PR is authorised/possible, report
+available evidence in conversation without claiming readiness. Fill the applicable repository PR template
 from `templates` if present, and render a check table from the JSON. If no
 PR template applies, use a concise PR summary. Do not render unrelated
 templates or duplicate check/evidence content; mandatory evidence is retained.
@@ -14,7 +17,9 @@ templates or duplicate check/evidence content; mandatory evidence is retained.
 <!-- factory-evidence:end -->
 ````
 
-All keys MUST be present; use `null` where not applicable, never omit.
+All keys MUST be present; use `null` where not applicable or unavailable, never
+invent evidence. Update the same evidence block as results change. `no rules`
+is an explicit limitation/note when applicable.
 
 | Key | Type | Content |
 |---|---|---|
