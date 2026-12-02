@@ -46,7 +46,8 @@ commissioned; factory-run must reject drafts even if structurally valid.
 Commissioned status is not a claim that delivery works. An empty local checks list
 is acceptable in a draft, with approved mandatory CI-only checks and evidence,
 or if the owner explicitly documents why no applicable executable checks exist
-and what alternative evidence is mandatory. Production/high-risk missing verification must be escalated.
+and what alternative evidence is mandatory. The structural validator cannot
+establish functional coverage of a named CI check; commissioning must do so. Production/high-risk missing verification must be escalated.
 
 domain.specification is a repo-relative path to a substantive product spec
 (which may already exist); architecture can be null if not relevant.

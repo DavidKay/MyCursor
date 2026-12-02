@@ -88,7 +88,9 @@ check IDs (local or CI), repository controls or independent judgement review.
 Record uncovered requirements and meaningful gaps in the existing verification
 standard/proposal, not a new matrix or rule inventory. Distinguish what a check
 actually proves from what remains judgement; do not claim enforcement by
-mere configuration. Propose improvements to native tooling only for material
+mere configuration. A CI verifier or structural check alone is not evidence
+of functional coverage. If no applicable executable checks exist, require
+an owner-documented alternative and its mandatory evidence. Propose improvements to native tooling only for material
 gaps; new custom commands, in any appropriate language, are ordinary
 repository-owned checks, approved and tested through normal engineering work.
 Setup does not generate a separate enforcement framework, rule scripts or

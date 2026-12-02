@@ -50,3 +50,5 @@ Inline intake → show `INTAKE UNVERIFIED`. Report what the actual check proves;
 a configured check is not evidence of execution or complete policy coverage.
 Distinguish local verification, candidate CI results and repository-required
 merge controls; do not claim a CI check is a merge gate unless verified.
+If an approved alternative replaces executable checks, record its criteria,
+actual candidate evidence and outcome; never infer a pass from an empty list.

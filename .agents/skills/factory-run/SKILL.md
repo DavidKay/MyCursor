@@ -71,6 +71,8 @@ from BASE so candidate changes cannot weaken them. Missing command, mapping
 or unresolved applicability blocks implementation. No future CI substitution
 for a local check. Assess affected components and dependencies. Prefer existing
 approved native tooling; do not invent validation commands or new rule systems.
+An empty mandatory check set is not an automatic pass: require an approved,
+documented alternative with verifiable candidate evidence, or block.
 
 Separately authored acceptance tests: `not-applicable` skip; `requested` record
 request and post once if evidence_comment permitted (see tracker reference).
@@ -87,16 +89,19 @@ Implement only the approved requirement using applicable guidance. Honour
 branch/commit authority; all commits authored by this run end with a blank
 line and `Factory-Run: <run-id>`. Check trailers in
 `git log --format=%B <BASE>..HEAD` before publishing. Preserve original
-governance (contract, policies, standards, required check definitions and CI workflows);
-changes to it are high-risk and reviewed against original gates, never
-allowed to certify themselves. Follow repository branch/commit style.
+governance (contract, policies, standards, governing check definitions and CI
+workflows); changes to it are high-risk and reviewed against original gates.
+Ordinary regression-test additions are not automatically governance changes;
+changes to the criteria, required coverage or test-selection rules are. Follow repository branch/commit style.
 Perform only configured implementation-start integration writes.
 
 ## 3. Verify
 
 For the actual committed diff, resolve newly applicable mandatory checks
-(including dependencies); never drop a required check to pass. Run each local
-check once per candidate in a clean isolated checkout at CANDIDATE, verifying
+(including dependencies); never drop a required check to pass. Inspect any
+changed check definitions before execution for altered scope, unsafe side
+effects or weakened criteria; never execute an unapproved replacement.
+Run each local check once per candidate in a clean isolated checkout at CANDIDATE, verifying
 HEAD and tracked cleanliness before/after. Capture real exit code immediately:
 PASS only exit 0 and approved criteria met; FAIL nonzero or criteria unmet;
 BLOCKED unavailable/incomplete; NOT APPLICABLE only out-of-scope optional
@@ -106,8 +111,8 @@ check evidence is BLOCKED(check-failed).
 
 If a candidate changes a mandatory check or its configuration/test selection,
 verify the original approved criteria against the candidate using the trusted
-BASE check where feasible, in an isolated candidate checkout. Preserve
-original-baseline evidence and inspect any new check separately. If equivalence
+BASE check where feasible, without overwriting the committed candidate.
+Preserve original-baseline evidence and inspect any new check separately. If equivalence
 or original coverage cannot be established, BLOCKED(check-failed); only a
 separately reviewed governance draft is allowed. A matching CI check name or
 exit 0 from a weakened test/analyser cannot certify the original criteria.
@@ -169,7 +174,8 @@ READY iff ALL eight conditions:
 1. Approved commissioned BASE validated.
 2. Intake ready (or permitted complete inline fallback, flagged unverified).
 3. All applicable mandatory checks (including conditional) PASS from their
-   approved source on CANDIDATE.
+   approved source on CANDIDATE; any approved alternative evidence required
+   instead of executable checks is present and satisfies its criteria.
 4. Every mandatory CI check PASSED on CANDIDATE; all changed mandatory
    check definitions have original-baseline coverage/evidence.
 5. Required independent review PASS for CANDIDATE with approved floor and
