@@ -18,7 +18,7 @@ non-interactive and permission-restricting options; never guess flags.
 | Contract identifier | Executable / help probes | Candidate verifier argv (prompt supplied as one argument unless noted) |
 |---|---|---|
 | `codex` | `codex --version`, `codex --help`, `codex exec --help` | `codex --ask-for-approval never exec --sandbox read-only -` (packet on stdin; close stdin after writing) |
-| `claude` | `claude --version`, `claude --help` | `claude --print --permission-mode plan --tools Read,Glob,Grep <packet>` |
+| `claude` | `claude --version`, `claude --help` | `claude --print --permission-mode plan --tools Read,Glob,Grep` (packet on stdin; close stdin after writing) |
 | `cursor-agent` | `cursor-agent --version`, `cursor-agent --help` | `cursor-agent -p --mode ask <packet>` |
 
 Vendor documentation: [Codex CLI](https://developers.openai.com/codex/cli/reference),
@@ -78,9 +78,11 @@ in argv or record them in evidence.
 Version/help compatibility is not proof of usability: the actual review must
 complete with valid output. A launch, authentication, timeout, permission or
 checkout-integrity failure means that CLI is unavailable for the run; discard
-partial council evidence, record the reason, and try the next approved CLI,
-then the next approved harness level meeting the floor. If switching CLI,
-restart the entire council with the new harness. Never treat a valid FAIL or
-invalid verdict as an availability failure to shop for a passing review; apply
-the existing verdict/retry/rework rules. A mandatory review with no eligible
+incomplete council as a readiness result, retain its evidence and record the
+reason. If any completed member produced a valid FAIL, apply the existing
+rework rules before considering a replacement; never discard a valid finding.
+Otherwise try the next approved CLI, then the next approved harness level
+meeting the floor. If switching CLI, restart the entire council with the new
+harness. Never treat a valid FAIL or invalid verdict as an availability failure
+to shop for a passing review; apply the existing verdict/retry/rework rules. A mandatory review with no eligible
 working harness is BLOCKED(verifier-unavailable).
