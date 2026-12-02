@@ -15,9 +15,10 @@ with proportionate engineering rather than government compliance.
 
 Open a target repository in an agent host that has access to the A*A skills.
 Explicitly invoke factory-setup (Cursor command /factory-setup where commands
-are exposed, or explicitly select the skill in the host). Discover first,
-interview only for material decisions, propose configuration, get the owner's
-approval, generate the minimum artefacts and validate. Assess processes,
+are exposed, or explicitly select the skill in the host). Discover, present
+one evidence-led proposal with recommended defaults and only material
+questions, then obtain approval and commission. No mandatory interview rounds.
+Generate the minimum artefacts and validate. Assess processes,
 templates and patterns explicitly; empty optional sections require a deliberate
 owner-approved decision. On new commissioning, recommend the four default
 processes (feature development, defect resolution, refactoring and dependency
@@ -104,7 +105,10 @@ subagent-only verifier preference.
 
 ### Enforcement rules
 
-Mechanically decidable policy statements become PowerShell 7 rule scripts under
+Prefer existing tests, linters and CI. New custom mechanical rules are
+opt-in for material gaps, not an exhaustive commissioning exercise. Existing
+approved rules remain in force. When opted in, mechanically decidable policy
+statements become PowerShell 7 rule scripts under
 `.factory/enforce/rules/blocking/` or `.../advisory/`, each with pass and fail
 fixtures. One fixed runner, `.agents/skills/factory-setup/assets/Invoke-FactoryEnforcement.ps1`,
 is copied verbatim into the target repository. It runs every rule over the files
@@ -113,7 +117,12 @@ blocking failure, 1 a blocking rule failed, 2 error; an error is never a pass).
 `-SelfTest` runs the fixtures to catch a rule that always passes. Strength is
 reported, not claimed: `advisory`, `local` (blocking, not wired to CI) or `ci`
 (blocking and wired to a required CI check). Statements that need judgement are
-listed as `unenforced`. Git hooks are not used.
+listed as `unenforced`, as are documents not covered by custom rules when
+generation is declined. This does not waive policies or checks. The v2
+schema still requires the verbatim runner file with an empty rule set, but
+setup and delivery need not execute it in that case. See the
+[conditional rule-generation reference](../../.agents/skills/factory-setup/references/Factory%20Enforcement%20Rules.md).
+Git hooks are not used.
 
 ### Running a v2 requirement
 

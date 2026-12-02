@@ -47,16 +47,22 @@ default. Read each proposed source and relevant existing document in full.
 | Defect report | [templates/defect-report.md](../assets/defaults/templates/defect-report.md) |
 | Architecture Decision Record | [templates/architecture-decision-record.md](../assets/defaults/templates/architecture-decision-record.md) |
 
-For missing purposes, propose the bundled starter at the matching path under
-`.factory/` (drop `assets/defaults/`). Include its content in the commissioning
-proposal; adapt only to observed repository conventions or approved decisions.
-Register generated or reused repository-relative paths in `processes` or
-`templates` respectively, once per path. Never overwrite an existing file or
-copy an equivalent just to fill the list. Keep the leading "Applies when:"
-line in generated documents for lightweight selection; it is optional for
-existing documents. After approval, copy only the agreed missing defaults.
-Teams may refine these ordinary product-owned Markdown files through reviewed
-changes; no extra skill or platform update is required.
+Discover registered documents, engineering/contribution guides, ADR
+directories and native PR/issue templates (case-insensitive names where
+appropriate): root and `docs/`, `.github/PULL_REQUEST_TEMPLATE.md`,
+`.github/PULL_REQUEST_TEMPLATE/`, `.github/ISSUE_TEMPLATE/` (including forms),
+`.azuredevops/`, `.gitlab/merge_request_templates/` and
+`.gitlab/issue_templates/`. Consider owner-provided tracker conventions;
+an ADR example is not necessarily a template. Inspect purpose and content,
+not just filenames. Propose reuse, generate or omit (reason) per purpose.
+Resolve conflicting equivalents with the owner; if external-only, propose
+a local equivalent or omission. Register each repository-relative path once.
+
+Copy approved missing starters to the corresponding `.factory/` path,
+adapting only to observed conventions or approved decisions. Never overwrite
+existing files. Keep "Applies when:" in generated documents; optional for
+existing ones. Teams own these ordinary Markdown files and refine them by
+normal reviewed changes.
 
 ## Reusable pattern (if needed)
 
@@ -93,7 +99,7 @@ enforcement:
   ci_ref: null               # workflow path; null iff ci_check_name is null
   ci_check_name: null        # a required ci_checks entry when ci_ref is set
   rules: []                  # id, policy, policy_refs, script, mode
-  unenforced: []             # policy, reason
+  unenforced: []             # policy, reason; record approved document-level omissions if no custom rules
 intake:
   tracker: none              # linear | ado | github | none
   reason: <why none>         # non-blank iff tracker is none; else null
@@ -105,11 +111,11 @@ intake:
   status_names: null         # {in_progress, in_review} iff status_transition listed
   notify: {kind: none, target: null}   # none | slack (target non-blank iff slack)
 harnesses:
-  verifier_preference: [subagent]      # ci-job | cloud-agent | cli-process | subagent
+  verifier_preference: <approved ordered levels> # ci-job | cloud-agent | cli-process | subagent
   cli: []                    # ordered unique owner-approved CLI IDs; non-empty iff cli-process preferred
   ci_job: null               # {workflow, check_name, lenses} iff ci-job preferred
-  independence_floor: {lightweight: none, standard: subagent, high-risk: subagent}
-  verifier_count: {lightweight: 0, standard: 1, high-risk: 1}
+  independence_floor: <approved per-class floors> # see setup recommendations
+  verifier_count: <approved per-class counts>
 acceptance_tests: {separate_author: not-applicable, paths: [], reason: <why>}  # reason null otherwise
 execution:
   max_rework_attempts: 2
@@ -117,81 +123,3 @@ execution:
 delivery: {allow_branch: false, allow_commit: false, allow_push: false, allow_draft_pr: false, auto_merge: false}
 proven: {state: unproven, last_run_date: null, run_ref: null, base_sha: null, max_age_days: 90}
 ```
-
-## Enforcement rule script skeleton
-
-Every generated rule satisfies: `#requires -Version 7.0` (PowerShell 7+ only);
-parameters exactly `-RepositoryRoot` and `-ChangedFilesPath` (both mandatory; the
-file is UTF-8, LF, one repository-relative forward-slash path per line, deleted
-paths may appear and are skipped); checks only the listed files; read-only, no
-network, no other programs, no secrets; deterministic; under 120 seconds; exactly
-one compact JSON object on stdout `{"rule_id","status":"pass|fail|error","violations":[{"path","line","message"}],"message"}`
-(`violations` is `[]` on pass, `line` 0 when not applicable, `message` only on
-error); exit `0` pass, `1` fail, `2` error, agreeing with status (an error is
-never a pass); `rule_id` equals the file name stem and the contract `id`; every
-violation message names the policy statement; `Set-StrictMode -Version Latest` and
-`$ErrorActionPreference = 'Stop'`.
-A rule that reads files containing text it prohibits (for example a fixture)
-MUST skip paths under `.factory/enforce/fixtures/`. A rule with a grandfather
-list MUST return status `error` (exit 2) when the list file is missing.
-
-```powershell
-#requires -Version 7.0
-[CmdletBinding()]
-param(
-    [Parameter(Mandatory)][string]$RepositoryRoot,
-    [Parameter(Mandatory)][string]$ChangedFilesPath
-)
-Set-StrictMode -Version Latest
-$ErrorActionPreference = 'Stop'
-$ruleId = '<rule-id>'
-try {
-    $changed = @(Get-Content -LiteralPath $ChangedFilesPath | Where-Object { $_ -match '<file pattern>' })
-    $violations = @()
-    foreach ($relative in $changed) {
-        $full = Join-Path $RepositoryRoot $relative
-        if ($relative -replace '\\','/' -like '.factory/enforce/fixtures/*') { continue }
-        if (-not (Test-Path -LiteralPath $full)) { continue }   # deleted file: skip
-        $lineNumber = 0
-        foreach ($line in Get-Content -LiteralPath $full) {
-            $lineNumber++
-            if ($line -match '<violation pattern>') {
-                $violations += [ordered]@{ path = $relative; line = $lineNumber; message = '<what is prohibited> (<policy statement ID>).' }
-            }
-        }
-    }
-    $status = if ($violations.Count -eq 0) { 'pass' } else { 'fail' }
-    [ordered]@{ rule_id = $ruleId; status = $status; violations = $violations } | ConvertTo-Json -Depth 5 -Compress
-    exit $(if ($violations.Count -eq 0) { 0 } else { 1 })
-}
-catch {
-    [ordered]@{ rule_id = $ruleId; status = 'error'; violations = @(); message = $_.Exception.Message } | ConvertTo-Json -Depth 5 -Compress
-    exit 2
-}
-```
-
-## Enforcement fixtures layout
-
-```text
-.factory/enforce/
-  Invoke-FactoryEnforcement.ps1        # copied verbatim from assets/
-  rules/blocking/<rule-id>.ps1         # a failure blocks READY
-  rules/advisory/<rule-id>.ps1         # reported, never blocks
-  fixtures/<rule-id>/pass/             # at least one file the rule MUST accept
-  fixtures/<rule-id>/fail/             # at least one file the rule MUST reject
-  grandfather/<rule-id>.txt            # optional; existing violators this rule must not fail on
-```
-
-## Evidence block (PR description)
-
-Use the marker lines and required keys defined in the factory-run skill's
-`Factory Evidence Record.md`; do not copy the schema here.
-
-## Setup report
-
-Repository / revision; discovery sources; profile and reasons; approved
-contract and authority; included/omitted dimensions and reasons; changed paths; checks actually executed and results;
-unverified checks; unresolved decisions; status; AJA memory; specialists or None.
-For v2 also: tracker and scope; ID template worked example; risk table; rules with
-strength; unenforced list; harness detection table for this machine; acceptance-test
-mode; CI checks and wait settings; owner actions; smoke-test status.
