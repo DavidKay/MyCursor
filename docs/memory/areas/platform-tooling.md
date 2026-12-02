@@ -49,7 +49,7 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   contract must already be committed on the delivery base. Select applicable
   functional checks before coding; structural checks cannot substitute. Use
   direct host checks and a concise PR record rather than a bespoke evidence runner.
-  Factory-run has one self-contained, explicit-invocation skill and thin command.
+  Factory-run has one explicit-invocation skill with conditional references and a thin command.
   Actual exit codes and approved success criteria govern check outcomes; a
   failed or incomplete mandatory check blocks readiness. Authorised blocked
   drafts are labelled [BLOCKED]; no future-CI substitution.
@@ -85,6 +85,14 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   proposals, not authority. Custom enforcement generation is opt-in; existing
   rules and required checks remain in force. The v2 runner file is required
   even when no rules exist, but is not executed for an empty rule set.
+
+- Factory runtime has six phases and one candidate-bound run record. Load
+  specialised tracker, enforcement, review, CI, v1 and smoke guidance only
+  when applicable; load evidence at draft/conclusion. Reuse immutable base
+  context and same-candidate evidence, never results from another SHA. Keep
+  all nine readiness conditions, approved review floors/counts, mandatory
+  checks and bounded rework. PowerShell enforcement design is unchanged;
+  review its cost/benefit separately after simplification.
 
 ## AEDA conventions
 
@@ -168,6 +176,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-runtime-simplification.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-commissioning-simplification.md`
 

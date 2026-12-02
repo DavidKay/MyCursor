@@ -1,6 +1,6 @@
 # Factory Harness Reference
 
-Shared by factory-setup and factory-run (step 7). This is a registry of
+Shared by factory-setup and factory-run (Review phase). This is a registry of
 supported CLI identifiers and candidate invocation recipes, not an inventory
 of any machine. Never mark a harness globally unavailable because a particular
 host lacks it. Do not copy this reference into a product's .factory/ directory.
@@ -35,7 +35,7 @@ writes, or session resume. Read-only/plan/ask modes are not security sandboxes.
 1. Scan every registry identifier once in the current host; resolve PATH, probe
    version and help and record exit codes or a concise reason for failure.
    Also inspect whether native subagents, separate cloud agents and a configured
-   CI job are accessible (per factory-run step 7). Do not install software,
+   CI job are accessible (per factory-run Review phase). Do not install software,
    sign in, read secret values, or send repository content during discovery.
 2. Distinguish not detected, probe failed, invocation compatible (authentication
    and execution unproven), and smoke verified. Show observed results for this

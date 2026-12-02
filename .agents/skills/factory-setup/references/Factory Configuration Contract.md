@@ -213,13 +213,9 @@ while review is required.
 
 ### v1 contracts under factory-run
 
-A v1 contract stays valid and the validator treats it exactly as before.
-`factory-run` applies these defaults and lists them in the evidence record as
-`v1_defaults_applied`: `ci_checks` `[]` (CI not evaluated); `risk` default class
-`standard`, no path rules, no overrides; no enforcement; `intake.tracker` `none`
-(requirement text supplied inline); `harnesses` preference `[subagent]`, floor
-`subagent` for standard and high-risk and `none` for lightweight, counts 0, 1, 1;
-acceptance tests `not-applicable`; no CI wait; `proven` `unproven`.
+The validator preserves v1 compatibility. Runtime defaults are canonical in
+[Factory V1 Compatibility](../../factory-run/references/Factory%20V1%20Compatibility.md);
+load only for v1 delivery. No automatic migration.
 
 Fill-in YAML (comments, no example product values) is in
 [Factory Setup Templates](Factory%20Setup%20Templates.md). Do not copy illustrative

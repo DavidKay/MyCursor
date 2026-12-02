@@ -127,12 +127,12 @@ Git hooks are not used.
 ### Running a v2 requirement
 
 `factory-run` resolves the ticket from the contract's tracker, checks it is ready,
-implements with a `Factory-Run:` trailer on every commit, runs the checks and the
-runner, computes the risk class (paths, ticket labels and verifier opinion only
-ever raise it; only a named human lowers it), starts a verifier through the first
-available harness that meets the class floor, waits for the required CI checks on
-the candidate SHA, and writes an evidence record into the PR. READY is a formula
-over those gates and never authorises a merge. A smoke test (a throwaway
+uses six phases (Prepare, Implement, Verify, Review, Deliver, Conclude).
+Run approved checks, invoke the runner only for configured rules, classify risk
+and review at the approved floor. Publish one draft, wait only for mandatory CI
+and record evidence for its exact candidate SHA. Keep the nine READY conditions.
+Load specialised references only on their triggers; no extra skills or
+orchestration layer. READY never authorises a merge. A smoke test (a throwaway
 `factory-run`, owner-approved) proves a commissioned factory works end to end and
 is recorded in the `proven` section by a separate reviewed change. Harness
 availability is machine specific: setup discovers known CLIs using the shared
@@ -183,7 +183,7 @@ If Codex lists the skill under the A*A namespace, select
 Supply enough context to identify the intended change and its outcome. The
 skill validates the approved commissioned base, reads the domain specification
 and applicable architecture, policies and standards, and uses the host's
-existing capabilities. Its complete execution doctrine is in the single skill.
+existing capabilities. Its lifecycle and gates are in one skill; conditional references carry specialised procedures.
 Only passing mandatory gates permit a READY claim; otherwise report BLOCKED
 or, where authorised, create a draft labelled [BLOCKED]. Risk-based independent review is mandatory for standard and high-risk changes;
 required review and checks must cover the final change. When the candidate changes

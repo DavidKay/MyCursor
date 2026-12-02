@@ -13,7 +13,7 @@ response and computes PASS/FAIL (FAIL iff a `blocker`, a `major` with `high`
 confidence, or any acceptance criterion not fully covered). Every expected
 criterion must appear exactly once. Missing, malformed or invented entries
 are invalid, never passes. Council FAIL iff any verifier FAILs. Invalid output
-is retried once as specified in factory-run. Structural validation does not
+is retried once as specified in Factory Independent Review. Structural validation does not
 prove the factual accuracy of the review; the independent reviewer must cite
 real evidence.
 
