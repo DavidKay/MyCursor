@@ -99,7 +99,9 @@ Perform only configured implementation-start integration writes.
 
 ## 3. Verify
 
-For the actual committed diff, resolve newly applicable mandatory checks
+Require BASE to be an ancestor of CANDIDATE (`git merge-base --is-ancestor
+<BASE> <CANDIDATE>` exit 0); otherwise block. For the actual committed diff,
+resolve newly applicable mandatory checks
 (including dependencies); never drop a required check to pass. Inspect any
 changed check definitions before execution for altered scope, unsafe side
 effects or weakened criteria; never execute an unapproved replacement.

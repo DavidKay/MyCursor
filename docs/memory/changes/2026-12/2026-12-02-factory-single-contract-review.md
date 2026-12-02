@@ -11,7 +11,7 @@ Platform validation and unit tests remain independent of product commissioning.
 
 | Finding | Change / remaining risk |
 | --- | --- |
-| SF-R01 | Per-path maximum, default for unmatched paths, deletions/renames included, errors block. Host still executes and interprets Git; mixed-path test scenarios required. |
+| SF-R01 | Per-path maximum, default for unmatched paths, deletions/renames included, errors block. Six isolated Git scenarios passed (docs-only, unmatched source, mixed docs/source, mixed sensitive source, rename into sensitive path, sensitive deletion). Host adherence remains unproven. |
 | SF-R02 | Always review high-risk changes, all classes for high-risk profile; nonzero floor/count and CI-only lens coverage checked structurally. No high-risk downgrade. Runtime availability still unproven. |
 | SF-R03 | Include relevant approved domain/architecture/patterns and bounded read-only candidate exploration; missing context is incomplete coverage. Reviewer can still misjudge evidence. |
 | SF-R04/R05 | CI requires approved app ID, workflow identity for Actions, exact executed candidate and success only. No provider expansion. Identity and actual checkout/coverage still need live proof; inaccessible evidence blocks. |
@@ -66,8 +66,10 @@ when it blocks for the intended reason.
 
 This PR covers the platform correctness changes and trial protocol, not live
 commissioning or matched delivery runs. No actual target product or approved
-contract was supplied. Direct Git access from this environment fails DNS;
-full repository tests and independent review must be run in a capable host.
+contract was supplied. Direct Git access from this environment fails DNS. The six local Git
+fixtures validate the classification procedure in isolation; they are not
+Factory invocations. Full repository tests and independent review must be
+run in a capable host.
 No credit or performance claims. The actual product owner must approve the
 product contract; the human merge decision remains reserved.
 

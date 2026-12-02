@@ -338,6 +338,26 @@ class FactoryValidatorTests(unittest.TestCase):
         self.config["harnesses"]["independence_floor"]["high-risk"] = "none"
         self.assert_invalid(self.validate(), "independence_floor.high-risk")
 
+    def test_ci_only_verifier_requires_matching_workflow_and_all_lenses(self):
+        self.config["harnesses"].update(
+            verifier_preference=["ci-job"], cli=[],
+            ci_job={"workflow": ".github/workflows/build.yml", "check_name": "build",
+                    "lenses": ["general", "security", "policy-architecture"]},
+        )
+        self.assertEqual(self.validate().returncode, 0)
+        self.config["harnesses"]["ci_job"]["lenses"] = ["general"]
+        self.assert_invalid(self.validate(), "harnesses.ci_job.lenses", "insufficient lenses for high-risk")
+        self.config["harnesses"]["ci_job"]["lenses"] = ["general", "security", "policy-architecture"]
+        self.config["verification"]["ci_checks"][0]["workflow"] = None
+        self.assert_invalid(self.validate(), "must match the approved CI check workflow")
+
+    def test_high_risk_profile_requires_all_classes_review(self):
+        self.config["profile"] = "high-risk"
+        self.assert_invalid(self.validate(), "independence_floor.lightweight", "verifier_count.lightweight")
+        self.config["harnesses"]["independence_floor"]["lightweight"] = "subagent"
+        self.config["harnesses"]["verifier_count"]["lightweight"] = 1
+        self.assertEqual(self.validate().returncode, 0)
+
     def test_error_rules(self):
         def set_(path, value):
             def apply(config):
