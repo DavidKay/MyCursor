@@ -67,7 +67,7 @@ python scripts/validate_factory.py "C:/path to/another-product"
 ```
 
 The validator checks required fields, YAML types and unique keys, check IDs,
-argument arrays, paths and v1 authority rules. Paths inside the configuration
+argument arrays, paths and delivery authority rules. Paths inside the configuration
 must be repository-relative. Both slash styles are accepted as separators.
 The validator resolves symlinks and junctions before checking containment.
 The v1 parser reports YAML merge keys and unknown fields as unsupported.
@@ -82,11 +82,11 @@ the validator before using this field.
 
 Drafts can pass the structural check but factory-run requires an approved
 commissioned baseline. Owner approval, contract conflicts in
-referenced documents, and run readiness require separate evidence. An empty
-commissioned check list requires an owner-documented exception and mandatory
-alternative evidence. The tool reports this as a warning because v1 carries
-no machine-readable record of that exception. Production and high-risk
-configurations without a required executable check surface a verification gap.
+referenced documents, and run readiness require separate evidence. An empty local check list is structurally valid when approved mandatory CI
+checks supply the required evidence. Without mandatory executable checks,
+commissioning requires an owner-documented exception and mandatory
+alternative evidence. The validator warns about absent required checks;
+it cannot establish functional coverage or verify owner approval.
 The validator reads the configuration and checks path metadata. Configured
 commands remain unexecuted.
 

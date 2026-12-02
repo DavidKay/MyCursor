@@ -13,6 +13,41 @@ those definitions, implements the change and runs proportionate checks.
 There is no separate orchestration service. You remain in control of merging,
 releasing and deploying.
 
+## Why Software Factory?
+
+A coding agent can implement a ticket, but without an agreed understanding of
+the product it must repeatedly infer your architecture, conventions, permissions
+and what "done" means. Different agents may make different choices, run different
+checks or treat incomplete evidence as success.
+
+Software Factory separates those durable engineering decisions from individual
+requirements. Commission the repository with its owner, then apply the approved
+contract to each delivery run. The aim is consistent, proportionate delivery
+with less repeated discovery and fewer arbitrary decisions, not an additional
+engineering department or a promise that an AI cannot make mistakes.
+
+```mermaid
+flowchart LR
+    A["Shared A*A skills"] --> S["factory-setup"]
+    P["Product code, docs and existing tools"] --> S
+    O["Engineering owner decisions"] --> S
+    S --> C["Approved product contract"]
+    C --> R1["factory-run: requirement A"]
+    C --> R2["factory-run: requirement B"]
+    R1 --> H["Evidence-bearing draft PRs"]
+    R2 --> H
+    H --> M["Human review and merge decision"]
+    M -. "Reviewed contract refinements" .-> C
+```
+
+- **Setup** establishes reusable product knowledge and delivery authority.
+- **Run** applies that knowledge to one bounded requirement and its candidate.
+- **Review** checks the evidence before a human accepts the change.
+
+Each run pins the approved repository base and trusted platform revision.
+A change to the contract cannot retrospectively relax the rules of its own
+delivery. Refine the contract through reviewed changes as the product evolves.
+
 ## Quick start
 
 1. [Make A*A available to your coding harness](#1-install-aa).
@@ -115,10 +150,27 @@ to commission the current product repository.
 Discover the product and propose a proportionate configuration.
 ```
 
-The setup workflow will inspect your repository, ask about unresolved decisions,
-propose a contract for your approval, generate only necessary files and validate
-the configuration. You decide the engineering profile, delivery permissions,
-required checks and independent-review policy.
+### What happens during setup?
+
+```mermaid
+flowchart TD
+    D["Discover existing product docs, tools and harnesses"] --> P["Propose one proportionate configuration"]
+    P --> A{"Owner approves files, checks and authority?"}
+    A -- "No / unresolved" --> P
+    A -- "Yes" --> W["Write only approved files and references"]
+    W --> V["Validate structure and obtain required baseline evidence"]
+    V --> G{"All mandatory commissioning decisions and evidence satisfied?"}
+    G -- "No" --> B["Draft: report blockers"]
+    G -- "Yes" --> C["Commissioned: owner reviews and commits contract"]
+```
+
+Setup is read-only during discovery apart from permitted bounded harness
+probes; it asks only material unresolved questions. It prefers the repository's
+existing tests, linters, CI and engineering documents to generating replacements.
+It proposes missing starter processes and templates, but writes only approved
+artefacts. It does not implement a ticket or automatically install tools, commit
+or change repository protection. Required checks must have real baseline
+evidence; a valid YAML file is not sufficient.
 
 The resulting product configuration may look like this:
 
@@ -133,14 +185,70 @@ MyProduct/
       engineering.md
     standards/
       verification.md
+    processes/              # approved missing starters, if needed
+    templates/              # approved missing starters, if needed
   ...existing product source and documentation...
 ```
 
-Existing specifications, architecture documents, policies, standards, processes,
-templates and patterns can be
-referenced rather than duplicated. The setup proposal must explain any omitted
-optional sections and identify how affected components are tested. Commit the approved, validated configuration
-through your normal review process before using it as the governing baseline.
+Existing documents can be referenced rather than copied. The eight
+[starter processes and templates](.agents/skills/factory-setup/references/Factory%20Setup%20Templates.md)
+are proposals, not extra gates or deliverables. Commit the approved, validated
+configuration through your normal review process before using it as the
+governing baseline.
+
+### What does commissioning change for future runs?
+
+| Commissioning decision | Why establish it once? | Effect on each factory-run |
+| --- | --- | --- |
+| Domain and architecture | Avoid rediscovering product intent and boundaries. | Read approved product guidance before implementation. |
+| Policies and standards | Agree engineering constraints and what counts as sufficient evidence. | Apply mandatory constraints and resolve all applicable checks, including policy-conditional ones. |
+| Processes, templates and patterns | Reuse the team's practices instead of inventing a workflow or document format. | Load only applicable guidance; reuse the existing PR template if present. |
+| Verification commands and CI | Make repeatable checks mechanical rather than ask an AI to guess. | Execute approved commands, capture actual exit codes and assess success criteria; wait only for mandatory CI. |
+| Tracker and acceptance criteria | Establish where requirements and readiness come from. | Resolve the ticket or permitted supplied text; stop before coding if required input is missing. |
+| Risk and independent review | Spend additional verification effort where impact justifies it. | Classify the candidate and invoke the configured number of independent reviewers only when required. |
+| Approved reviewer harnesses | Separate the owner's choice of verification strategy from a machine's availability. | Resolve only approved eligible harnesses; never fall below the independence floor. |
+| Rework budget and delivery permissions | Bound costs and preserve human authority. | Limit remediation cycles, create a draft PR only when permitted, and stop for human review. |
+
+These decisions are held in ordinary repository files and the
+[configuration contract](.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md).
+They are shared across runs, not re-interviewed for every requirement. They
+also do not remove the need to understand the particular change or its affected
+components.
+
+### Validation is tool-agnostic
+
+The Factory coordinates checks; the product owns the tools. Prefer native
+build, test, lint, static analysis and security tooling. Custom checks may use
+any appropriate language. There is no Factory-specific enforcement runner.
+
+For example, a JavaScript product might approve this **fragment** of its
+configuration (not a complete contract):
+
+```yaml
+verification:
+  checks:
+    - id: lint
+      argv: [npm, run, lint]
+      cwd: .
+      required: true
+    - id: gameplay-tests
+      argv: [npm, test]
+      cwd: .
+      required: false
+  independent_review: risk-based
+```
+
+If its verification standard makes `gameplay-tests` mandatory whenever
+gameplay code changes, a gameplay defect must pass both checks. A contained
+documentation change might only need lint and other applicable checks.
+`required: false` does not waive a policy-conditional requirement.
+
+Setup establishes what these commands actually cover and how to recognise
+success. Run executes the approved applicable checks against the committed
+candidate; missing tools, skipped tests or failures cannot be treated as
+passes. CI results must correspond to the candidate and approved check.
+Local commands are tool-agnostic; the current built-in CI check source is
+GitHub check runs.
 
 ## 4. Deliver a requirement
 
@@ -162,12 +270,83 @@ If the skill is not discovered, direct the agent to
 `.agents/skills/factory-run/SKILL.md` in your accessible A*A checkout instead.
 You can also supply a product specification, issue or bounded requirement.
 
-The factory reads the approved product contract, understands the applicable
-domain and architecture, classifies the change, implements it, verifies it and
-prepares a PR when authorised. Independent review is required according to the
-governing configuration and risk. Every mandatory check must actually pass, with exit codes and evidence
-recorded. Missing or failed mandatory evidence blocks readiness; an authorised
-blocked draft is labelled [BLOCKED]. You review and decide whether to merge.
+### What happens during a run?
+
+```mermaid
+flowchart TD
+    P["1. Prepare: approved base, ready requirement, applicable checks"]
+    I["2. Implement: bounded change"]
+    V["3. Verify: commit candidate, execute local checks, classify risk"]
+    R{"4. Review: independent review required?"}
+    A["Independent reviewer using approved harness and lenses"]
+    D["5. Deliver: publish authorised draft and obtain mandatory CI"]
+    C["6. Conclude: assess all readiness gates and record evidence"]
+    Q{"All mandatory gates passed?"}
+    Y["READY: human review"]
+    B["BLOCKED: evidence and reasons"]
+    W{"In-scope failure and rework budget remaining?"}
+    P --> I --> V --> R
+    R -- "No" --> D
+    R -- "Yes" --> A --> D
+    D --> C --> Q
+    Q -- "Yes" --> Y
+    Q -- "No" --> B
+    P -- "Not ready" --> B
+    V -- "Check failure" --> W
+    A -- "Review failure" --> W
+    D -- "CI failure" --> W
+    W -- "Yes: new candidate" --> I
+    W -- "No" --> B
+```
+
+The diagram shows the normal lifecycle. If the independent reviewer is an
+approved CI job, the draft must be published before waiting for that reviewer;
+the same draft and candidate-bound result are reused in Deliver. A blocked
+run only publishes a draft when authorised. Rework is bounded and a new
+candidate invalidates earlier candidate evidence.
+
+### Worked example: pause/resume
+
+Assume setup approved the example checks above and risk-based review with one
+independent reviewer for standard changes. A gameplay change is classified as
+standard in this illustrative run.
+
+1. **Prepare:** freeze the three acceptance criteria, read gameplay architecture
+   and applicable feature guidance, resolve lint and gameplay tests as mandatory.
+2. **Implement:** add the control and relevant regression tests without unrelated
+   changes; commit the candidate.
+3. **Verify:** run both checks, record exit codes and success criteria, and
+   classify the actual candidate.
+4. **Review:** an independent reviewer receives the requirement, approved
+   governing documents, diff and check evidence. The response validator checks
+   coverage of the frozen criteria and computes the verdict.
+5. **Deliver:** create one authorised draft PR, using the approved PR template,
+   and obtain any configured mandatory CI results for its exact head.
+6. **Conclude:** report READY only when every required gate passes; otherwise
+   record BLOCKED and the unresolved reason.
+
+An illustrative outcome summary (not an executed run):
+
+| Evidence | Example outcome |
+| --- | --- |
+| Lint | PASS — exit 0, approved criteria met |
+| Gameplay tests | PASS — exit 0, regression cases executed |
+| Independent review | PASS — all required criteria covered, no blocking finding |
+| CI | No mandatory CI in this example |
+| Rework | 0 of 2 allowed |
+| Result | READY for human review; not merged |
+
+If the gameplay tests fail, the Factory cannot describe this candidate as
+READY even if a reviewer thinks the implementation looks correct. It may
+repair an evidenced failure within the approved budget; the new candidate
+must be verified again. An unavailable required reviewer or missing CI
+result also blocks readiness. Conversely, a genuinely lightweight change
+may not need independent review if the approved contract permits that.
+
+The PR contains a concise check table and structured Factory evidence. This
+supports a human review; it is not a guarantee of correctness or an
+automatically enforced merge policy. Repository permissions and branch
+protection remain the actual authority for publication and merging.
 
 ## Configuration
 
@@ -218,9 +397,17 @@ It is not required for ordinary Factory delivery.
 - [Software Factory guide](docs/a-star-a-platform/software-factory.md)
 - [Factory configuration contract](.agents/skills/factory-setup/references/Factory%20Configuration%20Contract.md)
 
-A*A uses the portable `.agents/` layout. MyCursor has been commissioned and a
-live requirements-to-PR run was demonstrated in Codex before the subsequent
-simplification. Second-product commissioning, practical cost improvements and
-full cross-harness installation remain to be validated. The local checkout
-instructions above are a manual route, not a claim of tested native installation
-across all supported harnesses.
+A*A uses the portable `.agents/` layout. The repository contains a v1 example
+commissioned contract, and an earlier requirements-to-PR run was demonstrated
+in Codex before the subsequent simplification. The current v2 workflow has not
+yet been demonstrated end to end on a real product. Representative commissioning,
+runtime adherence, actual credit savings and cross-harness installation remain
+to be validated. The local checkout instructions above are a manual route, not
+a claim of tested native installation across all supported harnesses.
+
+The diagrams describe the intended skill behaviour, not a separate service
+or a deterministic execution engine. The configuration and reviewer-response
+validators are deterministic; the host agent still coordinates the workflow
+and collects evidence. See the
+[latest static Factory review](docs/memory/changes/2026-12/2026-12-02-factory-operating-model-review.md)
+for known gaps and the recommended dogfooding priorities.
