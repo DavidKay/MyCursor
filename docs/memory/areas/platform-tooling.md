@@ -94,6 +94,12 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   Native/custom approved commands and CI checks are the sole mechanical
   validation path; changes to checks must still prove the original criteria.
 
+- README diagrams explain the commissioning-to-delivery contract, six-phase
+  run, tool-agnostic validation and a worked example. The
+  [static review](../changes/2026-12/2026-12-02-factory-operating-model-review.md)
+  records remaining correctness and operational proof gaps; it is historical
+  review evidence, not additional runtime doctrine.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -176,6 +182,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-operating-model-review.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-tool-agnostic-validation.md`
 
