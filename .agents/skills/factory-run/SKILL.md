@@ -79,7 +79,9 @@ Before coding, resolve and record the complete mandatory check set: every
 or standards for the intended affected components (including conditional checks
 with `required: false` and approved commands defined outside YAML). Record the
 applicability rule, ID, argv, cwd, execution source and success criteria.
-Unresolved applicability or a missing mandatory command blocks implementation.
+For CI-only mandatory checks resolve the exact check name and accepted
+conclusion from the approved contract; include them in the mandatory CI wait
+set even if their YAML required flag is false. Unresolved mapping or applicability or a missing mandatory command blocks implementation.
 Freeze the explicit acceptance criteria as a non-empty JSON array of distinct
 verbatim strings, using the same list in every verifier packet. Do not invent
 or silently remove criteria; if changed by an authorised owner, invalidate
@@ -147,6 +149,10 @@ than computed. Record author, from, to, reason, URL.
 false: none), or when required by an approved policy/standard. Governance
 changes require independent review against the original baseline. Else record
 `independent_review: not required for class <class>`.
+Whenever review is required, a missing/none floor or missing/zero reviewer
+count is BLOCKED(`verifier-unavailable`), not an empty passing council. For
+baseline governance changes apply the highest configured review floor and
+required lenses; never downgrade them by changing the candidate contract.
 Levels (closed list): `ci-job` 4, `cloud-agent` 3, `cli-process` 2, `subagent` 1.
 Walk `harnesses.verifier_preference`; skip levels below
 `independence_floor[effective_class]` and use the first available approved
@@ -158,7 +164,8 @@ and run any verifiers the new class requires that did not run.
 Available (inspect, do not infer): `ci-job` = `harnesses.ci_job`, approved
 unchanged workflow, `gh auth status` exit 0, configured lenses covering every
 required lens for the effective class, and authorised publication of the
-candidate; `cloud-agent` = host can start a separate agent on a
+candidate (if publication is forbidden, record that reason and try the next
+approved eligible harness; if none exists, BLOCKED(`ci-cannot-run`)); `cloud-agent` = host can start a separate agent on a
 different runtime (Cursor: cloud `Task`; if unsure, not available); `subagent`
 = host native subagent. For `cli-process`, read the shared
 [Factory Harness Reference](../factory-setup/references/Factory%20Harness%20Reference.md)
@@ -208,8 +215,8 @@ entry and evidence; partial/no coverage is FAIL. Deduplicate findings by
 never rework. No valid FAIL can be discarded because another reviewer passes
 or a subsequent response is invalid.
 
-**8 Rework.** Fix only FAIL-causing findings, commit with the trailer, return to
-step 5. Each cycle uses one of `execution.max_rework_attempts`. Exhausted:
+**8 Rework.** Fix only evidenced FAIL-causing findings or uncovered acceptance
+criteria, commit with the trailer, return to step 5. Each cycle uses one of `execution.max_rework_attempts`. Exhausted:
 BLOCKED(`rework-exhausted`); draft `[BLOCKED]` PR allowed.
 
 **9 Delivery.** If `delivery` allows: non-force push and draft PR, or reuse
@@ -222,17 +229,21 @@ sections. If none applies, use the Factory evidence and concise PR summary.
 Link-back and notify. If push or draft PR is forbidden and any CI check is required:
 BLOCKED(`ci-cannot-run`). Acceptance tests: section below.
 
-**10 CI wait** if any `ci_checks` entry is `required: true`. Use the PR head SHA.
+**10 CI wait** if any CI check is mandatory (YAML required checks, conditional
+CI-only mandatory checks resolved above, or a selected CI verifier). Use the
+PR head SHA, verified equal to CANDIDATE. Reuse terminal matching check results
+already observed at step 7; never reuse results for a different SHA.
 Mode `event`: subscribe if the host can; else poll and record
 `ci_wait_mode_used: poll (event unavailable)`. Poll every
 `poll_interval_seconds`:
 `gh api repos/<owner>/<repo>/commits/<sha>/check-runs --paginate`
 (`name`, `status`, `conclusion`). PASSED = that exact `name` is `completed` with
 a conclusion in `accept_conclusions`; FAILED = completed otherwise; PENDING =
-else (including absent). Stop on any required FAILED (rework, one attempt) or
-all required PASSED. Timeout with required PENDING: BLOCKED(`ci-timeout`).
+else (including absent). Stop on any mandatory FAILED (rework, one attempt) or
+all mandatory PASSED. A selected CI verifier requires `success` regardless
+of a broader accepted-conclusion list for the same CI check. Timeout with mandatory PENDING: BLOCKED(`ci-timeout`).
 Unreadable: BLOCKED(`ci-unreadable`). Other SHAs never count. `required: false`
-is recorded only. Waiting is not a human blocker; at most one waiting update
+is recorded only unless an approved condition makes it mandatory. Waiting is not a human blocker; at most one waiting update
 and one result update.
 
 **11 Readiness** by the formula below. **12 Evidence:** write the record into the
@@ -264,8 +275,8 @@ readiness they must be `present`. This run never authors them.
 4. Local runner exited `0` with complete matching results against the original
    baseline (or no rules and evidence says `no rules`); and if
    `enforcement.ci_check_name` is set, that CI check PASSED.
-5. Every `required: true` `verification.ci_checks` entry PASSED for the candidate,
-   with original-baseline evidence where governance has changed.
+5. Every mandatory CI check resolved in steps 3, 5, 7 and 10 PASSED for the
+   candidate, with original-baseline evidence where governance has changed.
 6. If review is required by the class or approved governance: validated council
    PASS on the candidate or valid CI attestation, harness meeting the floor,
    and all required lenses covered. No valid unresolved FAIL.
