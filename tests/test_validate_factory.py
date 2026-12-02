@@ -339,6 +339,13 @@ class FactoryValidatorV2Tests(unittest.TestCase):
         self.assertIn("structurally valid", result.stdout)
         self.assertFalse(marker.exists())
 
+    def test_cli_preferences_validate_in_owner_order_without_probing(self):
+        for order in (["claude", "codex", "cursor-agent"], ["cursor-agent", "claude"]):
+            with self.subTest(order=order):
+                self.config["harnesses"]["cli"] = order
+                result = self.validate()
+                self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_unsupported_version_mentions_both_versions(self):
         self.config["schema_version"] = 3
         self.assert_invalid(self.validate(), "expected 1 or 2")
@@ -387,6 +394,10 @@ class FactoryValidatorV2Tests(unittest.TestCase):
             "V-INT-05b": (set_(["intake", "notify"], {"kind": "none", "target": "#x"}), "intake.notify.target", "must be null when kind is none"),
             "V-HAR-01": (set_(["harnesses", "verifier_preference"], ["subagent", "subagent"]), "harnesses.verifier_preference", "expected a non-empty unique list of ci-job, cloud-agent, cli-process, subagent"),
             "V-HAR-02": (set_(["harnesses", "cli"], []), "harnesses.cli", "cli list must match cli-process preference"),
+            "V-HAR-02b": (set_(["harnesses", "cli"], ["codex", "codex"]), "harnesses.cli", "cli identifiers must be unique"),
+            "V-HAR-02c": (set_(["harnesses", "cli"], ["unknown-agent"]), "harnesses.cli", "supported identifiers"),
+            "V-HAR-02d": (set_(["harnesses", "cli"], ["/opt/bin/codex"]), "harnesses.cli", "supported identifiers"),
+            "V-HAR-02e": (set_(["harnesses", "cli"], [{"id": "codex"}]), "harnesses.cli", "supported identifiers"),
             "V-HAR-03": (set_(["harnesses", "ci_job"], {"workflow": ".github/workflows/factory-enforcement.yml", "check_name": "build", "lenses": ["general"]}), "harnesses.ci_job", "must be set only when ci-job is preferred"),
             "V-HAR-03b": (lambda c: c["harnesses"].update(verifier_preference=["ci-job", "subagent"], cli=[], ci_job={"workflow": ".github/workflows/factory-enforcement.yml", "check_name": "missing", "lenses": ["x"]}), "harnesses.ci_job.check_name", "must name a required entry in verification.ci_checks"),
             "V-HAR-04a": (set_(["harnesses", "independence_floor", "standard"], "none"), "harnesses.independence_floor.standard", "floor none not allowed because review is required for this class"),

@@ -543,7 +543,9 @@ class Validation:
             unknown = any(item not in ("codex", "claude", "cursor-agent") for item in cli)
             mismatch = preference_ok and ("cli-process" in preferred) != bool(cli)
             if unknown or mismatch:
-                self.error("harnesses.cli", "cli list must match cli-process preference")
+                self.error("harnesses.cli", "cli list must match cli-process preference and contain supported identifiers")
+            elif len(set(cli)) != len(cli):
+                self.error("harnesses.cli", "cli identifiers must be unique in preference order")
         if "ci_job" in harnesses:
             job = harnesses["ci_job"]
             if preference_ok and (job is not None) != ("ci-job" in preferred):

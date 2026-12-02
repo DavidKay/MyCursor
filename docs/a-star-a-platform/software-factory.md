@@ -117,8 +117,12 @@ the candidate SHA, and writes an evidence record into the PR. READY is a formula
 over those gates and never authorises a merge. A smoke test (a throwaway
 `factory-run`, owner-approved) proves a commissioned factory works end to end and
 is recorded in the `proven` section by a separate reviewed change. Harness
-availability is machine specific; only `cursor-agent` flags were verified (see the
-factory-run skill), and `codex` and `claude` are marked unusable until verified.
+availability is machine specific: setup discovers known CLIs using the shared
+[Factory Harness Reference](../../.agents/skills/factory-setup/references/Factory%20Harness%20Reference.md)
+and records the owner's ordered choices in `harnesses.cli`. Run resolves only
+approved choices on the current host and falls back only within the approved
+preferences and independence floor. Missing unconfigured tools are irrelevant.
+Probe compatibility is not end-to-end proof; the actual verifier must succeed.
 
 Run the validator's CLI and runner tests with `python -B -m unittest discover -s tests`
 (the runner tests need `pwsh` 7+ and `git`; they are skipped without them).

@@ -95,25 +95,26 @@ than computed. Record author, from, to, reason, URL.
 (`independent_review` true: all classes; `risk-based`: standard and high-risk;
 false: none). Else record `independent_review: not required for class <class>`.
 Levels (closed list): `ci-job` 4, `cloud-agent` 3, `cli-process` 2, `subagent` 1.
-Walk `harnesses.verifier_preference`; use the first available harness whose
-level ≥ `independence_floor[effective_class]`; else
-BLOCKED(`verifier-unavailable`) with each failure. Never go below the floor.
-Record `harness_used`, `level_used`, `floor_level`, `reduced_independence`
-(used level below the first preference). If the class changes after a verifier
-ran (for example path class rises), repeat selection and run any verifiers the
-new class requires that did not run.
+Walk `harnesses.verifier_preference`; skip levels below
+`independence_floor[effective_class]` and use the first available approved
+harness; else BLOCKED(`verifier-unavailable`) with each attempted failure.
+Never go below the floor. Record `harness_used`, `level_used`, `floor_level`,
+`reduced_independence` (used level below the first preference). If the class
+changes after a verifier ran (for example path class rises), repeat selection
+and run any verifiers the new class requires that did not run.
 Available (inspect, do not infer): `ci-job` = `harnesses.ci_job`, workflow file,
 `gh auth status` exit 0; `cloud-agent` = host can start a separate agent on a
-different runtime (Cursor: cloud `Task`; if unsure, not available); `cli-process`
-= a `harnesses.cli` executable on PATH, `<exe> --version` exit 0, and a verified
-row below; `subagent` = host native subagent.
-CLI (flags from `--help` 2026-12-01; `UNVERIFIED - not usable` = unavailable):
-
-| `cli` | Invocation |
-|---|---|
-| `codex`, `claude` | UNVERIFIED - not usable (not installed here) |
-| `cursor-agent` | `cursor-agent -p --mode ask "<prompt>"` (flags from `--help`; no end-to-end run; no stricter read-only flag) |
-
+different runtime (Cursor: cloud `Task`; if unsure, not available); `subagent`
+= host native subagent. For `cli-process`, read the shared
+[Factory Harness Reference](../factory-setup/references/Factory%20Harness%20Reference.md)
+through end-of-file when this level is reached. Follow its runtime resolution
+and invocation procedure, walking only `harnesses.cli` in owner-approved order.
+If the reference cannot be loaded, CLI verification is unavailable. Do not
+scan unconfigured CLIs, guess invocation flags or reproduce the setup table.
+Record the actual CLI identifier, command line (no credentials) and failed
+approved attempts in evidence limitations; a valid review failure is not an
+availability failure. Use the next approved CLI or eligible harness level
+only for unavailable capabilities as defined in the shared reference.
 Run a CLI verifier in a clean temporary checkout of the candidate, never the
 implementer's tree; record the exact command line. `ci-job` verdict is the check
 on the candidate: `success` PASS, `failure` FAIL, else or absent after

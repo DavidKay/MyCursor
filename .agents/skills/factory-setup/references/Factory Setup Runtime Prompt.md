@@ -129,15 +129,22 @@ the policy statement text and ID, what the script detects, which files it reads,
 `blocking` or `advisory`, and one passing and one failing example. Ask separately
 whether CI should run the runner and under which check name.
 
-**R5 Harnesses.** Run each harness detection test on this machine and show the
-table, then say: "This shows what THIS machine has. Choose what the contract
-allows." Ask the preference order (recommend `[ci-job if registered, cloud-agent,
-cli-process, subagent]` filtered to what the owner accepts); acceptable CLIs
-(`codex`, `claude`, `cursor-agent`); for `ci-job` the workflow, check name and
-lenses; and per class the minimum independence (or none) and verifier count 0 to
-3. State the consequence: a class that requires review cannot have floor `none` or
-count 0. Recommended defaults, stated as recommendations only: lightweight
-`none`/0, standard `subagent`/1, high-risk `cli-process`/3.
+**R5 Harnesses.** Read the [Factory Harness Reference](Factory%20Harness%20Reference.md)
+through end-of-file and run its commissioning discovery on this machine. Show
+observed compatibility and smoke status; a missing optional tool is not a
+warning. Explain that this is a snapshot of the current host, not repository
+policy. Offer the owner the detected compatible CLI choices in preference order;
+allow an unavailable known CLI for another host only by explicit approval and
+disclose the limitation. Ask the harness-level preference order (recommend
+`[ci-job if registered, cloud-agent, cli-process, subagent]` filtered to what
+the owner accepts); for `ci-job` the workflow, check name and lenses; and per
+class the minimum independence (or none) and verifier count 0 to 3. Preserve
+existing choices on recommissioning unless the owner approves a change.
+Persist only approved ordered identifiers in `harnesses.cli`, not executable
+paths, versions or probe results. State the consequence: a class that requires
+review cannot have floor `none` or count 0. Recommended defaults, stated as
+recommendations only: lightweight `none`/0, standard `subagent`/1, high-risk
+`cli-process`/3.
 
 **R6 Acceptance tests.** Ask whether changes should ship with tests written by
 someone other than the implementer (`required`, `requested`, `not-applicable`) and
@@ -210,6 +217,6 @@ unresolved. Otherwise stay `draft`. `proven.state` is `unproven` at this point.
 ### 7.4 Owner actions (list in the report; never perform)
 
 Mark each CI check that should gate merges as a required status check; commit the
-commissioned contract on the delivery base; install and authenticate any CLI named
-in `harnesses.cli` on each machine that runs factory-run; give the factory-run host
-tracker access.
+commissioned contract on the delivery base; ensure an approved validator meeting the required independence floor is usable
+on each delivery host (install/authenticate an approved CLI if needed); give the
+factory-run host tracker access.
