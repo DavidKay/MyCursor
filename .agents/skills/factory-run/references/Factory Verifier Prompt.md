@@ -8,10 +8,14 @@ about risk or correctness.
 Placeholders: `{{LENS}}`, `{{TICKET}}`, `{{CONTRACT_AND_POLICIES}}`, `{{DIFF}}`,
 `{{CHANGED_PATHS_AND_PATH_CLASS}}`, `{{CHECK_RESULTS}}`.
 
-The factory, not the verifier, computes PASS/FAIL from findings (FAIL iff a
-`blocker`, a `major` with `high` confidence, or any acceptance criterion
-`covered: no`). Council FAIL iff any verifier FAILs. Invalid `risk_class` is
-rejected and re-run once (`verifier-invalid-output` on a second failure).
+The trusted platform's `scripts/validate_factory_verifier.py` checks the
+response and computes PASS/FAIL (FAIL iff a `blocker`, a `major` with `high`
+confidence, or any acceptance criterion not fully covered). Every expected
+criterion must appear exactly once. Missing, malformed or invented entries
+are invalid, never passes. Council FAIL iff any verifier FAILs. Invalid output
+is retried once as specified in factory-run. Structural validation does not
+prove the factual accuracy of the review; the independent reviewer must cite
+real evidence.
 
 ---- BEGIN PROMPT ----
 
@@ -20,7 +24,10 @@ packet. Read-only: do not modify files or run commands that change state.
 
 ## Your lens: {{LENS}}
 
-Apply only the named lens.
+Apply the named lens to findings. In every lens, account for all frozen
+acceptance criteria using the exact criterion strings in the ticket packet.
+Mark partial or no coverage honestly; use evidence "none" only when a
+criterion is not fully covered.
 
 - `general`: every acceptance criterion; defects; missing error handling; missing
   or weak tests; unintended behaviour changes; material gaps against applicable

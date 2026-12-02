@@ -72,6 +72,9 @@ Each verification check declares a unique id, an executable argument list
 (argv, not an interpolated shell string), repo-relative cwd, and required
 boolean. A required check applies to every run; a check with required: false
 can still be mandatory when an approved policy or standard makes it applicable.
+Factory-run resolves the complete mandatory set before implementation and
+reassesses it against the actual diff. READY requires all applicable mandatory
+checks from their approved execution source, not just YAML flags.
 Where component-specific checks are needed, specify the applicability rule and
 exact command or deterministic selection rule in the referenced verification
 standard; register stable commands here when practical. Missing applicable

@@ -175,9 +175,23 @@ try {
         if ($LASTEXITCODE -ne 0) { Stop-WithError "commit not found: $sha" }
     }
 
-    if ($Mode -eq 'agent-preflight') {
-        $dirty = @(& git -C $RepositoryRoot status --porcelain --untracked-files=no)
-        if ($dirty.Count -gt 0) { Stop-WithError 'working tree has uncommitted tracked changes' }
+    $head = (& git -C $RepositoryRoot rev-parse HEAD)
+    if ($LASTEXITCODE -ne 0 -or $head -ine $CandidateSha) {
+        Stop-WithError 'checkout HEAD does not match CandidateSha'
+    }
+    & git -C $RepositoryRoot merge-base --is-ancestor $BaseSha $CandidateSha
+    if ($LASTEXITCODE -ne 0) { Stop-WithError 'BaseSha is not an ancestor of CandidateSha' }
+    $dirty = @(& git -C $RepositoryRoot status --porcelain --untracked-files=no)
+    if ($LASTEXITCODE -ne 0) { Stop-WithError 'git status failed' }
+    if ($dirty.Count -gt 0) { Stop-WithError 'working tree has uncommitted tracked changes' }
+
+    # Never let a candidate replace, remove or introduce governing enforcement
+    # scripts or grandfather data and then claim original-baseline compliance.
+    & git -C $RepositoryRoot diff --quiet $BaseSha $CandidateSha -- .factory/enforce
+    if ($LASTEXITCODE -ne 0) { Stop-WithError 'enforcement artefacts differ from approved base or git diff failed' }
+    $enforcementDirty = @(& git -C $RepositoryRoot status --porcelain --untracked-files=all --ignored -- .factory/enforce)
+    if ($LASTEXITCODE -ne 0 -or $enforcementDirty.Count -gt 0) {
+        Stop-WithError 'enforcement directory has uncommitted, untracked or ignored files'
     }
 
     $changed = @(& git -C $RepositoryRoot diff --no-renames --name-only "$BaseSha...$CandidateSha")
@@ -203,6 +217,19 @@ try {
     }
     finally {
         Remove-Item -LiteralPath $changedFile -Force -ErrorAction SilentlyContinue
+    }
+
+    $headAfter = (& git -C $RepositoryRoot rev-parse HEAD)
+    if ($LASTEXITCODE -ne 0 -or $headAfter -ine $CandidateSha) {
+        Stop-WithError 'checkout HEAD changed during enforcement'
+    }
+    $dirtyAfter = @(& git -C $RepositoryRoot status --porcelain --untracked-files=no)
+    if ($LASTEXITCODE -ne 0 -or $dirtyAfter.Count -gt 0) {
+        Stop-WithError 'working tree changed during enforcement'
+    }
+    $enforcementDirtyAfter = @(& git -C $RepositoryRoot status --porcelain --untracked-files=all --ignored -- .factory/enforce)
+    if ($LASTEXITCODE -ne 0 -or $enforcementDirtyAfter.Count -gt 0) {
+        Stop-WithError 'enforcement directory changed during enforcement'
     }
 
     Write-Json ([ordered]@{
