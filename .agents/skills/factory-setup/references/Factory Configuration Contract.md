@@ -162,7 +162,7 @@ command or a rule script. `auto_merge` stays false.
 | `intake.notify.kind` | string | yes | `none` or `slack` |
 | `intake.notify.target` | string or null | yes | non-blank iff kind is `slack`; else `null` |
 | `harnesses.verifier_preference` | list of string | yes | non-empty, unique, from `ci-job`, `cloud-agent`, `cli-process`, `subagent`, in preference order |
-| `harnesses.cli` | list of string | yes | subset of `codex`, `claude`, `cursor-agent`; non-empty iff `cli-process` is preferred; else `[]` |
+| `harnesses.cli` | list of string | yes | ordered, unique, owner-approved identifiers from the [Factory Harness Reference](Factory%20Harness%20Reference.md) (`codex`, `claude`, `cursor-agent`); non-empty iff `cli-process` is preferred; else `[]`. No host-specific paths or availability state |
 | `harnesses.ci_job` | mapping or null | yes | non-null iff `ci-job` is preferred; `workflow` (path), `check_name` (a required `ci_checks` entry), `lenses` (non-empty subset of `general`, `security`, `policy-architecture`) |
 | `harnesses.independence_floor` | mapping | yes | keys `lightweight`, `standard`, `high-risk`; each a harness ID or `none` |
 | `harnesses.verifier_count` | mapping | yes | keys `lightweight`, `standard`, `high-risk`; each an integer 0 to 3 |

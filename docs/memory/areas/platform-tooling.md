@@ -59,6 +59,13 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   affected. Governance changes require independent review against the approved
   base and only govern subsequent runs after approval and merge.
 
+- Harness discovery belongs to factory-setup R5. The shared Factory Harness
+  Reference holds portable CLI recipes, not machine availability. The owner
+  approves ordered identifiers in harnesses.cli; factory-run checks only those
+  identifiers when CLI review is needed, respects the independence floor, and
+  blocks if no approved validator can run. Version/help probes are not proof of
+  authentication or successful review.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -141,6 +148,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-harness-discovery.md`
 
 - `docs/memory/changes/2026-11/2026-11-30-harden-factory-run-gates.md`
 

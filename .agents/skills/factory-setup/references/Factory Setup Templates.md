@@ -90,7 +90,7 @@ intake:
   notify: {kind: none, target: null}   # none | slack (target non-blank iff slack)
 harnesses:
   verifier_preference: [subagent]      # ci-job | cloud-agent | cli-process | subagent
-  cli: []                    # codex | claude | cursor-agent; non-empty iff cli-process preferred
+  cli: []                    # ordered unique owner-approved CLI IDs; non-empty iff cli-process preferred
   ci_job: null               # {workflow, check_name, lenses} iff ci-job preferred
   independence_floor: {lightweight: none, standard: subagent, high-risk: subagent}
   verifier_count: {lightweight: 0, standard: 1, high-risk: 1}

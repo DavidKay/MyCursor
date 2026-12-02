@@ -28,8 +28,9 @@ recommendations:
 2. [Factory Setup Runtime Prompt](references/Factory%20Setup%20Runtime%20Prompt.md)
 3. [Factory Configuration Contract](references/Factory%20Configuration%20Contract.md)
 
-Load [Factory Setup Templates](references/Factory%20Setup%20Templates.md) in full
-before creating artefacts. Truncation, excerpts, line limits or uncertain
+Load [Factory Harness Reference](references/Factory%20Harness%20Reference.md) in full
+before R5 harness discovery, and [Factory Setup Templates](references/Factory%20Setup%20Templates.md)
+in full before creating artefacts. Truncation, excerpts, line limits or uncertain
 end-of-file are incomplete. Until required doctrine is complete, allow only
 read-only orientation. Read existing repository instructions and applicable
 policy before any mutations.
