@@ -73,6 +73,13 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   Factory-run selects applicable guidance; templates do not mandate additional
   outputs or replace evidence. Existing commissioned contracts remain intact.
 
+- Factory correctness: resolve conditional mandatory checks as well as YAML
+  flags; verify exact candidate and original enforcement artefacts, including
+  preflight for existing runner copies. Publish a draft before CI verifier
+  waiting. A trusted deterministic response validator checks complete criterion
+  coverage and findings; malformed or partial evidence never passes. Legacy v1
+  contracts have no runner. No migration or weaker review gate.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -155,6 +162,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-verification-correctness.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-default-processes-templates.md`
 

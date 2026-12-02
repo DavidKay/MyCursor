@@ -133,6 +133,17 @@ approved choices on the current host and falls back only within the approved
 preferences and independence floor. Missing unconfigured tools are irrelevant.
 Probe compatibility is not end-to-end proof; the actual verifier must succeed.
 
+The independent verifier response validator checks the complete frozen
+acceptance-criterion list and recomputes verdicts; malformed or incomplete
+responses cannot pass. A CI-based verifier requires authorised publication
+before waiting and evidence for the exact candidate and required lenses.
+Conditional mandatory checks apply even when their YAML flag is false.
+The enforcement runner requires the candidate checkout to match its SHA and
+rejects changes to the approved enforcement tree. Existing copied runners
+receive the same preflight guard from factory-run; no automatic replacement.
+A governance change to enforcement may produce a blocked draft for separate
+human review rather than a false READY claim.
+
 Run the validator's CLI and runner tests with `python -B -m unittest discover -s tests`
 (the runner tests need `pwsh` 7+ and `git`; they are skipped without them).
 

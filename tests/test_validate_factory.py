@@ -614,6 +614,45 @@ class EnforcementRunnerTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertEqual(output["message"], "working tree has uncommitted tracked changes")
 
+    def test_checkout_must_match_candidate_in_both_modes(self):
+        candidate = self.change()
+        self.git("checkout", "--detach", self.base)
+        for mode in ("ci", "agent-preflight"):
+            with self.subTest(mode=mode):
+                result, output = self.run_diff(candidate, mode=mode)
+                self.assertEqual(result.returncode, 2, result.stderr)
+                self.assertIn("HEAD does not match", output["message"])
+
+    def test_dirty_tracked_file_in_ci(self):
+        candidate = self.change()
+        (self.repo / "keep.txt").write_text("dirty\n", encoding="utf-8")
+        result, output = self.run_diff(candidate, mode="ci")
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("uncommitted tracked changes", output["message"])
+
+    def test_candidate_cannot_remove_approved_rule(self):
+        self.add_rule("no-bad")
+        self.base = self.commit("rule")
+        (self.repo / ".factory/enforce/rules/blocking/no-bad.ps1").unlink()
+        result, output = self.run_diff(self.commit("remove rule"))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("enforcement artefacts differ", output["message"])
+
+    def test_candidate_cannot_change_approved_rule(self):
+        self.add_rule("no-bad")
+        self.base = self.commit("rule")
+        self.add_rule("no-bad", text="exit 0\n")
+        result, output = self.run_diff(self.commit("replace rule"))
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("enforcement artefacts differ", output["message"])
+
+    def test_untracked_enforcement_file_is_rejected(self):
+        candidate = self.change()
+        self.add_rule("untracked", fixtures=False)
+        result, output = self.run_diff(candidate)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("untracked", output["message"])
+
     def test_09_bad_sha(self):
         result, output = self.run_runner(
             "-Mode", "ci", "-BaseSha", self.base, "-CandidateSha", "0" * 40

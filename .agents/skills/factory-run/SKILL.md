@@ -17,7 +17,9 @@ Run ID: `fr-<UTC yyyymmddHHmmss>-<4 lowercase hex>`. Base = SHA of the approved
 commit that contains the commissioned contract. Candidate = SHA of the PR head.
 Evidence is tied to the candidate; a new SHA invalidates local checks, runner,
 verifier, CI and acceptance-test results (keep the old ones only under
-`superseded`).
+`superseded`). Pin the trusted platform revision and approved repository base
+for the entire run. All checks and review concern the committed candidate, not
+uncommitted work or a different checkout.
 
 ## Steps (in order)
 
@@ -72,6 +74,19 @@ policies, standards, checks and review gates unchanged. Ticket class (step 6).
 Record acceptance-test mode. Identify every required check before coding.
 Resolve ambiguity or stop.
 
+Before coding, resolve and record the complete mandatory check set: every
+`required: true` check plus every check made mandatory by the approved policies
+or standards for the intended affected components (including conditional checks
+with `required: false` and approved commands defined outside YAML). Record the
+applicability rule, ID, argv, cwd, execution source and success criteria.
+For CI-only mandatory checks resolve the exact check name and accepted
+conclusion from the approved contract; include them in the mandatory CI wait
+set even if their YAML required flag is false. Unresolved mapping or applicability or a missing mandatory command blocks implementation.
+Freeze the explicit acceptance criteria as a non-empty JSON array of distinct
+verbatim strings, using the same list in every verifier packet. Do not invent
+or silently remove criteria; if changed by an authorised owner, invalidate
+affected evidence and reassess the requirement.
+
 **4 Implement** in scope. Every commit ends with a blank line and
 `Factory-Run: <run-id>`; before push, `git log --format=%B <BASE>..HEAD` must show
 that trailer on every commit this run authored. Do not change the governing
@@ -80,12 +95,35 @@ workflows) to pass a gate; if the requirement needs that, treat as `high-risk`,
 use the highest available floor, and READY still needs the ORIGINAL contract's
 checks. Branch and commit style follow the repository.
 
-**5 Local verification.** Run every `required: true` `verification.checks` item
-with its argv and cwd on the host; capture the real exit code immediately
-(PASS = 0 and criteria met; FAIL = non-zero; BLOCKED = could not complete;
-NOT APPLICABLE only for out-of-scope optional checks). Restore failures, skipped
-tests and narrower tests are not passes. Then:
+**5 Local verification.** Re-evaluate conditional checks against the actual
+base-to-candidate diff (including affected dependencies) before execution.
+Keep checks required by the approved baseline; add newly applicable checks.
+Never remove a required check merely to obtain a pass. Run all resolved local
+mandatory checks, with approved argv/cwd, in a clean isolated checkout whose
+HEAD is exactly CANDIDATE; check HEAD and tracked cleanliness before and after.
+Capture the real exit code immediately and check the approved success criteria
+(PASS = 0 and criteria met; FAIL = non-zero or criteria unmet; BLOCKED = could
+not complete). NOT APPLICABLE is only for an out-of-scope optional check.
+Restore failures, skipped tests and narrower tests are not passes. Approved
+CI-only checks are evaluated at step 10, never substituted for a failed local
+check. Missing or unknown evidence is BLOCKED(`check-failed`).
+
+For v1, enforcement is not configured: record "no rules" and do not invoke a
+runner. For v2 with no configured rules, record "no rules" and skip the local
+runner; any configured required CI check still applies. For v2 with rules,
+verify the candidate checkout is clean, HEAD equals CANDIDATE, and
+`git diff --quiet <BASE> <CANDIDATE> -- .factory/enforce` exits 0 before running
+anything under that directory. Reject untracked/ignored files there. This
+precheck applies even to existing copies of the older runner. Run:
 `pwsh .factory/enforce/Invoke-FactoryEnforcement.ps1 -Mode agent-preflight -BaseSha <BASE> -CandidateSha <CANDIDATE>`.
+Require exit 0, exact base/candidate in JSON and one result per approved
+rule ID/mode, no missing, duplicate or unexpected results. Blocking rules must
+pass; advisory findings remain advisory. Recheck HEAD and cleanliness after
+execution. If enforcement artefacts change, do not execute the candidate's
+rules as the original baseline: report BLOCKED(`enforcement-failed`) and
+permit only a separately reviewed governance draft. Do not bypass the guard
+by relabelling candidate files as base files. A changed required CI workflow
+cannot establish original-baseline evidence by name alone.
 Strength: `advisory`; blocking + `ci_ref: null` = `local`; blocking + `ci_ref`
 set = `ci`.
 
@@ -95,7 +133,11 @@ absent sources. The implementer is never a source.
 Path class (only after a candidate exists): for each `risk.path_rules` glob,
 `git diff --no-renames --name-only <BASE>...<CANDIDATE> -- ":(glob)<glob>"`; a
 rule matches if any path prints. Highest matching class, else `default_class`.
-Record matched rule IDs; do not write a matcher.
+Record matched rule IDs; do not write a matcher. For v1, use explicit approved
+repository risk criteria where objectively applicable; otherwise use standard
+(the compatibility default). Never infer lightweight from diff size. Changes
+to governing artefacts are high-risk regardless of version; approved policies
+may require stricter review than the general configuration.
 Ticket class: label exactly equal (case-sensitive) to a `risk_labels` string;
 highest if several; else `absent`.
 Lowering is human only: PR comment by a login in `risk.override_by`, first line
@@ -104,7 +146,13 @@ than computed. Record author, from, to, reason, URL.
 
 **7 Independent verification.** Required when the class requires review
 (`independent_review` true: all classes; `risk-based`: standard and high-risk;
-false: none). Else record `independent_review: not required for class <class>`.
+false: none), or when required by an approved policy/standard. Governance
+changes require independent review against the original baseline. Else record
+`independent_review: not required for class <class>`.
+Whenever review is required, a missing/none floor or missing/zero reviewer
+count is BLOCKED(`verifier-unavailable`), not an empty passing council. For
+baseline governance changes apply the highest configured review floor and
+required lenses; never downgrade them by changing the candidate contract.
 Levels (closed list): `ci-job` 4, `cloud-agent` 3, `cli-process` 2, `subagent` 1.
 Walk `harnesses.verifier_preference`; skip levels below
 `independence_floor[effective_class]` and use the first available approved
@@ -113,8 +161,11 @@ Never go below the floor. Record `harness_used`, `level_used`, `floor_level`,
 `reduced_independence` (used level below the first preference). If the class
 changes after a verifier ran (for example path class rises), repeat selection
 and run any verifiers the new class requires that did not run.
-Available (inspect, do not infer): `ci-job` = `harnesses.ci_job`, workflow file,
-`gh auth status` exit 0; `cloud-agent` = host can start a separate agent on a
+Available (inspect, do not infer): `ci-job` = `harnesses.ci_job`, approved
+unchanged workflow, `gh auth status` exit 0, configured lenses covering every
+required lens for the effective class, and authorised publication of the
+candidate (if publication is forbidden, record that reason and try the next
+approved eligible harness; if none exists, BLOCKED(`ci-cannot-run`)); `cloud-agent` = host can start a separate agent on a
 different runtime (Cursor: cloud `Task`; if unsure, not available); `subagent`
 = host native subagent. For `cli-process`, read the shared
 [Factory Harness Reference](../factory-setup/references/Factory%20Harness%20Reference.md)
@@ -127,44 +178,72 @@ approved attempts in evidence limitations; a valid review failure is not an
 availability failure. Use the next approved CLI or eligible harness level
 only for unavailable capabilities as defined in the shared reference.
 Run a CLI verifier in a clean temporary checkout of the candidate, never the
-implementer's tree; record the exact command line. `ci-job` verdict is the check
-on the candidate: `success` PASS, `failure` FAIL, else or absent after
-`max_wait_seconds` BLOCKED(`verifier-ci-missing`); no findings or class.
+implementer's tree; record the exact command line. For `ci-job`, do not wait
+for an unpublished candidate. Once local mandatory checks pass and delivery
+permits it, perform the push/draft PR portion of step 9 first (same run ID,
+same branch/PR on subsequent cycles). Verify the published PR head equals the
+candidate SHA. If publication is forbidden and no other approved eligible
+harness exists, BLOCKED(`ci-cannot-run`). Only an approved unchanged workflow
+attesting the configured required lenses may satisfy this gate. Use the
+candidate's exact configured check name and the step 10 polling/timeout
+procedure; `success` PASS, completed non-success FAIL, else absent/pending
+after timeout BLOCKED(`verifier-ci-missing`). Retain the check evidence and
+reuse it at step 10 if the SHA is still identical; do not poll twice.
+CI attestation supplies no individual findings or inferred risk class; record
+the workflow, check name, candidate SHA, lenses and conclusion. Do not invent
+individual verifier results. A valid CI FAIL is not unavailability; rework only
+from concrete failure evidence, otherwise block. Do not lower the review floor
+or switch harness to erase a valid failure.
 Packet: fill every `{{...}}` in the Verifier Prompt (ticket or supplied text;
 contract + policies + standards + applicable approved base processes;
 `git diff --no-renames <BASE>...<CANDIDATE>`;
 paths and path class; runner JSON and check exit codes; lens). Nothing else
 (no implementer summary, conversation, prior verifier output, rework history or
-risk belief). Unreplaced `{{...}}` → do not proceed.
+risk belief). Include the frozen verbatim criterion list with the requirement.
+Unreplaced `{{...}}` → do not proceed.
 Council: N = `verifier_count[class]` separate invocations of the same harness,
 none seeing the others: 1 `general`; 2 + `security`; 3 + `policy-architecture`.
-Verdict: factory recomputes as in the Verifier Prompt (ignore the verifier's
-opinion). Deduplicate findings by (path, line, rule_ref). Non-FAIL findings are
-observations: list in the PR, never rework. Invalid `risk_class`: re-run once;
-second failure BLOCKED(`verifier-invalid-output`).
+Verdict for non-CI verifiers: save the exact response as UTF-8 JSON and run
+`python <trusted A*A checkout>/scripts/validate_factory_verifier.py --criteria <frozen-json> --response <raw-json> --lens <lens>`.
+Exit 0 = PASS, 1 = FAIL, 2 or other error = invalid/unavailable result, never
+PASS. Check exit code and JSON together; retain the original response and
+validated result for the candidate. Retry an invalid response once with the
+same independent lens and packet; second invalid result or unavailable
+validator BLOCKED(`verifier-invalid-output`). Every criterion needs one exact
+entry and evidence; partial/no coverage is FAIL. Deduplicate findings by
+(path, line, rule_ref). Non-FAIL findings are observations: list in the PR,
+never rework. No valid FAIL can be discarded because another reviewer passes
+or a subsequent response is invalid.
 
-**8 Rework.** Fix only FAIL-causing findings, commit with the trailer, return to
-step 5. Each cycle uses one of `execution.max_rework_attempts`. Exhausted:
+**8 Rework.** Fix only evidenced FAIL-causing findings or uncovered acceptance
+criteria, commit with the trailer, return to step 5. Each cycle uses one of `execution.max_rework_attempts`. Exhausted:
 BLOCKED(`rework-exhausted`); draft `[BLOCKED]` PR allowed.
 
-**9 Delivery.** If `delivery` allows: non-force push and draft PR; use the
+**9 Delivery.** If `delivery` allows: non-force push and draft PR, or reuse
+the existing draft from step 7 for the exact candidate (update only if the
+candidate changed). Never create a duplicate PR or repeat completed link-back
+writes. Use the
 applicable registered PR template from the approved base (read it in full),
 if any, and retain the mandatory Factory evidence. Other templates are not PR
 sections. If none applies, use the Factory evidence and concise PR summary.
 Link-back and notify. If push or draft PR is forbidden and any CI check is required:
 BLOCKED(`ci-cannot-run`). Acceptance tests: section below.
 
-**10 CI wait** if any `ci_checks` entry is `required: true`. Use the PR head SHA.
+**10 CI wait** if any CI check is mandatory (YAML required checks, conditional
+CI-only mandatory checks resolved above, or a selected CI verifier). Use the
+PR head SHA, verified equal to CANDIDATE. Reuse terminal matching check results
+already observed at step 7; never reuse results for a different SHA.
 Mode `event`: subscribe if the host can; else poll and record
 `ci_wait_mode_used: poll (event unavailable)`. Poll every
 `poll_interval_seconds`:
 `gh api repos/<owner>/<repo>/commits/<sha>/check-runs --paginate`
 (`name`, `status`, `conclusion`). PASSED = that exact `name` is `completed` with
 a conclusion in `accept_conclusions`; FAILED = completed otherwise; PENDING =
-else (including absent). Stop on any required FAILED (rework, one attempt) or
-all required PASSED. Timeout with required PENDING: BLOCKED(`ci-timeout`).
+else (including absent). Stop on any mandatory FAILED (rework, one attempt) or
+all mandatory PASSED. A selected CI verifier requires `success` regardless
+of a broader accepted-conclusion list for the same CI check. Timeout with mandatory PENDING: BLOCKED(`ci-timeout`).
 Unreadable: BLOCKED(`ci-unreadable`). Other SHAs never count. `required: false`
-is recorded only. Waiting is not a human blocker; at most one waiting update
+is recorded only unless an approved condition makes it mandatory. Waiting is not a human blocker; at most one waiting update
 and one result update.
 
 **11 Readiness** by the formula below. **12 Evidence:** write the record into the
@@ -190,12 +269,17 @@ readiness they must be `present`. This run never authors them.
 
 1. Commissioning gate passed (step 1).
 2. Intake passed, or supplied inline with `verified: false` (flagged, permitted).
-3. Every `required: true` `verification.checks` item is `PASS` for the candidate.
-4. Local runner exited `0` (or no rules and evidence says `no rules`); and if
+3. Every applicable mandatory check resolved in steps 3 and 5 (including
+   conditional checks required by policy/standards) is PASS for the candidate
+   from its approved execution source.
+4. Local runner exited `0` with complete matching results against the original
+   baseline (or no rules and evidence says `no rules`); and if
    `enforcement.ci_check_name` is set, that CI check PASSED.
-5. Every `required: true` `verification.ci_checks` entry PASSED for the candidate.
-6. If `class` requires review: council `PASS` on the candidate, harness meeting
-   the floor, required lenses.
+5. Every mandatory CI check resolved in steps 3, 5, 7 and 10 PASSED for the
+   candidate, with original-baseline evidence where governance has changed.
+6. If review is required by the class or approved governance: validated council
+   PASS on the candidate or valid CI attestation, harness meeting the floor,
+   and all required lenses covered. No valid unresolved FAIL.
 7. `separate_author: required` implies acceptance tests `present`; else no condition.
 8. Rework attempts used ≤ `execution.max_rework_attempts`.
 9. Evidence record complete and in the PR.
