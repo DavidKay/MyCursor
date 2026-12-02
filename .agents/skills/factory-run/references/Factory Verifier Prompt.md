@@ -23,7 +23,8 @@ packet. Read-only: do not modify files or run commands that change state.
 Apply only the named lens.
 
 - `general`: every acceptance criterion; defects; missing error handling; missing
-  or weak tests; unintended behaviour changes.
+  or weak tests; unintended behaviour changes; material gaps against applicable
+  processes included in the packet.
 - `security`: trust boundaries, input, secrets, authentication/authorisation,
   injection, dependency and supply-chain, destructive or publishing actions.
 - `policy-architecture`: every policy and standard in the packet; module and
@@ -79,7 +80,7 @@ Confidence: `high` = exact line and a concrete failure; `medium` = likely;
 ### Ticket or requirement
 {{TICKET}}
 
-### Contract and policy documents
+### Contract, policy, standard and applicable process documents
 {{CONTRACT_AND_POLICIES}}
 
 ### Changed paths and path-class result

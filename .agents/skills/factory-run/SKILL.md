@@ -56,10 +56,21 @@ if none exists, post; read back every write.
 after the PR exists and at READY/BLOCKED; if the host has no Slack access,
 `notify: skipped (no slack access)`. `none`: send nothing.
 
-**3 Requirement gate.** Read domain specification, architecture, policies,
-standards, processes, templates and patterns. Ticket class (step 6). Record
-acceptance-test mode. Identify every required check before coding. Resolve
-ambiguity or stop.
+**3 Requirement gate.** Read domain specification, architecture, policies and
+standards in full. Select applicable processes and patterns from the approved
+base: use their title and optional leading "Applies when:" line to exclude
+clearly irrelevant guidance; if applicability is unclear or absent, read the
+document in full before deciding. Read selected documents through end-of-file.
+More than one process may apply; this is work-type selection, not risk
+classification. Apply relevant feature/defect templates when drafting or
+clarifying requirements; do not rewrite tickets, invent acceptance criteria or
+publish changes without authority. Load the ADR template only when a material
+architectural decision needs recording within scope; no ADR for routine work
+unless required by policy. Load the selected PR template at delivery. Do not
+require separate documents solely because a template exists. Keep mandatory
+policies, standards, checks and review gates unchanged. Ticket class (step 6).
+Record acceptance-test mode. Identify every required check before coding.
+Resolve ambiguity or stop.
 
 **4 Implement** in scope. Every commit ends with a blank line and
 `Factory-Run: <run-id>`; before push, `git log --format=%B <BASE>..HEAD` must show
@@ -120,7 +131,8 @@ implementer's tree; record the exact command line. `ci-job` verdict is the check
 on the candidate: `success` PASS, `failure` FAIL, else or absent after
 `max_wait_seconds` BLOCKED(`verifier-ci-missing`); no findings or class.
 Packet: fill every `{{...}}` in the Verifier Prompt (ticket or supplied text;
-contract + policies + standards; `git diff --no-renames <BASE>...<CANDIDATE>`;
+contract + policies + standards + applicable approved base processes;
+`git diff --no-renames <BASE>...<CANDIDATE>`;
 paths and path class; runner JSON and check exit codes; lens). Nothing else
 (no implementer summary, conversation, prior verifier output, rework history or
 risk belief). Unreplaced `{{...}}` → do not proceed.
@@ -135,8 +147,11 @@ second failure BLOCKED(`verifier-invalid-output`).
 step 5. Each cycle uses one of `execution.max_rework_attempts`. Exhausted:
 BLOCKED(`rework-exhausted`); draft `[BLOCKED]` PR allowed.
 
-**9 Delivery.** If `delivery` allows: non-force push and draft PR; link-back and
-notify. If push or draft PR is forbidden and any CI check is required:
+**9 Delivery.** If `delivery` allows: non-force push and draft PR; use the
+applicable registered PR template from the approved base (read it in full),
+if any, and retain the mandatory Factory evidence. Other templates are not PR
+sections. If none applies, use the Factory evidence and concise PR summary.
+Link-back and notify. If push or draft PR is forbidden and any CI check is required:
 BLOCKED(`ci-cannot-run`). Acceptance tests: section below.
 
 **10 CI wait** if any `ci_checks` entry is `required: true`. Use the PR head SHA.

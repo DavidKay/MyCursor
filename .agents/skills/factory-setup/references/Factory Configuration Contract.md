@@ -51,8 +51,15 @@ mandatory. Production/high-risk missing verification must be escalated.
 domain.specification is a repo-relative path to a substantive product spec
 (which may already exist); architecture can be null if not relevant.
 policies, standards, processes, templates and patterns are lists of repo-relative
-document paths, not copies of platform doctrine. Patterns describe reusable
-solutions rather than mandatory workflow steps; apply only relevant patterns.
+document paths, not copies of platform doctrine. Processes guide applicable
+types of work; templates shape outputs when needed, not extra deliverables or
+quality gates. On new commissioning recommend the eight lightweight starter
+artefacts in the Factory Setup Templates reference, reusing existing equivalents
+and recording only owner-approved paths. Generated starters are product-owned
+and may be refined by the team through reviewed changes. A leading "Applies
+when:" line is optional selection guidance, not a new schema requirement.
+Patterns describe reusable solutions rather than mandatory workflow steps;
+apply only relevant patterns.
 Patterns may be omitted in existing v1 configurations (equivalent to an empty
 list). New commissioning proposals explicitly assess all dimensions, explain
 empty lists and obtain owner approval. Upgrade the validator before introducing

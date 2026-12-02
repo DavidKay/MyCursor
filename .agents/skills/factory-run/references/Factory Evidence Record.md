@@ -1,8 +1,10 @@
 # Factory Evidence Record
 
 Place this block in the PR description. JSON is authoritative if it disagrees
-with the human-readable table. Also fill the repository PR template from
-`templates` and render a check table from the JSON.
+with the human-readable table. Fill the applicable repository PR template
+from `templates` if present, and render a check table from the JSON. If no
+PR template applies, use a concise PR summary. Do not render unrelated
+templates or duplicate check/evidence content; mandatory evidence is retained.
 
 ````text
 <!-- factory-evidence:begin -->

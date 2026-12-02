@@ -66,6 +66,13 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   blocks if no approved validator can run. Version/help probes are not proof of
   authentication or successful review.
 
+- Fresh Factory commissioning recommends four lightweight processes and four
+  output templates from factory-setup/assets/defaults, reusing existing
+  equivalents (including native PR and issue templates). Copy only approved
+  missing starters and reference product-owned paths in the existing contract.
+  Factory-run selects applicable guidance; templates do not mandate additional
+  outputs or replace evidence. Existing commissioned contracts remain intact.
+
 ## AEDA conventions
 
 - AEDA is opt-in and should not load for ordinary focused work.
@@ -148,6 +155,8 @@ agent hosts; A*A doctrine is not tied to `.cursor/`.
   read them.
 
 ## Recent significant changes
+
+- `docs/memory/changes/2026-12/2026-12-02-factory-default-processes-templates.md`
 
 - `docs/memory/changes/2026-12/2026-12-02-factory-harness-discovery.md`
 
